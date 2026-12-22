@@ -78,3 +78,44 @@ def collect(victim, x, layer, batch=512):
         activations (N, d_layer).
     """
     return torch.cat([get_activations(victim, x[i:i + batch], layer) for i in range(0, len(x), batch)])
+
+
+# ---------------------------------------------------------------------------
+# CNN victim (stretch task S1): per-position channel vectors of the last conv layer.
+# ---------------------------------------------------------------------------
+
+# Modules of src.victims.make_cnn() up to and including the ReLU after the last conv layer.
+CNN_LAST_CONV_END = 6
+
+
+def cnn_channel_vectors(cnn, x):
+    """Split the last conv layer's feature maps into one channel vector per position.
+
+    A conv layer applies the same filters at every position, so the natural SAE
+    input is the C-channel vector at one position (a "conv SAE").
+
+    Args:
+        cnn: nn.Sequential from src.victims.make_cnn(). x: images (B, 64).
+
+    Returns:
+        vectors (B * H * W, C): for the default CNN (B * 16, 32), ordered image by image,
+        then row by row, then column by column.
+    """
+    maps = cnn[:CNN_LAST_CONV_END](x)  # (B, C, H, W)
+    channels = maps.shape[1]
+    return maps.permute(0, 2, 3, 1).reshape(-1, channels)
+
+
+def cnn_run_from_channel_vectors(cnn, vectors, n_images, height=4, width=4):
+    """Put channel vectors back into feature maps and run the rest of the CNN.
+
+    Args:
+        cnn: nn.Sequential from make_cnn(). vectors: (n_images * height * width, C), in the
+            order produced by `cnn_channel_vectors`. n_images: B.
+
+    Returns:
+        logits (B, 10).
+    """
+    channels = vectors.shape[1]
+    maps = vectors.reshape(n_images, height, width, channels).permute(0, 3, 1, 2)  # (B, C, H, W)
+    return cnn[CNN_LAST_CONV_END:](maps)

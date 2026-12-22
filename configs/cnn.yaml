@@ -1,0 +1,4 @@
+# Stretch S1: CNN victim and conv SAE (experiments/cnn_victim.py)
+seeds: [0, 1, 2, 3, 4]
+train: {epochs: 60, batch: 64, lr: 0.001}
+sae: {k: 4, multiplier: 4}   # 32-channel vectors: k / width = 1/8, as for the MLP SAE (8 of 64)

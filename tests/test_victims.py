@@ -69,8 +69,34 @@ def test_save_and_load(tmp_path):
 
 
 def test_adv_train_fails_cleanly_without_graded_fgsm():
+    from tests.test_experiments import graded_function_is_stub
+    if not graded_function_is_stub("targeted_fgsm"):
+        pytest.skip("targeted_fgsm is implemented; run experiments/adv_train.py itself instead")
     result = subprocess.run([sys.executable, str(REPO_ROOT / "experiments" / "adv_train.py"), "--method", "fgsm"],
                             cwd=REPO_ROOT, capture_output=True, text=True)
     assert result.returncode == 1
     assert "targeted_fgsm" in result.stderr and "src/attacks.py" in result.stderr
     assert "Traceback" not in result.stderr
+
+
+def test_cnn_shapes_and_channel_vectors():
+    from src.activations import cnn_channel_vectors, cnn_run_from_channel_vectors
+    torch.manual_seed(0)
+    cnn = victims.make_cnn()
+    x = torch.rand(5, 64) * 2 - 1
+    assert cnn(x).shape == (5, 10)  # takes flat images, like the MLP victims
+    vectors = cnn_channel_vectors(cnn, x)
+    assert vectors.shape == (5 * 16, 32)
+    # Position vectors put back into maps give the CNN's own logits.
+    assert torch.allclose(cnn_run_from_channel_vectors(cnn, vectors, 5), cnn(x), atol=1e-6)
+    # The first 16 vectors belong to the first image: changing image 1 leaves them alone.
+    x2 = x.clone()
+    x2[1] = 0.0
+    assert torch.equal(cnn_channel_vectors(cnn, x2)[:16], vectors[:16])
+
+
+def test_cnn_learns(models):
+    x, y = models.X[models.train], models.Y[models.train]
+    cnn, history = victims.train_cnn(x, y, seed=0, epochs=5)
+    assert history[-1] < history[0]
+    assert victims.accuracy(cnn, x, y) > 0.9

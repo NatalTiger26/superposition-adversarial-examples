@@ -1,0 +1,3 @@
+split,n_vectors,variance_explained,dead_fraction,accuracy,spliced_accuracy,spliced_with_error
+train,21552,0.9144264310598373,0.0,0.9992576241493225,0.9940608739852905,0.9992576241493225
+dev,3200,0.9093717336654663,0.0,1.0,1.0,1.0

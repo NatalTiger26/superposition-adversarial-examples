@@ -19,6 +19,7 @@ from pathlib import Path
 
 import torch
 import torch.nn.functional as F
+from torch import nn
 
 from src.models import mlp
 
@@ -104,3 +105,61 @@ def load_victim(path):
     model = make_victim(saved["width"])
     model.load_state_dict(saved["state_dict"])
     return model.eval(), saved["width"], saved["l1"]
+
+
+# ---------------------------------------------------------------------------
+# Stretch task S1: a small CNN victim on the same 8x8 digits (Sarthak owns the follow-up).
+# ---------------------------------------------------------------------------
+
+def make_cnn():
+    """An untrained CNN that, like the MLP victims, takes flat images (B, 64) and returns logits (B, 10).
+
+    Taking flat images means the attack functions in src/attacks.py work on it unchanged.
+
+        index: 0          1                  2     3           4                   5     6        7
+        module Unflatten  Conv(1->16, 3x3)   ReLU  MaxPool(2)  Conv(16->32, 3x3)   ReLU  Flatten  Linear(512 -> 10)
+        shape  (B,1,8,8)  (B,16,8,8)               (B,16,4,4)  (B,32,4,4)                 (B,512)  (B,10)
+
+    Padding 1 keeps the 3x3 convolutions from shrinking the image. The last conv
+    layer's output (after module 5) has 32 channels at 4 x 4 = 16 positions.
+    """
+    return nn.Sequential(
+        nn.Unflatten(1, (1, 8, 8)),
+        nn.Conv2d(1, 16, kernel_size=3, padding=1),
+        nn.ReLU(),
+        nn.MaxPool2d(2),
+        nn.Conv2d(16, 32, kernel_size=3, padding=1),
+        nn.ReLU(),
+        nn.Flatten(),
+        nn.Linear(32 * 4 * 4, 10),
+    )
+
+
+def train_cnn(x, y, seed, epochs=60, batch=64, lr=1e-3):
+    """Train the CNN with Adam on cross-entropy.
+
+    Args:
+        x: training images (N, 64). y: labels (N,).
+        seed: seed for the initial weights and the batch order.
+        epochs, batch, lr: training settings.
+
+    Returns:
+        (trained nn.Sequential in eval mode, list of mean training loss per epoch).
+    """
+    torch.manual_seed(seed)
+    generator = torch.Generator().manual_seed(seed)
+    model = make_cnn()
+    optimizer = torch.optim.Adam(model.parameters(), lr=lr)
+    history = []
+    for _ in range(epochs):
+        order = torch.randperm(len(x), generator=generator)
+        total = 0.0
+        for start in range(0, len(x), batch):
+            idx = order[start:start + batch]
+            loss = F.cross_entropy(model(x[idx]), y[idx])
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+            total += loss.item() * len(idx)
+        history.append(total / len(x))
+    return model.eval(), history
