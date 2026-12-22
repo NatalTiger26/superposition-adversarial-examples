@@ -42,7 +42,7 @@ Run `date` at the end of each task and record the time in the morning report.
 
 ## Phase 4. Metrics (`src/metrics.py`)
 
-- [ ] **T4.1 Implement and unit-test** with synthetic data where the answer is known:
+- [x] **T4.1 Implement and unit-test** with synthetic data where the answer is known:
   - `breadth(dz, thresh)` → L0 and Gini of |dz|
   - `selectivity(acts, labels, target)` → per-feature `(mu_tar - mu_rest)/(mu_tar + mu_rest)`, safe for zero activations
   - `interference(W_dec, changed_idx, target_feats, top=10)` → max cosine between changed features' decoder columns and the 10 most target-selective features
