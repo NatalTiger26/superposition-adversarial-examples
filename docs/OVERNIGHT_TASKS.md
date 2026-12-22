@@ -10,9 +10,9 @@ Run `date` at the end of each task and record the time in the morning report.
 
 ## Phase 0. Setup
 
-- [ ] **T0.1 Branch and first commit.** First check that `git config user.name` prints `Ajay Sharma` and that `.claude/settings.json` exists (both created by `scripts/setup.sh`). If not, stop and report. Create and switch to branch `overnight/2026-12-23`. Commit the existing uncommitted project files (README.md, CLAUDE.md, docs/, prereg.md, pyproject.toml, Makefile, .claude/settings.json, .gitignore, notebook/, scripts/) as one commit: `Add project context, plan and docs`. Do not commit anything in `reference/`.
+- [x] **T0.1 Branch and first commit.** First check that `git config user.name` prints `Ajay Sharma` and that `.claude/settings.json` exists (both created by `scripts/setup.sh`). If not, stop and report. Create and switch to branch `overnight/2026-12-23`. Commit the existing uncommitted project files (README.md, CLAUDE.md, docs/, prereg.md, pyproject.toml, Makefile, .claude/settings.json, .gitignore, notebook/, scripts/) as one commit: `Add project context, plan and docs`. Do not commit anything in `reference/`.
   - Done when: `git log` shows the commit on the branch, authored by Ajay Sharma, with no Claude trailer.
-- [ ] **T0.2 Environment.** `uv sync` with Python 3.12. Confirm `torch`, `numpy`, `scikit-learn`, `matplotlib`, `pandas`, `scipy`, `pyyaml`, `pytest`, `nbformat` import. Add `src/__init__.py`, `tests/__init__.py`.
+- [x] **T0.2 Environment.** `uv sync` with Python 3.12. Confirm `torch`, `numpy`, `scikit-learn`, `matplotlib`, `pandas`, `scipy`, `pyyaml`, `pytest`, `nbformat` import. Add `src/__init__.py`, `tests/__init__.py`.
   - Done when: `uv run python -c "import torch, sklearn; print(torch.__version__)"` works and `uv run pytest -q` runs (zero tests is fine at this point).
 
 ## Phase 1. Faithful reproduction of the notebook's given code
