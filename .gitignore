@@ -169,8 +169,9 @@ conda-meta/
 # Rope project settings
 .ropeproject
 
-# mkdocs/Zensical documentation
-/site
+# Generated feature browser (site/build.py writes it; the script itself is tracked)
+/site/*
+!/site/build.py
 
 # mypy
 .mypy_cache/
