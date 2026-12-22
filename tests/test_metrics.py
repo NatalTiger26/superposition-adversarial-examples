@@ -134,3 +134,14 @@ def test_bootstrap_ci():
     # NaNs are dropped; all-NaN gives NaNs.
     assert metrics.bootstrap_ci([1.0, float("nan"), 1.0]) == (1.0, 1.0)
     assert all(math.isnan(v) for v in metrics.bootstrap_ci([float("nan")]))
+
+
+def test_bootstrap_diff_ci():
+    # Constant groups: the difference is known exactly.
+    assert metrics.bootstrap_diff_ci([3.0] * 5, [1.0] * 5) == (2.0, 2.0)
+    rng = np.random.default_rng(0)
+    a, b = rng.normal(1.0, 1.0, 300), rng.normal(0.0, 1.0, 300)
+    low, high = metrics.bootstrap_diff_ci(a, b, n=2000, seed=0)
+    assert low < a.mean() - b.mean() < high
+    assert low > 0  # a true difference of 1 with 300 per group is clearly detected
+    assert all(math.isnan(v) for v in metrics.bootstrap_diff_ci([], [1.0]))

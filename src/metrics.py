@@ -11,7 +11,8 @@ dz = z(x') - z(x).
     sae_fidelity         does the SAE still reconstruct (attacked) activations well?
     superposition_score  how much a victim's frequent features share directions
     participation_ratio  SAE-free count of how many directions the activations use
-    bootstrap_ci         percentile interval for a mean
+    bootstrap_ci         percentile interval for a mean (one sample or paired differences)
+    bootstrap_diff_ci    percentile interval for a difference of means of two independent groups
 """
 
 import numpy as np
@@ -256,3 +257,30 @@ def bootstrap_ci(values, n=1000, seed=0, alpha=0.05):
     resampled = rng.choice(values, size=(n, len(values)), replace=True)
     means = resampled.mean(axis=1)
     return float(np.percentile(means, 100 * alpha / 2)), float(np.percentile(means, 100 * (1 - alpha / 2)))
+
+
+def bootstrap_diff_ci(values_a, values_b, n=1000, seed=0, alpha=0.05):
+    """Percentile bootstrap interval for mean(values_a) - mean(values_b), two independent groups.
+
+    Each group is resampled with replacement on its own (unpaired). Use this
+    when the two groups are different images or different trained models, for
+    example adversarially trained vs standard victims (H5). For the same images
+    under two attacks, use `bootstrap_ci` on per-image differences instead.
+
+    Args:
+        values_a, values_b: 1-D array-likes. NaNs are dropped.
+        n: number of resamples. seed: seed. alpha: 0.05 gives a 95% interval.
+
+    Returns:
+        (low, high) as floats, or (nan, nan) if either group is empty.
+    """
+    a = np.asarray(values_a, dtype=float)
+    b = np.asarray(values_b, dtype=float)
+    a, b = a[~np.isnan(a)], b[~np.isnan(b)]
+    if len(a) == 0 or len(b) == 0:
+        return float("nan"), float("nan")
+    rng = np.random.default_rng(seed)
+    means_a = rng.choice(a, size=(n, len(a)), replace=True).mean(axis=1)
+    means_b = rng.choice(b, size=(n, len(b)), replace=True).mean(axis=1)
+    differences = means_a - means_b
+    return float(np.percentile(differences, 100 * alpha / 2)), float(np.percentile(differences, 100 * (1 - alpha / 2)))
