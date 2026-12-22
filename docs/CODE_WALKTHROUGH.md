@@ -250,6 +250,23 @@ loss, with targets = the model's current top wrong class.
 **Q: Why not compare these victims to the notebook victim?** We do not know the notebook victim's training recipe.
 All retrained victims share our recipe, so they are compared with each other.
 
+### CNN victim (stretch S1, in `src/victims.py` and `src/activations.py`)
+
+| Name | Inputs | Output |
+|---|---|---|
+| `make_cnn()` | | untrained `nn.Sequential`: Unflatten → Conv(1→16, 3×3, pad 1) → ReLU → MaxPool(2) → Conv(16→32, 3×3, pad 1) → ReLU → Flatten → Linear(512→10). Takes flat images (B, 64) |
+| `train_cnn(x, y, seed, epochs=60, batch=64, lr=1e-3)` | x (N, 64), y (N,) | (model in eval mode, loss per epoch) |
+| `CNN_LAST_CONV_END` | | 6: modules up to and including the ReLU after the last conv |
+| `cnn_channel_vectors(cnn, x)` | x (B, 64) | (B·16, 32): the 32-channel vector at each of the 4×4 positions, image by image |
+| `cnn_run_from_channel_vectors(cnn, vectors, n_images)` | (B·16, 32) | logits (B, 10) |
+
+**Q: Why does the CNN take flat images?** So every attack function, `get_batch` targets aside, works on it unchanged:
+`targeted_fgsm(x, target, eta, cnn)` needs no new code.
+
+**Q: What is a "conv SAE" here?** A conv layer applies the same filters at every position, so each position's
+32-channel vector is one SAE input. 1,347 training images give 21,552 vectors. k = 4 with a 128-feature dictionary
+keeps k / width = 1/8, as for the MLP SAE.
+
 ## src/plotting.py
 
 Shared figure style: colour-blind-checked colours (`SERIES`), a blue–grey–red map for signed values (`DIVERGING`),
@@ -368,6 +385,38 @@ Function: `make_adversarial_function(method, settings)` wraps the graded attack 
 
 **Q: Why targeted, and which target?** The project's attacks are targeted, so training uses the same kind of example.
 The target is the model's current top wrong class, the notebook's rule for choosing targets.
+
+## experiments/cnn_victim.py (`make cnn`, stretch S1)
+
+Trains the CNN with 5 seeds, saves checkpoints, trains the conv SAE on the seed-0 CNN, and writes
+`results/cnn/` (accuracies, SAE quality, README with notes for Sarthak). About 10 s.
+
+Function: `conv_sae_quality(cnn, sae, x, y)` → variance explained, dead fraction, accuracy, spliced accuracy (every
+position vector replaced by its reconstruction) and the error-term sanity check.
+
+## site/build.py (`make site`, stretch S2)
+
+Writes `site/features.json` and a self-contained `site/index.html` (gitignored) for browsing the default SAE features
+of both layers: firing rate, top class, a 10-bar selectivity chart and the 8 training digits on which each feature
+fires most strongly (8×8 PNGs, enlarged by the browser with square pixels).
+
+Functions: `digit_png(image)` → base64 PNG; `layer_features(m, layer)` → list of per-feature dicts; `main()`.
+
+**Q: Why embed the data in the page?** A page opened from disk cannot fetch a local JSON file in most browsers. The
+JSON file is written too, for other uses.
+
+## study/app.py (stretch S3)
+
+Gradio skeleton for the blind human study. Plain functions (tested without gradio): `load_items`, `labelled_ids`,
+`annotator_queue` (a fixed shuffle per annotator, seeded by a checksum of the name, minus items already labelled),
+`append_label` (one CSV row per click), `clean_name`, `enlarged_image`. `build_app()` wires them to the interface.
+The item set is empty until the real attacks exist (see `study/README.md`).
+
+**Q: How is it blind?** `items.csv` holds only an id and an image path. The answer key is a separate file the app
+never reads, and item ids are neutral and in random order.
+
+**Q: Why seed by a checksum, not `hash(name)`?** Python salts string hashes per process, so `hash` would give a new
+order after every restart. `zlib.crc32` is fixed.
 
 ---
 

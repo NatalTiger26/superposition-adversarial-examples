@@ -1,5 +1,5 @@
 # Every target runs on a laptop CPU in minutes. Results go to results/, model files to checkpoints/ (gitignored).
-.PHONY: sync test toy sae victims features all reproduce real-features adv-train
+.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study
 
 sync:
 	uv sync
@@ -25,7 +25,19 @@ victims:
 features:
 	uv run python experiments/attack_features.py --attack placeholder
 
-# Everything that runs without the three graded functions.
+# Stretch S1: CNN victim (5 seeds) and a conv SAE on its last conv layer -> results/cnn/ (about 30 s)
+cnn:
+	uv run python experiments/cnn_victim.py
+
+# Stretch S2: static SAE feature browser -> site/index.html (gitignored). Needs `make sae` first.
+site:
+	uv run python site/build.py
+
+# Stretch S3: blind labelling app on http://127.0.0.1:7860 (installs the optional `study` group with gradio)
+study:
+	uv run --group study python study/app.py
+
+# Everything that runs without the three graded functions (the stretch targets are separate).
 all: toy sae victims features
 
 # From a fresh clone: install, run everything that can run now, then the tests.
