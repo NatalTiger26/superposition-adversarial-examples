@@ -1,0 +1,26 @@
+[project]
+name = "superposition-adversarial-examples"
+version = "0.1.0"
+description = "Do natural adversarial examples exploit superposition? SAE analysis of FGSM vs diffusion-guided attacks."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch>=2.5",
+    "numpy",
+    "scipy",
+    "scikit-learn",
+    "matplotlib",
+    "pandas",
+    "pyyaml",
+    "nbformat",
+    "tqdm",
+]
+
+[dependency-groups]
+dev = ["pytest", "ipykernel"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

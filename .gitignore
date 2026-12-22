@@ -221,3 +221,18 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- Project specific ----
+# Course materials (read-only reference copies, not ours to publish)
+reference/
+# Large or regenerable artefacts
+checkpoints/
+*.pt
+*.pth
+results/**/raw/
+logs/
+wandb/
+# Human-study labels from classmates stay local
+study/labels/
+# macOS
+.DS_Store
