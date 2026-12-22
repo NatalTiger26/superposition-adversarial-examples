@@ -354,6 +354,11 @@ Functions: `measure(model, width, m, x_dev, config, seed)`, `summarise(table)`, 
 on the same 1,347 images. That is why the SAE-free participation ratio is reported too, and why SAE quality per victim
 is saved.
 
+**Q: Does wider mean less superposition?** It depends on the measure, which is an open choice (prereg item 7). Random
+unit directions in d dimensions already have a mean squared cosine of 1/d, so the raw score falls with width partly for
+geometric reasons. Relative to 1/d the score rises with width. Frequent features per dimension fall with width. At a
+fixed width (standard vs L1 at 64) the 1/d baseline is the same, which makes that comparison cleaner.
+
 ## experiments/adv_train.py (`make adv-train`, needs the graded FGSM)
 
 Adversarially trains width-64 victims (5 seeds) with Ajay's `targeted_fgsm` (or `targeted_pgd`), then measures their

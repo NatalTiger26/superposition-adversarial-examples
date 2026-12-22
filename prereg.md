@@ -67,6 +67,7 @@ Layer h1; the Gini of |dz|; selectivity and interference over all top-|dz| featu
 4. H3 primary k = 2 with `random_active` (as written), or another k.
 5. L1 weight 0.03 for the H4 variant, or 0.1 (stronger).
 6. The minimum of 30 both-hit images for the paired analysis.
+7. **The superposition measure for H4 (important).** On the dev-batch measurements (`results/victims/superposition.csv`) the candidate measures disagree on the direction of the width effect. From width 32 to 512: the raw `superposition_score` falls (0.087 to 0.061); the score relative to the random-direction baseline 1/d (score × width) rises (2.8 to 31); frequent SAE features per dimension fall (3.5 to 0.3); the participation ratio rises slightly (4.7 to 5.3). The L1 variant is lower than the standard width-64 victims on the raw score and on score × width (0.038 vs 0.080; 2.4 vs 5.1), but higher on frequent features per dimension (2.6 vs 2.0). Pick one primary measure, with a reason, before looking at any robustness numbers. One option: run the H4 regression within width 64 only (standard vs L1, where all measures share the same d), and treat the width sweep as exploratory.
 
 ## Deviations
 
