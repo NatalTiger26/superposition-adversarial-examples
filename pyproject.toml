@@ -13,6 +13,7 @@ dependencies = [
     "pyyaml",
     "nbformat",
     "tqdm",
+    "tabulate>=0.10.0",
 ]
 
 [dependency-groups]

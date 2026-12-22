@@ -1,0 +1,9 @@
+# Layer 1: toy model of superposition (experiments/toy_superposition.py)
+sparsities: [0.0, 0.7, 0.9, 0.97, 0.99]
+seeds: [0, 1, 2, 3, 4]
+train_steps: 5000        # Adam steps, fresh batch of 1024 inputs each step
+epsilons: [0.05, 0.1, 0.2]
+attack_steps: 50         # PGD steps per direction (up and down)
+inputs_per_feature: 200  # attacked inputs per target feature
+represented_norm: 0.5    # a feature counts as represented if ||W_i|| > this
+headline_eps: 0.1        # epsilon used in the README sentence and the scatter plot
