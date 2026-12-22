@@ -1,5 +1,5 @@
-# Targets are filled in as experiments are added. See docs/OVERNIGHT_TASKS.md (T6.1).
-.PHONY: sync test toy sae features
+# Every target runs on a laptop CPU in minutes. Results go to results/, model files to checkpoints/ (gitignored).
+.PHONY: sync test toy sae victims features all reproduce real-features adv-train
 
 sync:
 	uv sync
@@ -7,15 +7,34 @@ sync:
 test:
 	uv run pytest -q
 
-# Layer 1: toy model of superposition -> results/toy/
+# Layer 1: toy model of superposition -> results/toy/ (about 30 s)
 toy:
 	uv run python experiments/toy_superposition.py
 
-# Layer 2: SAE sweep and quality on the victim, then feature pictures -> results/sae/, checkpoints/
+# Layer 2: SAE sweep and quality on the victim, then feature pictures -> results/sae/, checkpoints/ (about 2.5 min)
 sae:
 	uv run python experiments/train_sae.py
 	uv run python experiments/sae_features.py
 
-# Layer 2 feature analysis on the dev batch with the PLACEHOLDER (not an attack) -> results/attack_features/placeholder/
+# H4 victims: width sweep and L1 variant, 5 seeds, plus their superposition -> results/victims/ (a few minutes)
+victims:
+	uv run python experiments/train_victims.py
+	uv run python experiments/victim_superposition.py
+
+# Layer 2 feature analysis on the dev batch with the PLACEHOLDER (not an attack). Needs `make sae` first.
 features:
 	uv run python experiments/attack_features.py --attack placeholder
+
+# Everything that runs without the three graded functions.
+all: toy sae victims features
+
+# From a fresh clone: install, run everything that can run now, then the tests.
+reproduce: sync all test
+
+# These need Ajay's graded functions in src/attacks.py. Until then they stop with a clear message.
+real-features:
+	uv run python experiments/attack_features.py --attack diffusion
+	uv run python experiments/attack_features.py --attack fgsm --match-diffusion
+
+adv-train:
+	uv run python experiments/adv_train.py --method fgsm

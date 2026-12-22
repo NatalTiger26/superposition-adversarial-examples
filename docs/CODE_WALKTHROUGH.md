@@ -1,0 +1,375 @@
+# Code walkthrough
+
+A plain-language guide to every file in `src/` and `experiments/`, for presentation prep. For each file: what it
+does, each function's inputs and outputs with shapes, and the questions an examiner is most likely to ask, with
+short answers. B is a batch size, N a dataset size, F the SAE dictionary size, d a layer width.
+
+Read alongside the code. If an answer here does not match the code, the code wins: fix this file.
+
+**How the pieces fit.** `models.py` and `diffusion.py` reproduce the notebook. `attacks.py` holds the notebook's
+attack/defense code (the three graded functions are stubs Ajay fills in). `activations.py` reads the victim's hidden
+layers, `sae.py` learns features from them, and `metrics.py` measures how attacks change those features. `toy.py`
+is the Layer 1 toy model. `victims.py` retrains victims with more or less superposition. Each script in
+`experiments/` produces one set of results in `results/`.
+
+---
+
+## src/diffusion.py
+
+The notebook's noise schedule, time features and DDIM sampler, copied unchanged (cells 2, 4, 10), plus a copy of
+DDIM that keeps gradients.
+
+| Name | Inputs | Output |
+|---|---|---|
+| `T`, `a`, `b` | | `T = 100`; `a`, `b` tensors (101,): `a[t] = sqrt(abar_t)`, `b[t] = sqrt(1 - abar_t)`, cosine schedule |
+| `gaussian_like(x, rng)` | x any shape, numpy Generator | standard normal noise, same shape as x |
+| `time_features(t)` | t (B,) long | (B, 11): t/T, 5 sines, 5 cosines |
+| `time_input(x, t)` | x (B, 64), t (B,) | (B, 75) |
+| `forward_noise(x, t, eps)` | x (B, 64), int t, eps (B, 64) | x_t = a_t x + b_t eps, (B, 64) |
+| `extract(values, t)` | values (101,), t (B,) | (B, 1), one coefficient per image |
+| `ddim(predict_eps, initial, start, nsteps=20)` | function (x_t, t) -> eps, initial (B, 64), int start | images at t = 0, (B, 64), no gradients |
+| `ddim_differentiable(...)` | same | same values, but gradients can flow |
+
+**Q: What does one DDIM step do?** Estimate the clean image x0 = (x_t − b_t ε̂)/a_t, clip it to [−1, 1], recompute the
+noise that matches the clipped x0, then jump to the smaller time s: x_s = a_s x0 + b_s ε̂. No fresh noise is added,
+so the process is deterministic.
+
+**Q: Why does the sampler take a `predict_eps` function?** The attack and the defense only change which noise
+prediction is used. Plain denoiser gives reconstruction; a guided predictor gives the attack or defense. The sampler
+itself never changes.
+
+**Q: Why a differentiable copy?** `ddim` has `@torch.no_grad()`, so no gradient can pass through it. An adaptive
+attack on the whole purification pipeline would need gradients through DDIM. A test checks both versions give
+identical outputs.
+
+## src/models.py
+
+Reproduces the notebook's data, split and four models exactly. The weights are read out of the notebook file.
+
+| Name | Inputs | Output |
+|---|---|---|
+| `find_code_cell(notebook_path, marker)` | path, string | source of the first code cell containing the marker |
+| `read_weights(notebook_path)` | path | dict name -> numpy array (`victim_0` = first weight matrix, `victim_1` = first bias, ...) |
+| `mlp(widths)` | list like [64, 96, 64, 10] | `nn.Sequential` of Linear layers with ReLU between them |
+| `load_network(widths, weights, name)` | | frozen MLP in eval mode with the notebook's weights |
+| `load_data()` | | X (1797, 64) in [−1, 1], Y (1797,), train (1347,), test (450,) indices |
+| `accuracy(pred, y)` | (B,), (B,) | float |
+| `NotebookSetup` | dataclass | X, Y, train, test, D, V, C, ref, eligible, dev_idx, holdout_idx, plus methods below |
+| `.victim(x)`, `.denoiser(x, t)`, `.noisy_classifier(x, t)` | x (B, 64), t (B,) | logits (B, 10) / noise (B, 64) / logits (B, 10) |
+| `.predict_v(x)`, `.predict_ref(x)` | x (B, 64) | predicted digits (B,) |
+| `.get_batch(indices)` | (B,) | x (B, 64), y (B,), target (B,) = the victim's top wrong class |
+| `load_all()` | | `NotebookSetup` |
+
+**Q: How do you know it matches the notebook?** `tests/test_models.py` executes the notebook's own given cells
+(2, 4, 6, 8) in a separate namespace with plotting switched off, then checks the data, split, weights, all three
+accuracies (victim 0.9778, noisy classifier 0.9756, SVM 0.9911), `eligible`, `dev_idx`, `holdout_idx` and every
+target are identical.
+
+**Q: Why are the weight matrices transposed when loaded?** They were saved as (in, out). PyTorch's `nn.Linear` stores
+(out, in). The notebook does the same `.T`.
+
+**Q: What are `eligible`, `dev_idx` and `holdout_idx`?** Eligible = test images both the victim and the SVM get right
+(440), so we never count errors that existed before the attack. 200 are drawn with a fixed seed (71) for the dev
+batch, used for all choices. The other 240 are the holdout, used once at the end.
+
+## src/attacks.py
+
+The notebook's attack and defense code. **The three graded functions are stubs** that raise
+`NotImplementedError("Ajay implements this from the notebook")`. The networks are passed in as arguments with the
+same names as the notebook's globals, so a notebook function body pastes in unchanged.
+
+| Name | Inputs | Output |
+|---|---|---|
+| `targeted_fgsm(x, target, eta, victim)` **(graded stub)** | x (B, 64), target (B,), float, victim | (B, 64) |
+| `targeted_pgd(x, target, eta, steps, step_size, victim)` **(stub)** | | (B, 64), optional for H5 |
+| `attack_predictor(target, w, victim, denoiser)` **(graded stub)** | target (B,), float | function (x_t, t) -> guided noise (B, 64) |
+| `defense_predictor(guessed_label, w, denoiser, noisy_classifier)` **(graded stub)** | (B,), float | function (x_t, t) -> guided noise (B, 64) |
+| `diffusion_attack(x, target, start, w, victim, denoiser, seed=100)` | | edited images (B, 64) |
+| `defense_init(received, start, noisy_classifier, seed=199)` | received (B, 64) | noisy start (B, 64), guessed labels (B,) |
+| `purify(received, start, w, denoiser, noisy_classifier)` | | purified (B, 64), guesses (B,) |
+| `evaluate_defense(adv, clean, y, target, start, w, m)` | | DataFrame, plain (B, 64), guided (B, 64), joint-success mask (B,) |
+| `predict_v(victim, x)`, `predict_ref(ref, x)` | | digits (B,) |
+| `attack_metrics(edited, original, y, target, victim, ref)` | | dict: targeted success, label preservation, joint success, RMSE |
+| `random_sign_perturbation(x, eta, seed)` | x (B, 64) | (B, 64): x ± eta per pixel, clipped. **Not an attack**, a pipeline placeholder |
+
+**Q: Why are the networks arguments instead of globals?** So the same attack code runs on the notebook victim, the
+retrained width-sweep victims (H4), the adversarially trained victims (H5) and the CNN.
+
+**Q: What is joint success and why is it the metric that matters?** The victim predicts the wrong target **and** the
+independent SVM still sees the original digit. Fooling the victim by actually turning a 3 into an 8 is not an
+adversarial example.
+
+**Q: Why does the placeholder exist?** So the whole feature-analysis pipeline could be built and tested before the
+graded functions existed. Its outputs are labelled "PLACEHOLDER RESULTS, NOT FINDINGS".
+
+## src/activations.py
+
+Reads hidden activations by slicing the victim's `nn.Sequential`.
+
+| Name | Inputs | Output |
+|---|---|---|
+| `LAYER_END` | | `{"h1": 2, "h2": 4}`: modules up to and including each hidden ReLU |
+| `layer_width(victim, layer)` | | int (96 for h1, 64 for h2 of the notebook victim) |
+| `get_activations(victim, x, layer)` | x (B, 64) | (B, d_layer), after the ReLU, gradients kept |
+| `run_from_layer(victim, acts, layer)` | acts (B, d_layer) | logits (B, 10) |
+| `collect(victim, x, layer, batch=512)` | x (N, 64) | (N, d_layer), no gradients |
+
+**Q: Why slice the Sequential instead of using hooks?** Slicing gives two plain functions: "up to the layer" and "the
+rest". That lets us both read activations and replace them (SAE splicing, causal recovery). A test checks that the
+two halves give back the victim's own logits.
+
+**Q: Why read after the ReLU?** That is what the next layer actually receives, and it is non-negative, like the SAE codes.
+
+## src/sae.py
+
+TopK sparse autoencoder, its training loop and quality checks.
+
+| Name | Inputs | Output |
+|---|---|---|
+| `TopKSAE(d, n_features, k)` | | parameters W_enc (F, d), b_enc (F,), W_dec (d, F), b_dec (d,) |
+| `.pre_activation(a)` | a (B, d) | (B, F) = (a − b_dec) W_encᵀ + b_enc |
+| `.encode(a)` | a (B, d) | z (B, F), at most k non-zero, all ≥ 0 |
+| `.decode(z)` | z (B, F) | a_hat (B, d) = z W_decᵀ + b_dec |
+| `.forward(a)` | a (B, d) | (a_hat, z) |
+| `.normalize_decoder()` | | rescales each column of W_dec to length 1 |
+| `train_sae(acts, n_features, k, steps=10000, ...)` | acts (N, d) | (trained SAE, loss history) |
+| `resample_dead(sae, acts, dead, generator)` | dead (F,) bool | points dead features at badly reconstructed inputs |
+| `variance_explained(a, a_hat)` | (N, d), (N, d) | float, 1 − FVU |
+| `feature_frequency(z)` | (N, F) | (F,) firing rates |
+| `dead_fraction(z)` | (N, F) | float |
+| `spliced_accuracy(victim, sae, x, y, layer)` | | dict: original, spliced (a → a_hat), spliced_with_error (a_hat + (a − a_hat)) |
+| `save_sae`, `load_sae`, `checkpoint_path` | | file helpers (`checkpoints/` is gitignored) |
+
+Training: Adam (lr 1e-3, batch 256), squared error, decoder columns renormalised after every step, dead-feature
+resampling every 250 steps, then a linear learning-rate decay to 0 over the last 30% of steps.
+
+**Q: What does TopK do and why use it instead of an L1 penalty?** It keeps the k largest pre-activations and zeroes the
+rest, so every input uses exactly (at most) k features. Sparsity is set directly. There is no L1 coefficient to tune,
+and no L1 shrinkage of the feature values.
+
+**Q: Why unit-norm decoder columns?** Otherwise the SAE could make z small and the columns long, and the size of a
+feature would be split between the two. With unit columns, z_j alone says how much feature j is present, and
+cosines between columns are meaningful.
+
+**Q: How do you know the SAE is good enough?** Variance explained on the dev batch (0.954 at h2), dead features (13%
+on dev, 7% on training images) and spliced accuracy (drops 0.3 points). All meet the guide's bars. `a_hat + (a − a_hat)`
+must give exactly the original accuracy: that checks the splicing code itself.
+
+**Q: Why the learning-rate decay and resampling?** Without them about 22% of features ended up dead, because rarely
+used features flicker on and off. Resampling revives dead features. The decay lets them settle. This was a tuning
+choice made on the dev batch, and it is reported.
+
+## src/metrics.py
+
+Everything we measure. `dz = z(x_adv) − z(x_clean)`, shape (B, F).
+
+| Name | Inputs | Output | Meaning |
+|---|---|---|---|
+| `gini(values)` | (B, n) ≥ 0 | (B,) | 0 = spread evenly, (n−1)/n = all in one entry |
+| `breadth(dz, thresh)` | (B, F), float | dict l0 (B,), gini (B,) | how many features changed, how concentrated |
+| `selectivity(acts, labels, target)` | (N, F), (N,), int | (F,) in [−1, 1] | (μ_tar − μ_rest)/(μ_tar + μ_rest), 0 if both are 0 |
+| `top_changed(dz, k)` | (B, F), int | (B, k) indices | largest \|dz\| |
+| `interference(W_dec, changed_idx, target_feats, top=10)` | (d, F), (n,), (F,) | (n,) | max cosine between each changed feature and the 10 most target-selective features (not itself) |
+| `causal_recovery(victim, sae, layer, x_adv, x_clean, k, control, seed)` | | dict top, control, per-image bools | reset top-k changed features, keep the error term, does the prediction come back? |
+| `sae_fidelity(sae, acts)` | (N, d) | float | variance explained on this batch |
+| `superposition_score(W_dec, freq, min_freq)` | (d, F), (F,), float | float | mean squared cosine between frequent features' directions |
+| `participation_ratio(acts)` | (N, d) | float in [1, d] | (Σλ)² / Σλ² of the covariance |
+| `bootstrap_ci(values, n, seed)` | (N,) | (low, high) | percentile interval of the mean |
+| `bootstrap_diff_ci(a, b, n, seed)` | two 1-D arrays | (low, high) | interval of mean(a) − mean(b), independent groups |
+
+**Q: Why keep the error term in causal recovery?** The SAE does not reconstruct activations perfectly. If we decoded
+without the error term, part of the change in the prediction would come from the reconstruction error, not from the
+features we reset. Adding back `a − a_hat` of the attacked activation means only the chosen features change.
+
+**Q: What is the random control and why two kinds?** `random` resets k features from the whole dictionary. Most of
+those are zero in both images, so resetting them does nothing, a weak control. `random_active` resets k features
+among those active in either code, a fair comparison. With k = 8 it covers most active features, so small k is the
+informative comparison.
+
+**Q: What does the superposition score measure, and what is the participation ratio for?** If the frequent features'
+directions overlap, their squared cosines are large: the layer packs features into shared directions. Because this
+depends on SAE settings, the participation ratio is an SAE-free cross-check: how many directions the activations
+effectively spread over.
+
+**Q: Why is selectivity safe for zero activations?** If a feature never fires, μ_tar + μ_rest = 0 and the ratio would
+be 0/0. We return 0 in that case.
+
+## src/toy.py
+
+The Elhage et al. (2022) toy model of superposition and an attack that can only work through interference.
+
+| Name | Inputs | Output |
+|---|---|---|
+| `importances(n, decay)` | | (n,) = 0.9^i |
+| `sample_features(batch, sparsity, generator)` | | (B, 20): each feature 0 with probability S, else U[0, 1) |
+| `ToyModel` | | W (5, 20), b (20,); `forward(x)` (B, 20) -> ReLU(x Wᵀ W + b) (B, 20) |
+| `train_toy(sparsity, seed, steps=5000)` | | (model, final loss) |
+| `gram(W)` | (m, n) | (n, n) = WᵀW |
+| `feature_norms(W)` | | (n,) |
+| `feature_dimensionality(W)` | | (n,): D_i = ‖W_i‖² / Σ_j (Ŵ_i · W_j)² |
+| `features_per_dimension(W)` | | float ‖W‖²_F / m |
+| `attack_feature(model, x, i, eps, steps=50)` | x (B, 20) | (B,) largest \|change in x̂_i\| |
+| `vulnerability(model, sparsity, eps, n_inputs=200, seed)` | | (n,) mean change per target feature |
+| `seeds_mean_and_interval(values)` | per-seed values | (mean, low, high), mean ± 1.96 SE |
+
+**Q: What does the attack do and why can it only work through superposition?** It changes every input feature except
+the target i (δ_i = 0), by at most ε each, to move x̂_i as much as possible. x̂_i = ReLU(Σ_j (W_i · W_j) x_j + b_i).
+Because x_i never changes, x̂_i can only move through other features j with W_i · W_j ≠ 0, which is interference.
+Without superposition the represented features are orthogonal and the change is about 0.
+
+**Q: Why two ascents (up and down)?** The objective |change| is flat at δ = 0 (its gradient there is 0), so a single
+ascent from 0 would not move. Pushing x̂_i up and down separately and keeping the larger change avoids that.
+
+**Q: What did you find?** Vulnerability rises with sparsity, from 0.012 at S = 0 to 0.297 at S = 0.99 (ε = 0.1), and
+tracks features per dimension with Spearman ρ = 0.98 over 25 models.
+
+**Q: Why is the mean of D_i always about 0.25?** The D_i add up to about m = 5 (dimensions are shared out), so the mean
+over 20 features is about 5/20. The mean over represented features is the informative number.
+
+## src/victims.py
+
+Retrained MLP victims 64 → 96 → width → 10 for H4 and H5.
+
+| Name | Inputs | Output |
+|---|---|---|
+| `make_victim(width)` | | untrained `nn.Sequential` |
+| `train_victim(x, y, width, seed, l1=0, epochs=100, batch=64, lr=1e-3, make_adversarial=None)` | x (N, 64), y (N,) | (model, loss per epoch) |
+| `accuracy(model, x, y)` | | float |
+| `victim_name`, `save_victim`, `load_victim` | | file helpers |
+
+**Q: How does the L1 variant reduce superposition?** It penalises `mean(|h2|)`, so the network learns sparser h2
+activations (61% zeros vs 24%). Sparser, more dedicated units are expected to share directions less.
+
+**Q: Is adversarial training implemented here?** Only the training loop. `make_adversarial` is a function passed in
+from `experiments/adv_train.py`, which calls Ajay's `targeted_fgsm`. Each batch uses half clean and half adversarial
+loss, with targets = the model's current top wrong class.
+
+**Q: Why not compare these victims to the notebook victim?** We do not know the notebook victim's training recipe.
+All retrained victims share our recipe, so they are compared with each other.
+
+## src/plotting.py
+
+Shared figure style: colour-blind-checked colours (`SERIES`), a blue–grey–red map for signed values (`DIVERGING`),
+recessive grid and axes (`setup_style()`), and `save(fig, path)`.
+
+**Q: Why a diverging map for WᵀW?** Its entries are signed: positive overlap (red) and negative overlap such as
+antipodal pairs (blue) mean different things, and grey marks zero.
+
+---
+
+## experiments/toy_superposition.py (`make toy`)
+
+Trains the toy model at 5 sparsities × 5 seeds, attacks every feature at ε ∈ {0.05, 0.1, 0.2}, writes
+`results/toy/` (models, features, vulnerability and summary CSVs, three figures, auto-written README). About 30 s.
+
+Functions: `run(config)` (train and attack everything), `summarise(models, vuln)` (mean and interval over seeds),
+`plot_gram`, `plot_vulnerability`, `plot_vs_superposition` (also returns Spearman ρ), `write_readme`.
+
+**Q: Why is the x-axis 1/(1 − S) on a log scale?** 1/(1 − S) is the average number of inputs per activation of a
+feature: 1, 3.3, 10, 33 and 100 for our five sparsities. Those are evenly spaced on a log axis (as in Elhage et al.),
+and the tick labels show the sparsities themselves.
+
+**Q: Where do the error bars come from?** Mean ± 1.96 standard errors over the 5 seeds.
+
+## experiments/train_sae.py (`make sae`)
+
+Trains SAEs on the victim's h1 and h2 activations for the training images: a sweep of k ∈ {4, 8, 16} × dictionary
+{2, 4, 8}× width, plus 3 seeds of the default (k = 8, 4×). Measures quality on training images and the dev batch,
+saves `results/sae/quality.csv`, a sweep figure, a README with the bar check, and the default SAEs to `checkpoints/`.
+
+Functions: `evaluate(...)` (all quality numbers for one SAE), `meets_bars(row, bars)`, `plot_sweep`, `write_readme`.
+
+**Q: Why train on training images but evaluate on the dev batch?** The dev batch is held out from SAE training, so it
+measures generalisation, and it is the batch we are allowed to make choices on. The holdout is never touched.
+
+**Q: Why not just pick the best setting?** k = 8, 4× was fixed in the project guide in advance. The sweep checks it is
+reasonable: k = 16 is better on every quality number, but its codes are less sparse. That trade-off is listed for Ajay.
+
+## experiments/sae_features.py (`make sae`)
+
+For the default SAE on each layer: a per-feature table (`features_<layer>.csv`: firing rate, per-class mean
+activation, top class) and a contact sheet of the 32 most frequent features (top 6 training digits plus the input
+gradient of the feature's pre-activation, averaged over those digits).
+
+Functions: `feature_table(z, labels)`, `input_gradient(victim, sae, layer, x)` (returns a function of the feature
+index), `contact_sheet(...)`.
+
+**Q: Is the input gradient an attack?** No. It is a saliency map for one internal SAE feature: which pixels would raise
+that feature. It never changes an image and never looks at the victim's output.
+
+**Q: Why use the pre-activation instead of z?** TopK zeroes non-selected features, which would give zero gradient. On
+the feature's top images it is selected, so z_j equals its pre-activation there anyway.
+
+## experiments/attack_features.py (`make features`, placeholder only for now)
+
+The Layer 2 pipeline on the **dev batch only**: attack -> activations (h1, h2) -> SAE codes -> per-image metrics ->
+summaries with bootstrap intervals, causal recovery, SAE fidelity, and a metric-vs-RMSE sweep. `--attack placeholder`
+works now. `fgsm` and `diffusion` stop with a message naming the missing function. `--match-diffusion` picks FGSM's
+eta so its mean RMSE matches the saved diffusion run.
+
+| Function | Does |
+|---|---|
+| `attack_images(name, m, x, target, strength, config)` | dispatches to the placeholder, `targeted_fgsm` or `diffusion_attack` |
+| `match_eta(...)` | eta on a 0.005 grid whose mean RMSE is closest to a goal |
+| `selectivity_table(z_train, labels)` | (10, F) selectivity of every feature for every class |
+| `feature_metrics(sae, z_clean, z_adv, target, sel, config)` | per-image l0, gini, switched, selectivity and interference of the top changed features (and of those that went up) |
+| `summarise`, `causal_table`, `run_sweep` | tables with bootstrap intervals |
+| `plot_breadth`, `plot_sweep`, `write_readme` | outputs, titled PLACEHOLDER for the placeholder |
+
+**Q: Why compare at matched RMSE?** FGSM's strength is a free knob. A bigger eta changes more pixels and probably more
+features. Matching mean pixel change makes the breadth comparison about the kind of change, not its size. The sweep
+shows the whole curve too.
+
+**Q: What is `switched` and why add it?** TopK keeps exactly k features, so at most 2k can change. Even a tiny
+perturbation slightly changes all active features' values, so L0 is about 8 for almost anything. `switched` counts
+features that turn on or off, which is closer to "the attack used different features".
+
+**Q: Why the "went up" versions of selectivity and interference?** The biggest |dz| are often the original class's
+features turning down. H2 is about which features the attack pushes toward the target, which are the ones that go up.
+
+## experiments/train_victims.py (`make victims`)
+
+Trains 5 widths × 5 seeds plus the L1 variant × 5 seeds (30 victims, about 30 s). Saves checkpoints and
+`results/victims/accuracies.csv` (training images and dev batch only).
+
+Function: `victim_settings(config)` -> list of (width, l1).
+
+**Q: Why not report test accuracy?** The test split contains the holdout. We keep the holdout untouched until the
+pre-registered runs, so we report training and dev accuracy only.
+
+## experiments/victim_superposition.py (`make victims`)
+
+One SAE per victim on h2 (4× width, k = 8). Computes the superposition score, participation ratio and SAE quality
+per victim, writes `superposition.csv`, `summary.csv`, a figure and a README.
+
+Functions: `measure(model, width, m, x_dev, config, seed)`, `summarise(table)`, `plot(summary, path)`, `write_readme`.
+
+**Q: Isn't the superposition score confounded by the SAE size?** Partly. Bigger widths get bigger dictionaries trained
+on the same 1,347 images. That is why the SAE-free participation ratio is reported too, and why SAE quality per victim
+is saved.
+
+## experiments/adv_train.py (`make adv-train`, needs the graded FGSM)
+
+Adversarially trains width-64 victims (5 seeds) with Ajay's `targeted_fgsm` (or `targeted_pgd`), then measures their
+superposition with the same `measure` function. Stops with a clear message while those are stubs. **Not run yet.**
+
+Function: `make_adversarial_function(method, settings)` wraps the graded attack for `train_victim`.
+
+**Q: Why targeted, and which target?** The project's attacks are targeted, so training uses the same kind of example.
+The target is the model's current top wrong class, the notebook's rule for choosing targets.
+
+---
+
+## tests/
+
+`uv run pytest -q`. `conftest.py` executes the notebook's given cells once per session (`notebook_ns`) and loads
+`src/models.py` (`models`). `test_models.py` and `test_diffusion.py` check exact reproduction. `test_attacks.py`
+checks the stubs raise, the placeholder behaves, and `attack_metrics`/`defense_init` match the notebook.
+`test_toy.py`, `test_sae.py`, `test_metrics.py` and `test_victims.py` use hand-checkable cases.
+`test_experiments.py` runs the placeholder pipeline and checks the clean failures.
+
+## configs/ and Makefile
+
+Every experiment reads a YAML config (`toy.yaml`, `sae.yaml`, `features.yaml`, `victims.yaml`) with its seeds and
+settings. `make all` runs everything that works without the graded functions. `make reproduce` = `sync`, `all`,
+`test`. `make real-features` and `make adv-train` need the graded functions.
