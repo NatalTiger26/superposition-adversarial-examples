@@ -7,7 +7,9 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+import torch
 
+from src import attacks
 from src.sae import checkpoint_path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -40,8 +42,24 @@ def test_placeholder_pipeline_runs(tmp_path):
     assert "PLACEHOLDER RESULTS, NOT FINDINGS" in (tmp_path / "README.md").read_text()
 
 
+def graded_function_is_stub(function):
+    """True while src/attacks.py still has the stub for `function` ("targeted_fgsm" or "attack_predictor")."""
+    try:
+        if function == "targeted_fgsm":
+            attacks.targeted_fgsm(torch.zeros(1, 64), torch.zeros(1, dtype=torch.long), 0.1, lambda x: x[:, :10])
+        else:
+            attacks.attack_predictor(torch.zeros(1, dtype=torch.long), 1.0, None, None)
+    except NotImplementedError:
+        return True
+    except Exception:
+        return False  # a real implementation that fails on these dummy inputs is still not a stub
+    return False
+
+
 @pytest.mark.parametrize("attack, function", [("fgsm", "targeted_fgsm"), ("diffusion", "attack_predictor")])
 def test_graded_attacks_fail_cleanly(tmp_path, attack, function):
+    if not graded_function_is_stub(function):
+        pytest.skip(f"{function} is implemented, so there is no clean failure to test")
     result = run_script("--attack", attack, "--no-sweep", "--out", str(tmp_path))
     assert result.returncode == 1
     assert function in result.stderr and "src/attacks.py" in result.stderr

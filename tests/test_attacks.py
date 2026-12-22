@@ -1,29 +1,73 @@
-"""Stubs must raise, the placeholder must behave, and the given wrappers must match the notebook."""
+"""Graded stubs (or, once filled in, the notebook's sanity checks), the placeholder, and the given wrappers."""
 
-import pytest
+import numpy as np
 import torch
 
 from src import attacks
+from src.diffusion import ddim, forward_noise, gaussian_like
 from src.models import find_code_cell
 from tests.conftest import reference_notebook_path
 
 
-def test_graded_stubs_raise(models):
-    x, y, target = models.get_batch(models.dev_idx[:4])
-    t = torch.full((4,), 20, dtype=torch.long)
-    with pytest.raises(NotImplementedError, match="Ajay implements this from the notebook"):
-        attacks.targeted_fgsm(x, target, 0.3, models.victim)
-    with pytest.raises(NotImplementedError, match="Ajay implements this from the notebook"):
-        attacks.targeted_pgd(x, target, 0.3, 10, 0.05, models.victim)
-    with pytest.raises(NotImplementedError, match="Ajay implements this from the notebook"):
-        attacks.attack_predictor(target, 4, models.victim, models.denoiser)(x, t)
-    with pytest.raises(NotImplementedError, match="Ajay implements this from the notebook"):
-        attacks.defense_predictor(y, 4, models.denoiser, models.noisy_classifier)(x, t)
-    # The given wrappers call the stubs, so they raise too.
-    with pytest.raises(NotImplementedError):
-        attacks.diffusion_attack(x, target, 20, 4, models.victim, models.denoiser)
-    with pytest.raises(NotImplementedError):
-        attacks.purify(x, 30, 4, models.denoiser, models.noisy_classifier)
+def is_stub(call):
+    """Run `call()`. True if it raised the graded-stub NotImplementedError, False if it returned normally."""
+    try:
+        call()
+    except NotImplementedError as error:
+        assert "Ajay implements this from the notebook" in str(error)
+        return True
+    return False
+
+
+# Each test below passes in two states. While a graded function is still a stub, it checks that the stub
+# raises the right error. Once Ajay pastes in his own version, it runs the notebook's own sanity checks
+# (cells 15 and 22) on it, plus range checks that follow from the notebook's formula (clip to [-1, 1],
+# change at most eta). These checks only call the function; they do not implement anything.
+
+def test_targeted_fgsm_stub_or_notebook_checks(models):
+    x, _, target = models.get_batch(models.dev_idx)
+    if is_stub(lambda: attacks.targeted_fgsm(x[:8], target[:8], 0, models.victim)):
+        return
+    assert torch.allclose(attacks.targeted_fgsm(x[:8], target[:8], 0, models.victim), x[:8])  # eta = 0
+    adv = attacks.targeted_fgsm(x, target, .3, models.victim)
+    assert adv.shape == x.shape and torch.isfinite(adv).all()
+    assert adv.min() >= -1 and adv.max() <= 1 and (adv - x).abs().max() <= .3 + 1e-6
+
+
+def test_targeted_pgd_stub_or_basic_checks(models):
+    x, _, target = models.get_batch(models.dev_idx[:16])
+    if is_stub(lambda: attacks.targeted_pgd(x, target, .3, 10, .05, models.victim)):
+        return
+    adv = attacks.targeted_pgd(x, target, .3, 10, .05, models.victim)
+    assert adv.shape == x.shape and torch.isfinite(adv).all()
+    assert adv.min() >= -1 and adv.max() <= 1 and (adv - x).abs().max() <= .3 + 1e-6
+
+
+def test_attack_predictor_stub_or_notebook_checks(models):
+    x, _, target = models.get_batch(models.dev_idx)
+    t = torch.full((len(x),), 20, dtype=torch.long)
+    if is_stub(lambda: attacks.attack_predictor(target, 4, models.victim, models.denoiser)(x, t)):
+        return
+    # Notebook cell 22: with w = 0 the attack is the ordinary reconstruction of Task 1.
+    initial = forward_noise(x, 20, gaussian_like(x, np.random.default_rng(100)))
+    reconstructed = ddim(models.denoiser, initial, 20)
+    torch.testing.assert_close(attacks.diffusion_attack(x, target, 20, 0, models.victim, models.denoiser),
+                               reconstructed)
+    steered = attacks.diffusion_attack(x, target, 20, 4, models.victim, models.denoiser)
+    assert steered.shape == x.shape and torch.isfinite(steered).all()
+
+
+def test_defense_predictor_stub_or_basic_checks(models):
+    x, y, _ = models.get_batch(models.dev_idx[:32])
+    t = torch.full((len(x),), 20, dtype=torch.long)
+    if is_stub(lambda: attacks.defense_predictor(y, 4, models.denoiser, models.noisy_classifier)(x, t)):
+        return
+    # With w = 0 the guided predictor is the plain denoiser, so guided purification equals plain DDIM.
+    ini, _ = attacks.defense_init(x, 30, models.noisy_classifier)
+    purified, _ = attacks.purify(x, 30, 0, models.denoiser, models.noisy_classifier)
+    torch.testing.assert_close(purified, ddim(models.denoiser, ini, 30))
+    guided, _ = attacks.purify(x, 30, 4, models.denoiser, models.noisy_classifier)
+    assert guided.shape == x.shape and torch.isfinite(guided).all()
 
 
 def test_placeholder_shape_and_range(models):
