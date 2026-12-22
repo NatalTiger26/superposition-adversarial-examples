@@ -186,7 +186,8 @@ def attack_feature(model, x, i, eps, steps=50, clip=True):
     Returns:
         tensor (B,): |x_hat_i(x + delta) - x_hat_i(x)| for the best delta found.
     """
-    model.requires_grad_(False)
+    was_trainable = model.W.requires_grad
+    model.requires_grad_(False)  # we only need gradients with respect to delta
     mask = torch.ones(x.shape[1])
     mask[i] = 0.0  # the target feature is never touched
     step_size = 2.5 * eps / steps
@@ -209,7 +210,7 @@ def attack_feature(model, x, i, eps, steps=50, clip=True):
         with torch.no_grad():
             change = (model(x + delta)[:, i] - clean_out).abs()
             best_change = torch.maximum(best_change, change)
-    model.requires_grad_(True)
+    model.requires_grad_(was_trainable)
     return best_change
 
 

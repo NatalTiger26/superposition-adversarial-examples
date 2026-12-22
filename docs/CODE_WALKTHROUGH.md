@@ -157,7 +157,9 @@ must give exactly the original accuracy: that checks the splicing code itself.
 
 **Q: Why the learning-rate decay and resampling?** Without them about 22% of features ended up dead, because rarely
 used features flicker on and off. Resampling revives dead features. The decay lets them settle. This was a tuning
-choice made on the dev batch, and it is reported.
+choice made on the dev batch, and it is reported. One simplification: a resampled feature keeps its old Adam
+optimiser state (the running gradient averages). Some implementations reset it. With 250 steps between resamplings
+the old state fades quickly, so we kept the code simple.
 
 ## src/metrics.py
 
@@ -184,7 +186,8 @@ features we reset. Adding back `a − a_hat` of the attacked activation means on
 **Q: What is the random control and why two kinds?** `random` resets k features from the whole dictionary. Most of
 those are zero in both images, so resetting them does nothing, a weak control. `random_active` resets k features
 among those active in either code, a fair comparison. With k = 8 it covers most active features, so small k is the
-informative comparison.
+informative comparison. To pick random active features, every feature gets a random score in [0, 1); inactive
+features get 2 added, so after sorting all active features come first in random order, and the first k are taken.
 
 **Q: What does the superposition score measure, and what is the participation ratio for?** If the frequent features'
 directions overlap, their squared cosines are large: the layer packs features into shared directions. Because this
@@ -315,6 +318,9 @@ eta so its mean RMSE matches the saved diffusion run.
 | `feature_metrics(sae, z_clean, z_adv, target, sel, config)` | per-image l0, gini, switched, selectivity and interference of the top changed features (and of those that went up) |
 | `summarise`, `causal_table`, `run_sweep` | tables with bootstrap intervals |
 | `plot_breadth`, `plot_sweep`, `write_readme` | outputs, titled PLACEHOLDER for the placeholder |
+
+**Q: Which RMSE?** Always the notebook's `attack_metrics` RMSE: pooled over every pixel of every image (the
+`rmse` column in `per_image.csv` is per image, and its mean is not exactly the pooled value).
 
 **Q: Why compare at matched RMSE?** FGSM's strength is a free knob. A bigger eta changes more pixels and probably more
 features. Matching mean pixel change makes the breadth comparison about the kind of change, not its size. The sweep

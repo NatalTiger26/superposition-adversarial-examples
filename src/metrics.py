@@ -152,6 +152,7 @@ def causal_recovery(victim, sae, layer, x_adv, x_clean, k, control="random", see
     original = run_from_layer(victim, a_clean, layer).argmax(dim=1)
 
     def recovered(indices):
+        """Bool (B,): does the prediction return to `original` when features `indices` (B, k) are reset?"""
         z_fixed = z_adv.clone()
         z_fixed.scatter_(1, indices, z_clean.gather(1, indices))
         a_fixed = sae.decode(z_fixed) + error
@@ -162,7 +163,9 @@ def causal_recovery(victim, sae, layer, x_adv, x_clean, k, control="random", see
     scores = torch.rand(z_adv.shape, generator=generator)  # a random order of features per image
     if control == "random_active":
         active = (z_adv > 0) | (z_clean > 0)
-        scores = scores + 2.0 * (~active)  # inactive features sort after every active one
+        # Random scores lie in [0, 1). Adding 2 to inactive features puts them after every
+        # active one when sorted, so the first k picks are random active features.
+        scores = scores + 2.0 * (~active)
     elif control != "random":
         raise ValueError(f"unknown control {control!r}")
     control_idx = scores.argsort(dim=1)[:, :k]

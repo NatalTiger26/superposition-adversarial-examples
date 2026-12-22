@@ -10,7 +10,8 @@ bootstrap intervals. The holdout is never used here.
 
 Comparing attacks at matched RMSE: run diffusion first, then
     uv run python experiments/attack_features.py --attack fgsm --match-diffusion
-which picks FGSM's eta so its mean RMSE on the dev batch is closest to the diffusion attack's.
+which picks FGSM's eta so its RMSE on the dev batch is closest to the diffusion attack's. RMSE here is
+always the notebook's `attack_metrics` RMSE: pooled over all pixels of all images.
 
 Writes to results/attack_features/<attack>/:
     settings.json   the attack settings and RMSE actually used
@@ -67,7 +68,17 @@ def attack_images(name, m, x, target, strength, config):
 
 
 def match_eta(name, m, x, target, rmse_goal, config):
-    """The eta on a fine grid whose mean RMSE on these images is closest to `rmse_goal` (float)."""
+    """The eta on a fine grid whose RMSE on these images is closest to `rmse_goal`.
+
+    RMSE is pooled over all pixels of all images, as in the notebook's `attack_metrics`.
+
+    Args:
+        name: "placeholder" or "fgsm". m: NotebookSetup. x: images (B, 64). target: (B,).
+        rmse_goal: float. config: parsed config (uses `eta_grid_step`).
+
+    Returns:
+        eta (float).
+    """
     step = config["eta_grid_step"]
     best_eta, best_gap = None, float("inf")
     for eta in np.arange(step, 1.0 + step / 2, step):
@@ -96,7 +107,8 @@ def feature_metrics(sae, z_clean, z_adv, target, sel, config):
         selectivity_changed (mean target selectivity of the top-k changed features),
         interference_changed (mean interference of those features), and the same two
         means over only those top-k features that went UP (dz > 0), which are the
-        features an attack pushes toward the target. NaN if none went up.
+        features an attack pushes toward the target. Features among the top k with
+        dz = 0 (possible when fewer than k changed) are left out. NaN if none remain.
     """
     dz = z_adv - z_clean
     result = metrics.breadth(dz, config["breadth_thresh"])
@@ -107,11 +119,18 @@ def feature_metrics(sae, z_clean, z_adv, target, sel, config):
     sel_changed, interf_changed, sel_up, interf_up = [], [], [], []
     for b in range(len(dz)):
         target_sel = sel[target[b]]  # (F,)
-        interf = metrics.interference(sae.W_dec.detach(), changed[b], target_sel, top=config["interference_top"])
-        sel_changed.append(target_sel[changed[b]].mean().item())
+        idx = changed[b][dz[b, changed[b]] != 0]  # top-k features that really changed
+        if len(idx) == 0:
+            sel_changed.append(np.nan)
+            interf_changed.append(np.nan)
+            sel_up.append(np.nan)
+            interf_up.append(np.nan)
+            continue
+        interf = metrics.interference(sae.W_dec.detach(), idx, target_sel, top=config["interference_top"])
+        sel_changed.append(target_sel[idx].mean().item())
         interf_changed.append(interf.mean().item())
-        went_up = dz[b, changed[b]] > 0  # (k,) bool
-        sel_up.append(target_sel[changed[b][went_up]].mean().item() if went_up.any() else np.nan)
+        went_up = dz[b, idx] > 0  # bool, one per changed feature
+        sel_up.append(target_sel[idx[went_up]].mean().item() if went_up.any() else np.nan)
         interf_up.append(interf[went_up].mean().item() if went_up.any() else np.nan)
     return {"l0": result["l0"].numpy(), "gini": result["gini"].numpy(), "switched": switched.numpy(),
             "selectivity_changed": np.array(sel_changed), "interference_changed": np.array(interf_changed),
@@ -119,7 +138,15 @@ def feature_metrics(sae, z_clean, z_adv, target, sel, config):
 
 
 def summarise(per_image, layers, config):
-    """Mean and bootstrap interval of every per-image metric, per layer and subset of images."""
+    """Mean and bootstrap interval of every per-image metric, per layer and subset of images.
+
+    Args:
+        per_image: DataFrame with one row per dev image (success flags and `<layer>_<metric>` columns).
+        layers: list such as ["h1", "h2"]. config: parsed config (uses `bootstrap`).
+
+    Returns:
+        DataFrame with columns layer, metric, subset, n, mean, ci_low, ci_high.
+    """
     boot = config["bootstrap"]
     subsets = {"all": per_image.index == per_image.index, "hit": per_image["hit"],
                "joint": per_image["joint"], "flipped": per_image["flipped"]}
@@ -137,7 +164,18 @@ def summarise(per_image, layers, config):
 
 
 def causal_table(m, sae, layer, x, x_adv, per_image, config):
-    """Causal recovery for the 'hit' and 'flipped' subsets, every k and both controls."""
+    """Causal recovery for the 'hit' and 'flipped' subsets, every k and both controls.
+
+    Args:
+        m: NotebookSetup. sae: TopKSAE for `layer`. layer: "h1" or "h2".
+        x: clean dev images (B, 64). x_adv: attacked images (B, 64).
+        per_image: DataFrame with boolean `hit` and `flipped` columns (B rows).
+        config: parsed config (uses `causal_ks`, `causal_seed`, `bootstrap`).
+
+    Returns:
+        DataFrame with one row per (subset, k, control): recovery with the top-k reset, with the
+        random reset, their difference and a bootstrap interval for the per-image difference.
+    """
     boot = config["bootstrap"]
     rows = []
     for subset in ["hit", "flipped"]:
@@ -151,16 +189,25 @@ def causal_table(m, sae, layer, x, x_adv, per_image, config):
                                                  seed=config["causal_seed"])
                 top = result["top_per_image"].float().numpy()
                 ctrl = result["control_per_image"].float().numpy()
+                low, high = metrics.bootstrap_ci(top - ctrl, n=boot["n"], seed=boot["seed"])
                 rows.append({"layer": layer, "subset": subset, "n": int(mask.sum()), "k": k, "control": control,
                              "recovery_top": result["top"], "recovery_control": result["control"],
                              "difference": result["top"] - result["control"],
-                             **dict(zip(["difference_ci_low", "difference_ci_high"],
-                                        metrics.bootstrap_ci(top - ctrl, n=boot["n"], seed=boot["seed"])))})
+                             "difference_ci_low": low, "difference_ci_high": high})
     return pd.DataFrame(rows)
 
 
 def run_sweep(name, m, x, y, target, saes, config):
-    """Attack success and mean feature metrics at each strength in the config's sweep list."""
+    """Attack success and mean feature metrics at each strength in the config's sweep list.
+
+    Args:
+        name: attack name. m: NotebookSetup. x, y, target: dev images (B, 64), labels and targets (B,).
+        saes: dict layer -> (TopKSAE, selectivity table (10, F)). config: parsed config.
+
+    Returns:
+        DataFrame with one row per strength: attack_metrics plus, per layer, mean l0, mean
+        features switched and SAE fidelity on the attacked activations.
+    """
     rows = []
     for strength in config[name]["sweep"]:
         x_adv = attack_images(name, m, x, target, strength, config)
@@ -258,11 +305,12 @@ their clean values (SAE error term kept), against k random features (`random`: f
 
 
 def main():
+    """Parse the arguments, attack the dev batch, compute every metric and write the outputs."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--attack", required=True, choices=["placeholder", "fgsm", "diffusion"])
     parser.add_argument("--config", default=str(REPO_ROOT / "configs" / "features.yaml"))
     parser.add_argument("--eta", type=float, help="placeholder/fgsm: use this eta")
-    parser.add_argument("--match-rmse", type=float, help="placeholder/fgsm: choose eta to match this mean RMSE")
+    parser.add_argument("--match-rmse", type=float, help="placeholder/fgsm: choose eta to match this (pooled) RMSE")
     parser.add_argument("--match-diffusion", action="store_true",
                         help="fgsm: match the RMSE saved by a previous --attack diffusion run")
     parser.add_argument("--start", type=int, help="diffusion: starting time (overrides the config)")
@@ -284,7 +332,8 @@ def main():
     try:
         # Choose the attack strength.
         if name == "diffusion":
-            config["diffusion"]["start"] = args.start or config["diffusion"]["start"]
+            if args.start is not None:
+                config["diffusion"]["start"] = args.start
             strength = args.w if args.w is not None else config["diffusion"]["w"]
         elif args.eta is not None:
             strength = args.eta

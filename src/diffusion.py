@@ -46,8 +46,8 @@ def time_features(t):
         t: long tensor of time indices, shape (B,).
 
     Returns:
-        float32 tensor (B, 11): t/T, then five sines and five cosines of t/T at
-        frequencies 2*pi*1, 2*pi*2, ..., 2*pi*16.
+        float32 tensor (B, 11): u = t/T, then sin and cos of 2*pi*f*u for the
+        five frequencies f = 1, 2, 4, 8, 16.
     """
     u = (t.float() / T).reshape(-1, 1)
     z = 2 * np.pi * u * 2. ** torch.arange(5, device=device)

@@ -65,6 +65,7 @@ def input_gradient(victim, sae, layer, x):
         function feature index -> gradient (64,) averaged over the n images.
     """
     def gradient_for(feature):
+        """Gradient (64,) of feature `feature`'s pre-activation, averaged over the images x."""
         x_in = x.clone().requires_grad_(True)
         pre = sae.pre_activation(get_activations(victim, x_in, layer))[:, feature]
         grad, = torch.autograd.grad(pre.sum(), x_in)

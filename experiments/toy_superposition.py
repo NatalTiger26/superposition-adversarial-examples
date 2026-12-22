@@ -107,8 +107,8 @@ def plot_gram(example_W, path):
     save(fig, path)
 
 
-def plot_vulnerability(summary, path):
-    """Vulnerability vs sparsity, one line per epsilon, 95% intervals over seeds."""
+def plot_vulnerability(summary, n_seeds, path):
+    """Vulnerability vs sparsity, one line per epsilon, 95% intervals over `n_seeds` seeds."""
     fig, ax = plt.subplots(figsize=(6, 4))
     for color, (eps, group) in zip(SERIES, summary.groupby("eps")):
         x = 1 / (1 - group["sparsity"])  # 1, 3.3, 10, 33, 100: evenly spaced on a log axis
@@ -122,7 +122,7 @@ def plot_vulnerability(summary, path):
     ax.minorticks_off()
     ax.set_xlabel("feature sparsity S")
     ax.set_ylabel("mean |change in x̂_i|")
-    ax.set_title("Interference attack on the toy model (5 seeds, 95% interval)")
+    ax.set_title(f"Interference attack on the toy model ({n_seeds} seeds, 95% interval)")
     ax.legend(title="attack radius")
     save(fig, path)
 
@@ -138,7 +138,7 @@ def plot_vs_superposition(models, vuln, eps, path):
     ax.text(1.03, ax.get_ylim()[1] * 0.92, "1 feature per dimension", color="#52514e", fontsize=9)
     ax.set_xlabel("features per hidden dimension, ||W||²_F / m")
     ax.set_ylabel(f"mean |change in x̂_i| at ε = {eps}")
-    ax.set_title("More superposition, more interference (25 models)")
+    ax.set_title(f"Superposition vs interference ({len(merged)} models)")
     save(fig, path)
     return spearmanr(merged["features_per_dim"], merged["vulnerability"])[0]
 
@@ -152,11 +152,12 @@ def write_readme(summary, models, rho, config, path):
     trend = "rises" if v_last > v_first else "does not rise"
     paragraph = (
         f"We trained the toy model of superposition (20 sparse features squeezed through 5 hidden neurons) "
-        f"at five sparsities with {len(config['seeds'])} seeds each, then attacked it: every input feature "
+        f"at {len(config['sparsities'])} sparsities with {len(config['seeds'])} seeds each, then attacked it: every input feature "
         f"except the target feature could change by at most ε, and we measured how far the target's output "
-        f"moved. Without superposition (S = {first}) the model keeps about "
-        f"{at_eps.loc[first, 'n_represented_mean']:.0f} features, one per neuron, and the attack barely moves "
-        f"the target output (mean change {v_first:.3f} at ε = {eps}). With very sparse features (S = {last}) the "
+        f"moved. With dense features (S = {first}) the model keeps about "
+        f"{at_eps.loc[first, 'n_represented_mean']:.0f} features ({at_eps.loc[first, 'features_per_dim_mean']:.1f} "
+        f"per hidden neuron), and the attack moves the target output by {v_first:.3f} on average "
+        f"(ε = {eps}). With the sparsest features (S = {last}) the "
         f"model stores {at_eps.loc[last, 'features_per_dim_mean']:.1f} features per neuron, and the same attack "
         f"moves the target output by {v_last:.3f}, so vulnerability {trend} with sparsity "
         f"({v_last / max(v_first, 1e-9):.0f} times the dense value). Across all {len(models)} models, "
@@ -217,7 +218,7 @@ def main():
     summary.to_csv(out / "summary.csv", index=False)
 
     plot_gram(example_W, out / "figures" / "wtw_heatmaps.png")
-    plot_vulnerability(summary, out / "figures" / "vulnerability_vs_sparsity.png")
+    plot_vulnerability(summary, len(config["seeds"]), out / "figures" / "vulnerability_vs_sparsity.png")
     rho = plot_vs_superposition(models, vuln, config["headline_eps"],
                                 out / "figures" / "vulnerability_vs_superposition.png")
     write_readme(summary, models, rho, config, out / "README.md")
