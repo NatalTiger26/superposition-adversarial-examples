@@ -57,7 +57,7 @@ Run `date` at the end of each task and record the time in the morning report.
 
 ## Phase 5. Layer 2 victims for H4 and H5
 
-- [ ] **T5.1 `src/victims.py`.** Retrain MLP victims with the notebook's architecture but second-hidden-layer width in {32, 64, 128, 256, 512}, plus an L1-activation-penalty variant at the original width. Same data split. 5 seeds each. Save checkpoints to `checkpoints/` (gitignored) and a CSV of clean accuracies to `results/victims/`. Also write the adversarial-training script `experiments/adv_train.py`, which imports `targeted_fgsm` from `src/attacks.py` and fails cleanly until it exists. **Do not run adversarial training with a self-written FGSM.**
+- [x] **T5.1 `src/victims.py`.** Retrain MLP victims with the notebook's architecture but second-hidden-layer width in {32, 64, 128, 256, 512}, plus an L1-activation-penalty variant at the original width. Same data split. 5 seeds each. Save checkpoints to `checkpoints/` (gitignored) and a CSV of clean accuracies to `results/victims/`. Also write the adversarial-training script `experiments/adv_train.py`, which imports `targeted_fgsm` from `src/attacks.py` and fails cleanly until it exists. **Do not run adversarial training with a self-written FGSM.**
 - [ ] **T5.2 Superposition per victim.** Train one SAE per victim (dictionary = 4× layer width, same k) and compute `superposition_score` and `participation_ratio`. Save CSV and one figure.
   - Done when: `results/victims/` holds accuracies and both superposition measures for all widths and seeds.
 

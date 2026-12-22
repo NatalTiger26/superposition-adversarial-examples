@@ -1,0 +1,14 @@
+# H4/H5 victims (experiments/train_victims.py, experiments/victim_superposition.py, experiments/adv_train.py)
+widths: [32, 64, 128, 256, 512]   # width of the second hidden layer h2
+seeds: [0, 1, 2, 3, 4]
+l1:                               # L1 activation-penalty variant at the original width
+  width: 64
+  weight: 0.03                    # 24% -> 61% zero h2 activations, accuracy unchanged (dev check)
+train: {epochs: 100, batch: 64, lr: 0.001}
+sae: {k: 8, multiplier: 4}        # one SAE per victim on h2; same settings as the main SAE
+min_freq: 0.01                    # superposition score uses features active on >= 1% of training images
+adv:                              # experiments/adv_train.py (needs Ajay's targeted_fgsm / targeted_pgd)
+  eta: 0.3
+  pgd_steps: 10
+  pgd_step_size: 0.075
+  widths: [64]
