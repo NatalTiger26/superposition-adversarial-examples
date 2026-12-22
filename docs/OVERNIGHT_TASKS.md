@@ -26,8 +26,8 @@ Run `date` at the end of each task and record the time in the morning report.
 
 ## Phase 2. Layer 1: toy model of superposition
 
-- [ ] **T2.1 `src/toy.py`.** The Elhage et al. (2022) toy model: `n=20` features, `m=5` hidden, feature importance `I_i = 0.9**i`, sparsity S in {0, 0.7, 0.9, 0.97, 0.99}, `x_hat = ReLU(W.T @ W @ x + b)`. Training loop with importance-weighted MSE. Metrics: `W.T W`, feature norms, and feature dimensionality `D_i = ||W_i||^2 / sum_j (W_i_hat . W_j)^2`.
-- [ ] **T2.2 Toy attack.** For a target feature i active in an input: PGD on an L-infinity ball of radius epsilon with `delta_i = 0` (the target feature is never touched), maximising `|x_hat_i(x + delta) - x_hat_i(x)|`. Vulnerability = mean absolute change at fixed epsilon. Sweep epsilon in {0.05, 0.1, 0.2}. Several seeds.
+- [x] **T2.1 `src/toy.py`.** The Elhage et al. (2022) toy model: `n=20` features, `m=5` hidden, feature importance `I_i = 0.9**i`, sparsity S in {0, 0.7, 0.9, 0.97, 0.99}, `x_hat = ReLU(W.T @ W @ x + b)`. Training loop with importance-weighted MSE. Metrics: `W.T W`, feature norms, and feature dimensionality `D_i = ||W_i||^2 / sum_j (W_i_hat . W_j)^2`.
+- [x] **T2.2 Toy attack.** For a target feature i active in an input: PGD on an L-infinity ball of radius epsilon with `delta_i = 0` (the target feature is never touched), maximising `|x_hat_i(x + delta) - x_hat_i(x)|`. Vulnerability = mean absolute change at fixed epsilon. Sweep epsilon in {0.05, 0.1, 0.2}. Several seeds.
 - [ ] **T2.3 `experiments/toy_superposition.py` + `make toy`.** Train all sparsities with 5 seeds, save CSV to `results/toy/`, and save figures: `W.T W` heatmaps per sparsity, and vulnerability vs sparsity with seed error bars. Write `results/toy/README.md` with a 1-paragraph plain-language result.
   - Done when: `make toy` runs in a few minutes on CPU and produces the CSV, figures and README. A test covers the dimensionality formula on a hand-built W.
 
