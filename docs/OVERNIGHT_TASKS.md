@@ -36,9 +36,9 @@ Run `date` at the end of each task and record the time in the morning report.
 - [x] **T3.1 `src/sae.py`.** TopK SAE: `z = TopK(W_enc (a - b_dec) + b_enc)`, `a_hat = W_dec z + b_dec`, unit-norm decoder columns (renormalise after each step). Default dictionary 4× the layer width, k=8. Training loop with MSE. Track dead features (never active on a held-out set). Optional: simple dead-feature resampling.
 - [x] **T3.2 Activation capture.** `get_activations(victim, x, layer)` for both hidden layers (after the nonlinearity) using forward hooks or by splitting the `nn.Sequential`. Shape-checked.
 - [x] **T3.3 Quality checks.** Variance explained (1 − FVU), dead fraction, and spliced accuracy: the victim's accuracy when layer activations are replaced by `a_hat`, and with `a_hat + (a - a_hat)` as a sanity check (must equal the original accuracy exactly).
-- [ ] **T3.4 `experiments/train_sae.py` + `make sae`.** Train on victim activations of the **training** images. Report quality per layer and a small sweep of k in {4, 8, 16} and dictionary multiplier in {2, 4, 8}. Save to `results/sae/`. Pick a default and justify it in the README there.
+- [x] **T3.4 `experiments/train_sae.py` + `make sae`.** Train on victim activations of the **training** images. Report quality per layer and a small sweep of k in {4, 8, 16} and dictionary multiplier in {2, 4, 8}. Save to `results/sae/`. Pick a default and justify it in the README there.
   - Done when: quality numbers are saved, and `results/sae/README.md` states whether the rough bar from the guide is met (variance explained about 85% or more, dead below about 20%, spliced-accuracy drop a few points at most). If it isn't met, say so plainly.
-- [ ] **T3.5 Feature visualisation.** For each feature: the top-activating training digits (grid) and the input gradient of the feature activation as an 8×8 image. Save a contact sheet of the 32 most active features to `results/sae/figures/`.
+- [x] **T3.5 Feature visualisation.** For each feature: the top-activating training digits (grid) and the input gradient of the feature activation as an 8×8 image. Save a contact sheet of the 32 most active features to `results/sae/figures/`.
 
 ## Phase 4. Metrics (`src/metrics.py`)
 

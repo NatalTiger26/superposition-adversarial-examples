@@ -16,10 +16,14 @@ Quality checks (rough bars from the project guide): variance explained about
 points at most.
 """
 
+from pathlib import Path
+
 import torch
 from torch import nn
 
 from src.activations import get_activations, run_from_layer
+
+CHECKPOINT_DIR = Path(__file__).resolve().parent.parent / "checkpoints"
 
 
 class TopKSAE(nn.Module):
@@ -229,3 +233,11 @@ def load_sae(path):
     sae = TopKSAE(saved["d"], saved["n_features"], saved["k"])
     sae.load_state_dict(saved["state_dict"])
     return sae.eval()
+
+
+def checkpoint_path(layer, k, multiplier, seed, prefix="sae"):
+    """Where an SAE for the notebook victim is saved: checkpoints/<prefix>_<layer>_k<k>_x<mult>_seed<seed>.pt.
+
+    checkpoints/ is gitignored; `make sae` recreates the files.
+    """
+    return CHECKPOINT_DIR / f"{prefix}_{layer}_k{k}_x{multiplier}_seed{seed}.pt"

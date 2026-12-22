@@ -1,0 +1,14 @@
+# Layer 2: SAEs on the notebook victim (experiments/train_sae.py, experiments/sae_features.py)
+layers: [h1, h2]
+ks: [4, 8, 16]
+multipliers: [2, 4, 8]      # dictionary size = multiplier x layer width
+sweep_seed: 0
+steps: 10000
+resample_every: 250
+decay_frac: 0.3
+# Default used by every later analysis. Fixed in advance by the project guide
+# (k about 8, dictionary 4x the layer width); the sweep checks that it is sensible.
+default: {k: 8, multiplier: 4}
+default_seeds: [0, 1, 2]    # extra seeds for the default, to show run-to-run spread
+# Rough quality bars from the project guide (checked on the dev batch)
+bars: {variance_explained: 0.85, dead_fraction: 0.20, spliced_drop: 0.03}
