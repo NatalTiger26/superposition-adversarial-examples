@@ -64,7 +64,7 @@ Run `date` at the end of each task and record the time in the morning report.
 ## Phase 6. Engineering and docs
 
 - [ ] **T6.1 `Makefile`** with targets `sync`, `test`, `toy`, `sae`, `victims`, `features` (placeholder), `all`, and `reproduce` (everything that can run now).
-- [ ] **T6.2 `prereg.md`.** Tidy the draft. Make each hypothesis specify its metric, comparison, test and decision rule, using the functions you implemented. Keep the DRAFT banner. Ajay finalises it.
+- [x] **T6.2 `prereg.md`.** Tidy the draft. Make each hypothesis specify its metric, comparison, test and decision rule, using the functions you implemented. Keep the DRAFT banner. Ajay finalises it.
 - [ ] **T6.3 `docs/CODE_WALKTHROUGH.md`.** For every file in `src/` and `experiments/`: what it does, each function's inputs and outputs with shapes, and the 2 or 3 questions an examiner is most likely to ask about it, with short answers. This matters for the presentation.
 - [ ] **T6.4 `docs/AI_USE.md`.** List every file or function written tonight.
 - [ ] **T6.5 `docs/MORNING_REPORT.md` final summary.** Top section: what is done, headline numbers (SAE quality, toy model result), what failed or is blocked, decisions you made that Ajay should check, and an exact "Next steps" list split into Ajay and Sarthak (see `docs/PLAN.md`).
