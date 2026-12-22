@@ -24,3 +24,5 @@ package = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+# The notebook's show_rows passes torch tensors to imshow, which triggers this harmless numpy 2 warning.
+filterwarnings = ["ignore:__array__ implementation doesn't accept a copy keyword:DeprecationWarning"]
