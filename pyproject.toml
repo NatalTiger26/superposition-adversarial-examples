@@ -18,6 +18,9 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest", "ipykernel"]
+study = [
+    "gradio>=6.34.0",
+]
 
 [tool.uv]
 package = false
