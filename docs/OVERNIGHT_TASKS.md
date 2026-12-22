@@ -67,13 +67,13 @@ Run `date` at the end of each task and record the time in the morning report.
 - [x] **T6.2 `prereg.md`.** Tidy the draft. Make each hypothesis specify its metric, comparison, test and decision rule, using the functions you implemented. Keep the DRAFT banner. Ajay finalises it.
 - [x] **T6.3 `docs/CODE_WALKTHROUGH.md`.** For every file in `src/` and `experiments/`: what it does, each function's inputs and outputs with shapes, and the 2 or 3 questions an examiner is most likely to ask about it, with short answers. This matters for the presentation.
 - [x] **T6.4 `docs/AI_USE.md`.** List every file or function written tonight.
-- [ ] **T6.5 `docs/MORNING_REPORT.md` final summary.** Top section: what is done, headline numbers (SAE quality, toy model result), what failed or is blocked, decisions you made that Ajay should check, and an exact "Next steps" list split into Ajay and Sarthak (see `docs/PLAN.md`).
+- [x] **T6.5 `docs/MORNING_REPORT.md` final summary.** Top section: what is done, headline numbers (SAE quality, toy model result), what failed or is blocked, decisions you made that Ajay should check, and an exact "Next steps" list split into Ajay and Sarthak (see `docs/PLAN.md`).
 - [ ] **T6.6 Push.** `uv run pytest -q` passes. Push the branch: `git push -u origin overnight/2026-12-23`. Do not merge into `main`.
 
 ---
 
 ## Stretch tasks (only if everything above is done or blocked)
 
-- [ ] **S1** `src/victims.py`: a small CNN victim on the 8×8 digits (2 conv layers + linear head, ≥ 95% clean accuracy), plus a conv SAE on per-position channel vectors of the last conv layer. (Sarthak owns this in the plan, so keep it simple and leave notes for him.)
-- [ ] **S2** `site/build.py`: a script that exports SAE features to JSON (top activations as small base64 PNGs, selectivity) and writes one static `site/index.html` feature browser.
-- [ ] **S3** `study/app.py`: a Gradio blind labelling app skeleton (one image at a time, digits 0 to 9 or "unclear", labels appended to CSV, shuffled set from `study/items.csv`). Leave the image set empty until real attacks exist.
+- [x] **S1** `src/victims.py`: a small CNN victim on the 8×8 digits (2 conv layers + linear head, ≥ 95% clean accuracy), plus a conv SAE on per-position channel vectors of the last conv layer. (Sarthak owns this in the plan, so keep it simple and leave notes for him.)
+- [x] **S2** `site/build.py`: a script that exports SAE features to JSON (top activations as small base64 PNGs, selectivity) and writes one static `site/index.html` feature browser.
+- [x] **S3** `study/app.py`: a Gradio blind labelling app skeleton (one image at a time, digits 0 to 9 or "unclear", labels appended to CSV, shuffled set from `study/items.csv`). Leave the image set empty until real attacks exist.
