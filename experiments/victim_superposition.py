@@ -136,6 +136,7 @@ Files: `accuracies.csv` (every victim), `superposition.csv` (every victim), `sum
 
 
 def main():
+    """Measure superposition for every saved victim, then write the tables, figure and README."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", default=str(REPO_ROOT / "configs" / "victims.yaml"))
     parser.add_argument("--out", default=str(REPO_ROOT / "results" / "victims"))

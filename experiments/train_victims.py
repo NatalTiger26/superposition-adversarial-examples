@@ -32,6 +32,7 @@ def victim_settings(config):
 
 
 def main():
+    """Train every victim in the config, save checkpoints and write accuracies.csv."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", default=str(REPO_ROOT / "configs" / "victims.yaml"))
     parser.add_argument("--out", default=str(REPO_ROOT / "results" / "victims"))

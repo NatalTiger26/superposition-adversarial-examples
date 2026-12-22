@@ -175,6 +175,7 @@ there, so the dev dead fraction overstates the problem. The training-image dead 
 
 
 def main():
+    """Run the SAE sweep and the default seeds, write the quality table, figure and README."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", default=str(REPO_ROOT / "configs" / "sae.yaml"))
     parser.add_argument("--out", default=str(REPO_ROOT / "results" / "sae"))

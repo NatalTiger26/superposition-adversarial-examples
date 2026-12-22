@@ -41,6 +41,7 @@ def make_adversarial_function(method, settings):
 
 
 def main():
+    """Adversarially train victims with the authors' graded attack, then measure their superposition."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--method", choices=["fgsm", "pgd"], default="fgsm")
     parser.add_argument("--config", default=str(REPO_ROOT / "configs" / "victims.yaml"))

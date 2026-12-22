@@ -108,6 +108,7 @@ def contact_sheet(m, sae, layer, z, table, path, n_features=32, n_top=6):
 
 
 def main():
+    """Load the default SAE for each layer, then write its feature table and contact sheet."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", default=str(REPO_ROOT / "configs" / "sae.yaml"))
     parser.add_argument("--out", default=str(REPO_ROOT / "results" / "sae"))
