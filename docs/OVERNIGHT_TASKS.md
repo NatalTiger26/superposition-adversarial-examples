@@ -52,7 +52,7 @@ Run `date` at the end of each task and record the time in the morning report.
   - `participation_ratio(acts)` → `(sum lambda)^2 / sum lambda^2` of the activation covariance (SAE-free check)
   - `bootstrap_ci(values, n=1000, seed)` → percentile interval
   - Done when: each function has at least one test with a hand-checkable answer, and all pass.
-- [ ] **T4.2 `experiments/attack_features.py`.** End-to-end pipeline on the **dev batch only**: clean vs perturbed images → activations → SAE → all metrics above, at matched RMSE. Takes `--attack` with choices `placeholder`, `fgsm`, `diffusion`. Only `placeholder` works until Ajay adds his functions. The other two must fail with a clear message pointing to `src/attacks.py`. Save to `results/attack_features/<attack>/`.
+- [x] **T4.2 `experiments/attack_features.py`.** End-to-end pipeline on the **dev batch only**: clean vs perturbed images → activations → SAE → all metrics above, at matched RMSE. Takes `--attack` with choices `placeholder`, `fgsm`, `diffusion`. Only `placeholder` works until Ajay adds his functions. The other two must fail with a clear message pointing to `src/attacks.py`. Save to `results/attack_features/<attack>/`.
   - Done when: `uv run python experiments/attack_features.py --attack placeholder` runs end to end and writes CSV plus figures. Mark the outputs as placeholder results, not findings.
 
 ## Phase 5. Layer 2 victims for H4 and H5

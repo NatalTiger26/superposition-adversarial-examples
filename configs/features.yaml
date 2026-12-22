@@ -1,0 +1,24 @@
+# Layer 2: how attacks change the victim's SAE features (experiments/attack_features.py)
+# DEV BATCH ONLY. The holdout is never touched by this script.
+layers: [h1, h2]
+sae: {k: 8, multiplier: 4, seed: 0}   # the default SAE from configs/sae.yaml
+breadth_thresh: 0.1      # a feature counts as changed if |dz| > 0.1 (median active value is about 1.3 to 2.2)
+k_changed: 8             # top-|dz| features used for selectivity and interference
+interference_top: 10     # compare against the 10 most target-selective features
+causal_ks: [1, 2, 4, 8]  # how many top-changed features to reset in causal recovery
+causal_seed: 0
+bootstrap: {n: 1000, seed: 0}
+eta_grid_step: 0.005     # grid for matching an RMSE: eta = 0.005, 0.010, ..., 1.0
+
+placeholder:             # NOT an attack: random +/-eta per pixel, for testing the pipeline
+  match_rmse: 0.3
+  seed: 0
+  sweep: [0.05, 0.1, 0.2, 0.3, 0.4, 0.5]
+fgsm:                    # needs targeted_fgsm (Ajay's code) in src/attacks.py
+  eta: 0.3               # used unless --eta, --match-rmse or --match-diffusion is given
+  sweep: [0.05, 0.1, 0.2, 0.3, 0.4, 0.5]
+diffusion:               # needs attack_predictor (Ajay's code) in src/attacks.py
+  start: 20              # replace with the frozen notebook settings
+  w: 4
+  seed: 100
+  sweep: [0, 1, 2, 4, 8] # guidance weights at the same start

@@ -1,5 +1,5 @@
 # Targets are filled in as experiments are added. See docs/OVERNIGHT_TASKS.md (T6.1).
-.PHONY: sync test toy sae
+.PHONY: sync test toy sae features
 
 sync:
 	uv sync
@@ -15,3 +15,7 @@ toy:
 sae:
 	uv run python experiments/train_sae.py
 	uv run python experiments/sae_features.py
+
+# Layer 2 feature analysis on the dev batch with the PLACEHOLDER (not an attack) -> results/attack_features/placeholder/
+features:
+	uv run python experiments/attack_features.py --attack placeholder
