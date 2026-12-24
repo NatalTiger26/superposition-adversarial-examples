@@ -1,0 +1,4 @@
+outcome,measure,n_victims,slope,ci_low,ci_high,decision
+D,superposition_score,30,3.805811487084764,0.5540528921149012,5.495533665095561,contradicted
+robustness_fgsm,superposition_score,30,-1.6294874894236913,-2.3529322271564896,-0.8186150621169386,
+robustness_diffusion,superposition_score,30,-5.435298976508455,-7.570950151470749,-1.5352685381064672,

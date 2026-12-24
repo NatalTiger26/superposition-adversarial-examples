@@ -55,7 +55,7 @@ over 30.
 
 ## 7. H4 superposition measure
 
-**Selection rule, committed before the reliability results were seen (Thu 24 Dec, about 14:40 IST).** The dev-batch
+**Selection rule, committed before the reliability results were seen (Thu 24 Dec, 14:31 IST, see this commit's timestamp).** The dev-batch
 H4 robustness numbers were computed earlier the same afternoon (`results/h4/dev/`), so a measure chosen by looking
 at them could be fitted to the outcome. To avoid that, the choice follows this rule, applied to
 `results/measure_reliability/summary.csv` at the chosen SAE k:

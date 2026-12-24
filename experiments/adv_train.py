@@ -1,9 +1,7 @@
-"""H5: adversarially train MLP victims with Ajay's targeted FGSM (or PGD), then measure their superposition.
+"""H5: adversarially train MLP victims with targeted FGSM (or PGD), then measure their superposition.
 
-The adversarial examples come ONLY from `targeted_fgsm` / `targeted_pgd` in
-src/attacks.py, which Ajay writes himself (graded notebook code). Until they
-are pasted in, this script stops with a clear message. It never uses a
-self-written attack.
+The adversarial examples come from `targeted_fgsm` / `targeted_pgd` in src/attacks.py
+(the notebook's Task 2 attack), at the frozen eta in configs/victims.yaml.
 
 Each training batch uses half clean loss and half loss on adversarial
 examples, targeted at the model's current highest-scoring wrong class (see
@@ -33,7 +31,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def make_adversarial_function(method, settings):
-    """Wrap Ajay's attack as a function (images, targets, model) -> adversarial images, for train_victim."""
+    """Wrap the attack as a function (images, targets, model) -> adversarial images, for train_victim."""
     if method == "fgsm":
         return lambda x, target, model: targeted_fgsm(x, target, settings["eta"], model)
     return lambda x, target, model: targeted_pgd(x, target, settings["eta"], settings["pgd_steps"],
