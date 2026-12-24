@@ -103,7 +103,7 @@ tasks:
     state: todo
     needs: [realfeat]
     check: sae_fidelity
-    note: If it fails, switch to raw-neuron metrics.
+    note: If it fails, switch to raw-neuron metrics (then delete this check line and mark the task done).
   - id: s_setup
     title: Clone, make reproduce, cnn, site
     owner: S
