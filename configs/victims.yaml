@@ -8,7 +8,7 @@ train: {epochs: 100, batch: 64, lr: 0.001}
 sae: {k: 8, multiplier: 4}        # one SAE per victim on h2; same settings as the main SAE
 min_freq: 0.01                    # superposition score uses features active on >= 1% of training images
 adv:                              # experiments/adv_train.py (needs Ajay's targeted_fgsm / targeted_pgd)
-  eta: 0.3
+  eta: 0.28                       # the frozen FGSM eta (docs/FROZEN_SETTINGS.md)
   pgd_steps: 10
-  pgd_step_size: 0.075
+  pgd_step_size: 0.07             # eta / 4
   widths: [64]
