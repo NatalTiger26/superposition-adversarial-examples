@@ -16,7 +16,7 @@
 #           When the check passes, the task shows as done even if `state` was not updated.
 #   link    optional file to read for the task
 
-updated: "Thu 24 Dec, 13:30 IST"
+updated: "Thu 24 Dec, 14:20 IST"
 
 people:
   A: Ajay
@@ -158,11 +158,17 @@ tasks:
     state: todo
     needs: [src]
   - id: cc_scripts
-    title: H4 regression, paired analysis, kappa script
+    title: H1-H3, H4, kappa scripts + holdout guard
     owner: CC
-    day: 2026-12-25
-    state: todo
-    needs: [src]
+    day: 2026-12-24
+    state: done
+    note: Tested with the placeholder and synthetic data. make dev-analysis / make confirmatory / make study-analysis. Real runs need the graded functions.
+  - id: cc_reliability
+    title: H4 measure reliability study (HPC)
+    owner: CC
+    day: 2026-12-24
+    state: doing
+    note: Exploratory input for prereg choices 7 and 2, blind to robustness. 120 victims on the Plaksha HPC.
   - id: s_audit
     title: 24-image holdout audit, labelled blind
     owner: S

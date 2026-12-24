@@ -14,6 +14,7 @@
 - **Successful attack.** Targeted hit: the victim predicts the target. Joint success (hit and the SVM still sees the original digit) is reported as a secondary subset.
 - **Pairing.** H1 to H3 compare the two attacks **on the same images**: the primary analysis uses images that both attacks hit (paired per-image differences, `bootstrap_ci`). If fewer than 30 holdout images are hit by both attacks, the primary analysis instead uses each attack's own hit set (unpaired, `bootstrap_diff_ci`), and this is reported.
 - **Uncertainty.** 95% percentile bootstrap intervals, 1,000 resamples, seed 0: `bootstrap_ci` for one sample or paired differences, `bootstrap_diff_ci` for two independent groups (images or trained victims).
+- **Code.** The confirmatory readout is `make confirmatory`: `experiments/attack_features.py --split holdout` for both attacks, then `experiments/hypotheses.py --split holdout` (H1 to H3) and `experiments/h4_robustness.py --split holdout` (H4). Each refuses to touch the holdout until this file is final and committed (`src/prereg.py`).
 - **Decision language.** For a predicted positive difference: *supported* if the interval lies above 0, *contradicted* if it lies below 0, *inconclusive* otherwise (and the reverse for predicted negative differences). Every hypothesis is reported whatever the outcome.
 
 ## Hypotheses

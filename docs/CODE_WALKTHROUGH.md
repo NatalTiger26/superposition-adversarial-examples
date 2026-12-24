@@ -350,6 +350,13 @@ features that turn on or off, which is closer to "the attack used different feat
 **Q: Why the "went up" versions of selectivity and interference?** The biggest |dz| are often the original class's
 features turning down. H2 is about which features the attack pushes toward the target, which are the ones that go up.
 
+**Holdout mode.** `--split holdout` is the confirmatory run. It first calls `require_final_prereg()` (see
+`src/prereg.py` below), refuses the placeholder and every override (`--eta`, `--match-*`, `--start`, `--w`), reads
+FGSM's eta from the dev run's `settings.json` (`frozen_settings`), skips the sweep, and writes to
+`results/confirmatory/attack_features/`. `per_image_causal` saves each hit image's H3 value (top-2 reset minus 2
+random active features reset: 1, 0 or -1) as `<layer>_h3_diff`, so `experiments/hypotheses.py` can compare the two
+attacks image by image.
+
 ## experiments/train_victims.py (`make victims`)
 
 Trains 5 widths × 5 seeds plus the L1 variant × 5 seeds (30 victims, about 30 s). Saves checkpoints and
@@ -418,6 +425,67 @@ never reads, and item ids are neutral and in random order.
 **Q: Why seed by a checksum, not `hash(name)`?** Python salts string hashes per process, so `hash` would give a new
 order after every restart. `zlib.crc32` is fixed.
 
+## src/prereg.py (the holdout guard)
+
+`prereg_problems()` lists why the holdout may not be used yet: `prereg.md` still says DRAFT in its first lines,
+or `git status` shows uncommitted changes to it. `require_final_prereg()` exits with that list. Every script that
+can touch the holdout calls it first.
+
+**Q: Why check git and not just the DRAFT word?** The commit timestamp is the evidence that the predictions came
+before the results. An edited but uncommitted prereg has no such timestamp.
+
+## experiments/hypotheses.py (`make dev-analysis`, `make confirmatory`)
+
+Reads the FGSM and diffusion runs' `per_image.csv`, joins them on image index and applies the prereg rules.
+`decide(low, high, predicted)` turns an interval into supported / contradicted / inconclusive. `compare` gives FGSM
+minus diffusion for one metric: paired on images both attacks hit (`bootstrap_ci` of differences), or, if fewer than
+30 were hit by both, unpaired on each attack's own hit set (`bootstrap_diff_ci`). `own_hit_set` is H3 for one attack.
+`h2_overall` combines the two H2 intervals. `run` builds the 9-row table. Dev output is labelled EXPLORATORY.
+
+**Q: Why pair on images both attacks hit?** The same image under two attacks removes image-to-image variation from
+the comparison. Only hit images are attacks that worked, so only they say how a successful attack changes features.
+
+## experiments/h4_robustness.py (`make dev-analysis`, `make confirmatory`)
+
+For each of the 30 victims: `victim_batch` keeps the split's images that victim gets right and gives each its own
+top-wrong-class target (the true class is set to minus infinity before the argmax). `attack_victim` runs both
+attacks at the frozen settings (`frozen_attack_settings`: FGSM's dev-matched eta, the config's diffusion start, w
+and noise seed) and returns 1 minus targeted success. `slope_with_interval` is the OLS slope with a bootstrap over
+victims (1,000, seed 0). `regression` fits D = robustness_FGSM minus robustness_diffusion on the superposition
+measure (`--measure`, open choice 7), plus each attack alone. `--placeholder --limit 3` tests the pipeline.
+
+**Q: Why the difference D rather than two separate regressions?** H4 predicts an interaction: superposition matters
+for FGSM but not for diffusion. The slope of the difference is that interaction in one number.
+
+## experiments/human_study.py (`make study-analysis`)
+
+Reads `study/labels/*.csv` and the answer key `study/key.csv` (item_id, condition, label, target). `per_item` counts
+each item's answers per category and the shares giving the original label (accuracy), the target, or "unclear".
+`summarise` gives the per-condition means with bootstrap intervals over items. `fleiss_kappa(counts)` takes an
+(items, categories) table and allows a different number of raters per item: per-item agreement is the share of
+rater pairs that agree, `(sum n_ij^2 - n_i) / (n_i (n_i - 1))`, averaged over items. Chance agreement is the sum of
+squared overall category shares, and kappa = (observed - chance) / (1 - chance).
+
+## experiments/measure_reliability.py (exploratory, run on the HPC)
+
+Input for prereg choices 7 and 2, blind to robustness: 20 seeds of each victim type, SAEs at k = 8 and 16 with two
+SAE seeds. `sae_measures` gives one SAE's measures. `run_shard` handles every n-th victim so a Slurm array can split
+the work. `summarise` gives per measure and k: `retest` (Spearman between SAE seeds across victims),
+`retest_within` (the same inside each victim type, the stricter test), `width_rho`, L1 minus standard with an
+interval, and `seed_cv`.
+
+**Q: Why does retest matter for H4?** The regression's x-axis is the measure. If retraining the SAE moves a victim's
+score a lot, the x values are noisy and the slope is pulled toward 0.
+
+## status/build.py (`make status`)
+
+Builds `status/index.html` from `status/status.yaml`. `CHECKS` maps a name to a function that inspects the repo
+(`function_is_stub` parses `src/attacks.py` with `ast`; the notebook check looks for `NotImplementedError` in each
+graded cell). `effective_states` marks a task done when its check passes and "waiting" when an earlier task is
+unfinished. `root_blockers` follows the `needs` chain back to tasks someone can do now, and `waiting_on` groups
+them by who waits on whom. The page is deterministic. Today's column and late tasks are computed by JavaScript in
+the browser, so the file does not change every day. `--check` exits 1 if the file is stale or `status.yaml` is wrong.
+
 ---
 
 ## tests/
@@ -426,10 +494,12 @@ order after every restart. `zlib.crc32` is fixed.
 `src/models.py` (`models`). `test_models.py` and `test_diffusion.py` check exact reproduction. `test_attacks.py`
 checks the stubs raise, the placeholder behaves, and `attack_metrics`/`defense_init` match the notebook.
 `test_toy.py`, `test_sae.py`, `test_metrics.py` and `test_victims.py` use hand-checkable cases.
-`test_experiments.py` runs the placeholder pipeline and checks the clean failures.
+`test_experiments.py` runs the placeholder pipeline and checks the clean failures and the holdout guard.
+`test_hypotheses.py`, `test_h4.py`, `test_human_study.py` and `test_status.py` use synthetic inputs with known answers.
 
 ## configs/ and Makefile
 
 Every experiment reads a YAML config (`toy.yaml`, `sae.yaml`, `features.yaml`, `victims.yaml`) with its seeds and
 settings. `make all` runs everything that works without the graded functions. `make reproduce` = `sync`, `all`,
-`test`. `make real-features` and `make adv-train` need the graded functions.
+`test`. `make real-features`, `make adv-train` and `make dev-analysis` need the graded functions. `make confirmatory` also
+needs the final, committed prereg.md.
