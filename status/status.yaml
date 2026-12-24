@@ -16,7 +16,7 @@
 #           When the check passes, the task shows as done even if `state` was not updated.
 #   link    optional file to read for the task
 
-updated: "Thu 24 Dec, 15:10 IST"
+updated: "Fri 25 Dec, 03:45 IST"
 
 people:
   A: Ajay
@@ -163,13 +163,13 @@ tasks:
     owner: CC
     day: 2026-12-24
     state: done
-    note: Tested with the placeholder and synthetic data. make dev-analysis / make confirmatory / make study-analysis. Real runs need the graded functions.
+    note: Tested with the placeholder and synthetic data. make dev-analysis / make confirmatory / make study-analysis. Real dev runs done 24 Dec (docs/DEV_RESULTS.md).
   - id: cc_reliability
     title: H4 measure reliability study (HPC)
     owner: CC
     day: 2026-12-24
-    state: doing
-    note: Exploratory input for prereg choices 7 and 2, blind to robustness. 120 victims on the Plaksha HPC.
+    state: blocked
+    note: All 20 shards finished on the HPC (Thu 14:50). Download blocked since then; the HPC refuses SSH ("Error reading SSH protocol banner"). Then summarise and fill choices 2, 5, 7 in docs/PREREG_DECISIONS.md.
   - id: s_audit
     title: 24-image holdout audit, labelled blind
     owner: S

@@ -1,6 +1,6 @@
 # Pre-registration (DRAFT)
 
-> **DRAFT.** Ajay finalises and commits this file on Thu 24 Dec 2026, before any confirmatory run on the holdout. The commit timestamp is the evidence that predictions came before results. Changes after that commit go in the "Deviations" section with a reason.
+> **DRAFT.** Ajay finalises and commits this file by Fri 25 Dec 2026, 12:00, before any confirmatory run on the holdout. The commit timestamp is the evidence that predictions came before results. Changes after that commit go in the "Deviations" section with a reason.
 >
 > Tidied by Claude Code on 23 Dec 2026 so every hypothesis names its metric, comparison, test and decision rule in terms of the functions in `src/metrics.py`. The choices still open are listed at the end. Ajay settles them before committing.
 
@@ -8,7 +8,7 @@
 
 - **Data.** scikit-learn digits (8×8), the notebook's exact split (`src/models.py`, checked against the notebook by `tests/test_models.py`). Eligible images: test images that both the victim and the SVM classify correctly (440). **Dev batch:** the 200 `dev_idx` images (seeded, `default_rng(71)`). Used for every exploration and setting. **Holdout:** the other 240 eligible images. Used only for the confirmatory tests below, once, after this file is final.
 - **Victim and layer.** The notebook MLP (64→96→64→10). Primary layer: **h2** (after the second ReLU, 64 units). Layer h1 is reported as exploratory.
-- **Attacks.** Ajay's `targeted_fgsm` and the guided diffusion attack (`diffusion_attack` with Ajay's `attack_predictor`), with `start` and `w` frozen from notebook Task 4 on the dev batch. Same images, same targets (`get_batch`: the victim's top wrong class) and the same diffusion noise seed (100) for both attacks.
+- **Attacks.** `targeted_fgsm` and the guided diffusion attack (`diffusion_attack` with `attack_predictor`), with `start` and `w` frozen from notebook Task 4 on the dev batch. Same images, same targets (`get_batch`: the victim's top wrong class) and the same diffusion noise seed (100) for both attacks.
 - **Matched RMSE.** FGSM's eta is chosen on the dev batch so that its mean RMSE is closest to the diffusion attack's (`experiments/attack_features.py --attack fgsm --match-diffusion`, grid step 0.005). That eta is then frozen for the holdout. Every metric is also reported across the full RMSE sweep (`sweep.csv`) so the comparison does not rest on one point.
 - **SAE.** TopK SAE (`src/sae.py`), k = 8, dictionary 4× the layer width (256 for h2), trained on the victim's h2 activations for the 1,347 training images, seed 0 (`configs/sae.yaml`). Dev-batch quality: variance explained 0.954, dead features 13.3%, spliced-accuracy drop 0.3 points (bars met). SAE seeds 1 and 2 are used for a robustness check only.
 - **Successful attack.** Targeted hit: the victim predicts the target. Joint success (hit and the SVM still sees the original digit) is reported as a secondary subset.
@@ -46,7 +46,7 @@
 - **Decision:** supported if the slope's interval lies below 0 (more superposition means relatively less FGSM robustness). Also reported: the slope of each attack's robustness on its own.
 
 ### H5. Adversarial training lowers superposition
-- **Victims:** width-64 victims trained with Ajay's `targeted_fgsm` at the frozen eta (`experiments/adv_train.py --method fgsm`, 5 seeds), against the 5 standard width-64 victims. PGD training (`--method pgd`, needs `targeted_pgd`) is secondary.
+- **Victims:** width-64 victims trained with `targeted_fgsm` at the frozen eta (`experiments/adv_train.py --method fgsm`, 5 seeds), against the 5 standard width-64 victims. PGD training (`--method pgd`) is secondary.
 - **Metrics:** `superposition_score` (primary) and `participation_ratio` per width (secondary) at h2.
 - **Test:** `bootstrap_diff_ci(adversarial, standard)` over seeds. All 10 values are also listed.
 - **Decision:** supported if the interval for the superposition-score difference lies below 0. With 5 seeds per group the interval is rough, and the result is described as such.
