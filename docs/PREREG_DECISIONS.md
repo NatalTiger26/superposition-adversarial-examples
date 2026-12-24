@@ -49,9 +49,8 @@ __L1_SECTION__
 
 ## 6. Minimum both-hit images
 
-Keep 30. Once `make real-features` has run, check the hit rates in `results/attack_features/{fgsm,diffusion}/settings.json`.
-If both attacks hit about 70% or more of dev images, about half or more will be hit by both, so 240 holdout images give well
-over 30.
+Keep 30. On dev, 140 of 200 images were hit by both attacks (targeted success 0.77 diffusion, 0.785 FGSM), so about
+170 of the 240 holdout images should be both-hit, far above 30. The unpaired fallback is very unlikely to be needed.
 
 ## 7. H4 superposition measure
 
@@ -67,9 +66,8 @@ at them could be fitted to the outcome. To avoid that, the choice follows this r
 
 __M_SECTION__
 
-## A warning for tonight's SAE checkpoint
+## SAE checkpoint (result)
 
-SAE fidelity falls as the change grows. On random noise: 0.954 clean, 0.90 at RMSE 0.25, 0.86 at 0.33, 0.81 at 0.40
-(`sweep.csv`). If the frozen diffusion attack's RMSE is near 0.3, the attacked-image fidelity may land close to the 0.85
-bar. Real attacks stay closer to digit-like images than noise does, so they may do better. The status page checks this
-automatically once `make real-features` has run.
+At the frozen settings (RMSE 0.237), h2 fidelity on attacked images is 0.892 (diffusion) and 0.863 (FGSM): above the
+0.85 bar. h1 fails (0.751 and 0.697), so the prereg should name h2 as the only primary layer and treat h1 as
+secondary or drop it. Dev results for all hypotheses: `docs/DEV_RESULTS.md`.
