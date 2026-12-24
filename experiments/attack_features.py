@@ -11,8 +11,8 @@ diffusion start and w from the config), allows no overrides, skips the sweep, an
 writes to results/confirmatory/attack_features/<attack>/.
 
     --attack placeholder   random +/-eta noise. NOT an attack: only tests the pipeline.
-    --attack fgsm          needs Ajay's targeted_fgsm in src/attacks.py
-    --attack diffusion     needs Ajay's attack_predictor in src/attacks.py
+    --attack fgsm          uses targeted_fgsm in src/attacks.py
+    --attack diffusion     uses attack_predictor in src/attacks.py
 
 Comparing attacks at matched RMSE: run diffusion first, then
     uv run python experiments/attack_features.py --attack fgsm --match-diffusion
@@ -315,7 +315,7 @@ def write_readme(name, settings, summary, causal, path):
     if name == "placeholder":
         banner = ("> **PLACEHOLDER RESULTS, NOT FINDINGS.** These numbers come from `random_sign_perturbation`, "
                   "random +/-eta noise that uses no gradient and no model. They only show that the pipeline runs "
-                  "end to end. Rerun with `--attack fgsm` and `--attack diffusion` once the graded functions are "
+                  "end to end. Rerun with `--attack fgsm` and `--attack diffusion` once the attack functions are "
                   "in `src/attacks.py`.\n\n")
     headline = summary[summary["subset"].isin(["all", "hit"])].round(4)
     causal_text = causal.round(4).to_markdown(index=False) if len(causal) else "_no rows_"

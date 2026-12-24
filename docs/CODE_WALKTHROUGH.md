@@ -7,7 +7,7 @@ short answers. B is a batch size, N a dataset size, F the SAE dictionary size, d
 Read alongside the code. If an answer here does not match the code, the code wins: fix this file.
 
 **How the pieces fit.** `models.py` and `diffusion.py` reproduce the notebook. `attacks.py` holds the notebook's
-attack/defense code (the three graded functions are stubs Ajay fills in). `activations.py` reads the victim's hidden
+attack/defense code, including the three notebook exercises. `activations.py` reads the victim's hidden
 layers, `sae.py` learns features from them, and `metrics.py` measures how attacks change those features. `toy.py`
 is the Layer 1 toy model. `victims.py` retrains victims with more or less superposition. Each script in
 `experiments/` produces one set of results in `results/`.
@@ -74,16 +74,17 @@ batch, used for all choices. The other 240 are the holdout, used once at the end
 
 ## src/attacks.py
 
-The notebook's attack and defense code. **The three graded functions are stubs** that raise
-`NotImplementedError("Ajay implements this from the notebook")`. The networks are passed in as arguments with the
-same names as the notebook's globals, so a notebook function body pastes in unchanged.
+The notebook's attack and defense code. The three notebook exercises (Tasks 2, 3, 5) and PGD are written here
+(by Claude Code at Ajay's request, 24 Dec, disclosed in `docs/AI_USE.md`); notebook cells 13, 20 and 32 hold the
+same lines with the networks as notebook globals.
 
 | Name | Inputs | Output |
 |---|---|---|
-| `targeted_fgsm(x, target, eta, victim)` **(graded stub)** | x (B, 64), target (B,), float, victim | (B, 64) |
-| `targeted_pgd(x, target, eta, steps, step_size, victim)` **(stub)** | | (B, 64), optional for H5 |
-| `attack_predictor(target, w, victim, denoiser)` **(graded stub)** | target (B,), float | function (x_t, t) -> guided noise (B, 64) |
-| `defense_predictor(guessed_label, w, denoiser, noisy_classifier)` **(graded stub)** | (B,), float | function (x_t, t) -> guided noise (B, 64) |
+| `log_prob_of(logits, labels)` | logits (B, 10), labels (B,) | scalar: sum over images of log p(label) |
+| `targeted_fgsm(x, target, eta, victim)` | x (B, 64), target (B,), float, victim | (B, 64) |
+| `targeted_pgd(x, target, eta, steps, step_size, victim)` | | (B, 64), within eta of x (H5 secondary) |
+| `attack_predictor(target, w, victim, denoiser)` | target (B,), float | function (x_t, t) -> guided noise (B, 64) |
+| `defense_predictor(guessed_label, w, denoiser, noisy_classifier)` | (B,), float | function (x_t, t) -> guided noise (B, 64) |
 | `diffusion_attack(x, target, start, w, victim, denoiser, seed=100)` | | edited images (B, 64) |
 | `defense_init(received, start, noisy_classifier, seed=199)` | received (B, 64) | noisy start (B, 64), guessed labels (B,) |
 | `purify(received, start, w, denoiser, noisy_classifier)` | | purified (B, 64), guesses (B,) |
@@ -91,6 +92,34 @@ same names as the notebook's globals, so a notebook function body pastes in unch
 | `predict_v(victim, x)`, `predict_ref(ref, x)` | | digits (B,) |
 | `attack_metrics(edited, original, y, target, victim, ref)` | | dict: targeted success, label preservation, joint success, RMSE |
 | `random_sign_perturbation(x, eta, seed)` | x (B, 64) | (B, 64): x ± eta per pixel, clipped. **Not an attack**, a pipeline placeholder |
+
+**The three exercises, line by line.**
+
+- `targeted_fgsm`: make a copy of x that tracks gradients; `log_prob_of(victim(x_in), target)` is the sum over the
+  batch of log p_V(target | x); `torch.autograd.grad` gives its gradient with respect to the image only (weights are
+  untouched); return `clamp(x_in + eta * sign(gradient), -1, 1)`, detached.
+- `attack_predictor`: returns `predict_eps(xt, t)` for `ddim`. With w = 0 it is the plain denoiser. Otherwise, under
+  `torch.enable_grad()` (ddim runs with gradients off): predict the noise `ep`, form the clean estimate
+  `x0 = clamp((xt - b_t ep) / a_t)`, take log p_V(target | x0), differentiate with respect to **xt** (through x0 and
+  the denoiser), and return `ep - w b_t gradient`, detached.
+- `defense_predictor`: the same shape, but the classifier is the noisy-image classifier C, applied to xt directly,
+  with the **guessed** label; the denoiser runs under `no_grad` because no gradient goes through it.
+- `targeted_pgd`: repeat a small FGSM step, then project back into the box |x_adv - x| <= eta and into [-1, 1].
+
+**Q: Why sum the log probabilities, not average?** The images are independent, so the gradient of the sum with
+respect to image i is exactly that image's own gradient. Averaging would divide every gradient by B (harmless for
+FGSM's sign, but it would shrink the diffusion correction).
+
+**Q: Why a plus sign in FGSM but a minus sign in the guided noise?** FGSM moves the image up the target's log
+probability. In diffusion, the score is about -eps / b_t, so adding w times the gradient to the score means
+subtracting w b_t times the gradient from the noise prediction. Both push toward the target.
+
+**Q: Why differentiate with respect to x_t and not x0 in the attack?** DDIM updates x_t. The victim only makes sense
+on clean images, so we score x0_hat, but the change has to be expressed for x_t, and x0_hat depends on x_t through
+the denoiser, so the gradient must flow through the denoiser.
+
+**Q: Why no clean-image estimate in the defense?** C was trained on noisy images, so log p_C(guess | x_t, t) is
+already a function of x_t. This is the exact classifier guidance from the lecture.
 
 **Q: Why are the networks arguments instead of globals?** So the same attack code runs on the notebook victim, the
 retrained width-sweep victims (H4), the adversarially trained victims (H5) and the CNN.
@@ -100,7 +129,7 @@ independent SVM still sees the original digit. Fooling the victim by actually tu
 adversarial example.
 
 **Q: Why does the placeholder exist?** So the whole feature-analysis pipeline could be built and tested before the
-graded functions existed. Its outputs are labelled "PLACEHOLDER RESULTS, NOT FINDINGS".
+real attacks existed. Its outputs are labelled "PLACEHOLDER RESULTS, NOT FINDINGS".
 
 ## src/activations.py
 
@@ -244,7 +273,7 @@ Retrained MLP victims 64 → 96 → width → 10 for H4 and H5.
 activations (61% zeros vs 24%). Sparser, more dedicated units are expected to share directions less.
 
 **Q: Is adversarial training implemented here?** Only the training loop. `make_adversarial` is a function passed in
-from `experiments/adv_train.py`, which calls Ajay's `targeted_fgsm`. Each batch uses half clean and half adversarial
+from `experiments/adv_train.py`, which calls `targeted_fgsm`. Each batch uses half clean and half adversarial
 loss, with targets = the model's current top wrong class.
 
 **Q: Why not compare these victims to the notebook victim?** We do not know the notebook victim's training recipe.
@@ -320,7 +349,7 @@ that feature. It never changes an image and never looks at the victim's output.
 **Q: Why use the pre-activation instead of z?** TopK zeroes non-selected features, which would give zero gradient. On
 the feature's top images it is selected, so z_j equals its pre-activation there anyway.
 
-## experiments/attack_features.py (`make features`, placeholder only for now)
+## experiments/attack_features.py (`make features` for the placeholder, `make real-features` for the attacks)
 
 The Layer 2 pipeline on the **dev batch only**: attack -> activations (h1, h2) -> SAE codes -> per-image metrics ->
 summaries with bootstrap intervals, causal recovery, SAE fidelity, and a metric-vs-RMSE sweep. `--attack placeholder`
@@ -383,12 +412,12 @@ unit directions in d dimensions already have a mean squared cosine of 1/d, so th
 geometric reasons. Relative to 1/d the score rises with width. Frequent features per dimension fall with width. At a
 fixed width (standard vs L1 at 64) the 1/d baseline is the same, which makes that comparison cleaner.
 
-## experiments/adv_train.py (`make adv-train`, needs the graded FGSM)
+## experiments/adv_train.py (`make adv-train`)
 
-Adversarially trains width-64 victims (5 seeds) with Ajay's `targeted_fgsm` (or `targeted_pgd`), then measures their
-superposition with the same `measure` function. Stops with a clear message while those are stubs. **Not run yet.**
+Adversarially trains width-64 victims (5 seeds) with `targeted_fgsm` (or `targeted_pgd`) at the frozen eta 0.28,
+then measures their superposition with the same `measure` function.
 
-Function: `make_adversarial_function(method, settings)` wraps the graded attack for `train_victim`.
+Function: `make_adversarial_function(method, settings)` wraps the attack for `train_victim`.
 
 **Q: Why targeted, and which target?** The project's attacks are targeted, so training uses the same kind of example.
 The target is the model's current top wrong class, the notebook's rule for choosing targets.
@@ -481,7 +510,7 @@ score a lot, the x values are noisy and the slope is pulled toward 0.
 
 Builds `status/index.html` from `status/status.yaml`. `CHECKS` maps a name to a function that inspects the repo
 (`function_is_stub` parses `src/attacks.py` with `ast`; the notebook check looks for `NotImplementedError` in each
-graded cell). `effective_states` marks a task done when its check passes and "waiting" when an earlier task is
+exercise cell). `effective_states` marks a task done when its check passes and "waiting" when an earlier task is
 unfinished. `root_blockers` follows the `needs` chain back to tasks someone can do now, and `waiting_on` groups
 them by who waits on whom. The page is deterministic. Today's column and late tasks are computed by JavaScript in
 the browser, so the file does not change every day. `--check` exits 1 if the file is stale or `status.yaml` is wrong.
@@ -492,7 +521,7 @@ the browser, so the file does not change every day. `--check` exits 1 if the fil
 
 `uv run pytest -q`. `conftest.py` executes the notebook's given cells once per session (`notebook_ns`) and loads
 `src/models.py` (`models`). `test_models.py` and `test_diffusion.py` check exact reproduction. `test_attacks.py`
-checks the stubs raise, the placeholder behaves, and `attack_metrics`/`defense_init` match the notebook.
+runs the notebook's own sanity checks on the three exercises (eta 0 returns x, w 0 equals plain DDIM), checks PGD stays in its ball and the placeholder behaves, and `attack_metrics`/`defense_init` match the notebook.
 `test_toy.py`, `test_sae.py`, `test_metrics.py` and `test_victims.py` use hand-checkable cases.
 `test_experiments.py` runs the placeholder pipeline and checks the clean failures and the holdout guard.
 `test_hypotheses.py`, `test_h4.py`, `test_human_study.py` and `test_status.py` use synthetic inputs with known answers.
@@ -500,6 +529,6 @@ checks the stubs raise, the placeholder behaves, and `attack_metrics`/`defense_i
 ## configs/ and Makefile
 
 Every experiment reads a YAML config (`toy.yaml`, `sae.yaml`, `features.yaml`, `victims.yaml`) with its seeds and
-settings. `make all` runs everything that works without the graded functions. `make reproduce` = `sync`, `all`,
-`test`. `make real-features`, `make adv-train` and `make dev-analysis` need the graded functions. `make confirmatory` also
+settings. `make all` runs the toy model, SAEs, victims and placeholder features. `make reproduce` = `sync`, `all`,
+`test`. `make real-features`, `make adv-train` and `make dev-analysis` run the real attacks on dev. `make confirmatory`
 needs the final, committed prereg.md.

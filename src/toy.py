@@ -17,7 +17,7 @@ output x_hat_i as much as possible. Because x_i itself never changes, any
 change in x_hat_i can only come through other features whose directions
 overlap with W_i. This is interference.
 
-This attack is on the toy model only. It is not the graded FGSM and is never
+This attack is on the toy model only. It is not the notebook's FGSM and is never
 applied to the digit victim.
 """
 

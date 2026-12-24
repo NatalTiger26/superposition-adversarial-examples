@@ -39,7 +39,7 @@ def make_adversarial_function(method, settings):
 
 
 def main():
-    """Adversarially train victims with the authors' graded attack, then measure their superposition."""
+    """Adversarially train victims with the targeted FGSM (or PGD) attack, then measure their superposition."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--method", choices=["fgsm", "pgd"], default="fgsm")
     parser.add_argument("--config", default=str(REPO_ROOT / "configs" / "victims.yaml"))
@@ -54,7 +54,7 @@ def main():
     x_dev, y_dev, target_dev = m.get_batch(m.dev_idx)
     make_adversarial = make_adversarial_function(args.method, config["adv"])
 
-    # Stop early, with a clear message, if the graded attack is still a stub.
+    # Stop early, with a clear message, if the attack is a stub (kept as a guard).
     function = "targeted_fgsm" if args.method == "fgsm" else "targeted_pgd"
     try:
         make_adversarial(x_dev[:2], target_dev[:2], victims.make_victim(64))

@@ -197,7 +197,7 @@ def main():
             print(f"{name}: {len(x)} images, robustness FGSM {row['robustness_fgsm']:.3f}, "
                   f"diffusion {row['robustness_diffusion']:.3f}", flush=True)
     except NotImplementedError as error:
-        sys.exit(f"{error}. H4 needs Ajay's targeted_fgsm and attack_predictor in src/attacks.py "
+        sys.exit(f"{error}. H4 needs targeted_fgsm and attack_predictor in src/attacks.py "
                  f"(or --placeholder to test the pipeline).")
 
     table = pd.DataFrame(rows)

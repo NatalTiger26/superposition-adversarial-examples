@@ -2,7 +2,7 @@
 
 Everything above `ddim_differentiable` is copied from the notebook's given cells
 (cells 2, 4 and 10) without changes, so results match the notebook exactly.
-The guidance itself (the attack and the defense) is graded code. It lives in
+The guidance itself (the attack and the defense, notebook Tasks 3 and 5) lives in
 `src/attacks.py`. The samplers here only accept a `predict_eps` callable.
 """
 

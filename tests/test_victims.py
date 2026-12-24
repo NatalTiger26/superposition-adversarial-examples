@@ -43,7 +43,7 @@ def test_training_is_seeded(models):
 
 
 def test_adversarial_hook_runs(models):
-    # The hook is tested with the placeholder perturbation (not an attack), so no graded code is needed.
+    # The hook is tested with the placeholder perturbation (not an attack), so no real attack is needed.
     x, y = models.X[models.train][:256], models.Y[models.train][:256]
     calls = []
 
