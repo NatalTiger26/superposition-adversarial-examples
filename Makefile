@@ -1,5 +1,5 @@
 # Every target runs on a laptop CPU in minutes. Results go to results/, model files to checkpoints/ (gitignored).
-.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study
+.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status
 
 sync:
 	uv sync
@@ -36,6 +36,10 @@ site:
 # Stretch S3: blind labelling app on http://127.0.0.1:7860 (installs the optional `study` group with gradio)
 study:
 	uv run --group study python study/app.py
+
+# Project status page: rebuild status/index.html from status/status.yaml (commit both)
+status:
+	uv run python status/build.py
 
 # Everything that runs without the three graded functions (the stretch targets are separate).
 all: toy sae victims features

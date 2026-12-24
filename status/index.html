@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project status</title>
+<style>
+  :root { --bg:#f7f7f5; --card:#fff; --text:#141413; --text2:#5e5d59; --line:#e3e2dd; --soft:#f0efeb;
+          --done:#2f8a4c; --doing:#2c6fd1; --todo:#8a8985; --wait:#b7791f; --blocked:#c2413b; --today:#fff6dc; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg:#171716; --card:#20201f; --text:#efeee9; --text2:#a6a59f; --line:#383733;
+          --soft:#2a2a28; --done:#5cbf7a; --doing:#6aa0ee; --todo:#8f8e88; --wait:#e0a548; --blocked:#ec6f68; --today:#3a3320; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px 16px 40px; background:var(--bg); color:var(--text);
+         font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:1240px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 16px; margin-bottom:16px; }
+  h1 { font-size:22px; margin:0; }
+  h2 { font-size:15px; margin:28px 0 10px; }
+  header p, .muted { color:var(--text2); margin:0; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr)); gap:12px; }
+  .tile, .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .label { color:var(--text2); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  .big { font-size:22px; font-weight:650; margin-top:2px; }
+  .big small { font-size:14px; color:var(--text2); font-weight:500; }
+  .sub { color:var(--text2); font-size:13px; }
+  .bar { height:6px; background:var(--soft); border-radius:3px; overflow:hidden; margin-top:8px; flex:1; }
+  .bar i { display:block; height:100%; background:var(--done); border-radius:3px; }
+  .person { display:flex; align-items:center; gap:8px; margin-top:6px; }
+  .person span { width:84px; } .person .bar { margin:0; } .person b { width:36px; text-align:right; font-weight:600; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); gap:12px; }
+  .card h3 { font-size:14px; margin:0 0 6px; } .card .arrow { color:var(--text2); font-weight:400; }
+  .card.wait { border-left:4px solid var(--wait); } .card.ready { border-left:4px solid var(--doing); }
+  .card ul, .checks, .decisions { list-style:none; margin:0; padding:0; }
+  .card li { padding:4px 0; border-top:1px solid var(--line); display:flex; flex-direction:column; }
+  .card li:first-child { border-top:0; } .card li span { color:var(--text2); font-size:13px; }
+  .timeline-scroll { overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--card); }
+  .timeline { display:grid; }
+  .timeline > div { border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:6px; }
+  .corner, .dayhead { background:var(--soft); }
+  .dayhead { font-size:13px; color:var(--text2); text-align:center; } .dayhead b { color:var(--text); }
+  .rowhead { font-weight:600; background:var(--soft); position:sticky; left:0; z-index:1; }
+  .today { background:var(--today) !important; }
+  .dayhead.today::after { content:" · today"; color:var(--wait); font-weight:600; }
+  .chip { font-size:12.5px; line-height:1.3; padding:5px 7px; margin-bottom:5px; border-radius:6px;
+          background:var(--soft); border-left:3px solid var(--todo); cursor:default; }
+  .chip .ico { margin-right:5px; font-size:11px; }
+  .st-done { border-color:var(--done); color:var(--text2); } .st-done .ico { color:var(--done); }
+  .st-doing { border-color:var(--doing); } .st-doing .ico { color:var(--doing); }
+  .st-waiting { border-color:var(--wait); } .st-waiting .ico { color:var(--wait); }
+  .st-blocked { border-color:var(--blocked); } .st-blocked .ico { color:var(--blocked); }
+  .chip.late { outline:1.5px solid var(--blocked); }
+  .chip.late::after { content:" · late"; color:var(--blocked); font-weight:600; }
+  .mile { font-size:12.5px; font-weight:600; color:var(--blocked); margin-bottom:3px; }
+  .mile span { color:var(--text2); font-weight:400; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:8px; color:var(--text2); font-size:12.5px; }
+  .legend .chip { display:inline-block; margin:0; }
+  .two { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr)); gap:0 24px; }
+  .checks li, .decisions li { display:flex; flex-wrap:wrap; gap:2px 8px; align-items:baseline; padding:6px 0;
+                              border-bottom:1px solid var(--line); }
+  .checks li > span:last-child, .decisions li > span:last-child { color:var(--text2); font-size:13px; margin-left:auto; }
+  .ok { color:var(--done); font-weight:700; width:14px; } .no { color:var(--todo); width:14px; }
+  .decisions li.key b::before { content:"★ "; color:var(--wait); }
+  .decisions li.settled b { text-decoration:line-through; color:var(--text2); }
+  footer { margin-top:28px; color:var(--text2); font-size:13px; }
+  a { color:var(--doing); } code { font-size:12.5px; background:var(--soft); padding:1px 4px; border-radius:4px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Project status</h1>
+  <p>AI5109 · Do natural adversarial examples exploit superposition? · updated Thu 24 Dec, 13:30 IST</p>
+</header>
+<div class="stats">
+  <div class="tile"><div class="label">Next milestone</div><div class="big" id="next-label">…</div>
+    <div class="sub" id="next-when"></div></div>
+  <div class="tile"><div class="label">Tasks done</div><div class="big">2<small> / 27</small></div>
+    <div class="bar"><i style="width:7%"></i></div></div>
+  <div class="tile"><div class="label">Waiting on someone else</div><div class="big">10</div>
+    <div class="sub">tasks held up by another person</div></div>
+  <div class="tile people"><div class="label">By person</div><div class="person"><span>Ajay</span><div class="bar"><i style="width:0%"></i></div><b>0/14</b></div><div class="person"><span>Sarthak</span><div class="bar"><i style="width:0%"></i></div><b>0/12</b></div><div class="person"><span>Claude Code</span><div class="bar"><i style="width:67%"></i></div><b>2/3</b></div></div>
+</div>
+<script>const MILESTONES = [{"label": "Prereg final", "when": "2026-12-25T12:00"}, {"label": "MNIST go/no-go", "when": "2026-12-25T12:00"}, {"label": "Holdout runs", "when": "2026-12-26T09:00"}, {"label": "Feature freeze", "when": "2026-12-27T12:00"}, {"label": "Submission", "when": "2026-12-29T23:59"}];</script>
+
+<h2>Who is waiting on whom</h2>
+<div class="cards"><div class="card wait"><h3>Sarthak <span class="arrow">is waiting on</span> Ajay</h3><ul><li><b>Write the 3 graded functions (notebook)</b><span>holds up 9: Own 3 TODO functions, compare with Ajay&#x27;s; 24-image holdout audit, labelled blind; Build item set, send link; Both attacks on the CNN (dev); CNN replication H1-H3; Close human study (Fleiss&#x27; kappa); Fresh-clone reproduce, submission notebook; Report, slides, mock questions; Final reproduce and submit</span></li></ul></div><div class="card wait"><h3>Claude Code <span class="arrow">is waiting on</span> Ajay</h3><ul><li><b>Write the 3 graded functions (notebook)</b><span>holds up 1: H4 regression, paired analysis, kappa script</span></li></ul></div><div class="card wait"><h3>Ajay <span class="arrow">is waiting on</span> Sarthak</h3><ul><li><b>Recruit 3-5 annotators (urgent)</b><span>holds up 2: Report, slides, mock questions; Final reproduce and submit</span></li><li><b>Plan labelling-app hosting</b><span>holds up 2: Report, slides, mock questions; Final reproduce and submit</span></li></ul></div><div class="card ready"><h3>Ajay <span class="arrow">can start now</span></h3><ul><li><b>Review checklist, sections 1-4</b></li><li><b>Write the 3 graded functions (notebook)</b></li><li><b>Read code, fill Reviewed by</b></li></ul></div><div class="card ready"><h3>Sarthak <span class="arrow">can start now</span></h3><ul><li><b>Clone, make reproduce, cnn, site</b></li><li><b>Recruit 3-5 annotators (urgent)</b></li><li><b>Plan labelling-app hosting</b></li></ul></div></div>
+<h2>Timeline</h2>
+<div class="timeline-scroll"><div class="timeline" style="grid-template-columns: 116px repeat(7, minmax(0, 1fr)); min-width: 1166px;"><div class="corner"></div><div class="dayhead" data-day="2026-12-23">Wed <b>23</b></div><div class="dayhead" data-day="2026-12-24">Thu <b>24</b></div><div class="dayhead" data-day="2026-12-25">Fri <b>25</b></div><div class="dayhead" data-day="2026-12-26">Sat <b>26</b></div><div class="dayhead" data-day="2026-12-27">Sun <b>27</b></div><div class="dayhead" data-day="2026-12-28">Mon <b>28</b></div><div class="dayhead" data-day="2026-12-29">Tue <b>29</b></div><div class="rowhead">Milestones</div><div class="cell" data-day="2026-12-23"></div><div class="cell" data-day="2026-12-24"></div><div class="cell" data-day="2026-12-25"><div class="mile" title="Prereg final, 12:00 IST">◆ Prereg final <span>12:00</span></div><div class="mile" title="MNIST go/no-go, 12:00 IST">◆ MNIST go/no-go <span>12:00</span></div></div><div class="cell" data-day="2026-12-26"><div class="mile" title="Holdout runs, 09:00 IST">◆ Holdout runs <span>09:00</span></div></div><div class="cell" data-day="2026-12-27"><div class="mile" title="Feature freeze, 12:00 IST">◆ Feature freeze <span>12:00</span></div></div><div class="cell" data-day="2026-12-28"></div><div class="cell" data-day="2026-12-29"><div class="mile" title="Submission, 23:59 IST">◆ Submission <span>23:59</span></div></div><div class="rowhead">Ajay</div><div class="cell" data-day="2026-12-23"></div><div class="cell" data-day="2026-12-24"><div class="chip st-todo" data-day="2026-12-24" data-state="todo" title="Review checklist, sections 1-4 (to do)
+Owner: Ajay
+See docs/REVIEW_CHECKLIST.md"><span class="ico" aria-label="to do">○</span>Review checklist, sections 1-4</div><div class="chip st-todo" data-day="2026-12-24" data-state="todo" title="Write the 3 graded functions (notebook) (to do)
+Owner: Ajay
+targeted_fgsm (cell 13), attack_predictor (cell 20), defense_predictor (cell 32). Written by Ajay, never by AI."><span class="ico" aria-label="to do">○</span>Write the 3 graded functions (notebook)</div><div class="chip st-waiting" data-day="2026-12-24" data-state="waiting" title="Notebook Tasks 1-5 on dev, frozen settings (waiting)
+Owner: Ajay
+Needs: Write the 3 graded functions (notebook)
+Written answers in cells 18, 23, 28 and the Task 5 cells. Stop before cell 38 (holdout)."><span class="ico" aria-label="waiting">⏳</span>Notebook Tasks 1-5 on dev, frozen settings</div><div class="chip st-waiting" data-day="2026-12-24" data-state="waiting" title="Copy functions into src/attacks.py (waiting)
+Owner: Ajay
+Needs: Write the 3 graded functions (notebook)"><span class="ico" aria-label="waiting">⏳</span>Copy functions into src/attacks.py</div><div class="chip st-waiting" data-day="2026-12-24" data-state="waiting" title="Frozen settings in config, make real-features (waiting)
+Owner: Ajay
+Needs: Copy functions into src/attacks.py; Notebook Tasks 1-5 on dev, frozen settings"><span class="ico" aria-label="waiting">⏳</span>Frozen settings in config, make real-features</div><div class="chip st-waiting" data-day="2026-12-24" data-state="waiting" title="SAE fidelity on attacked images (bar 0.85) (waiting)
+Owner: Ajay
+Needs: Frozen settings in config, make real-features
+If it fails, switch to raw-neuron metrics."><span class="ico" aria-label="waiting">⏳</span>SAE fidelity on attacked images (bar 0.85)</div></div><div class="cell" data-day="2026-12-25"><div class="chip st-todo" data-day="2026-12-25" data-state="todo" title="Read code, fill Reviewed by (to do)
+Owner: Ajay
+Every row of docs/AI_USE.md needs a reviewer before submission.
+See docs/CODE_WALKTHROUGH.md"><span class="ico" aria-label="to do">○</span>Read code, fill Reviewed by</div><div class="chip st-waiting" data-day="2026-12-25" data-state="waiting" title="Settle 7 open choices, commit prereg (waiting)
+Owner: Ajay
+Needs: SAE fidelity on attacked images (bar 0.85)
+Due Fri 12:00. Nothing touches the holdout before this commit.
+See prereg.md"><span class="ico" aria-label="waiting">⏳</span>Settle 7 open choices, commit prereg</div><div class="chip st-waiting" data-day="2026-12-25" data-state="waiting" title="L2 dev metrics + H3 ablation (waiting)
+Owner: Ajay
+Needs: Frozen settings in config, make real-features"><span class="ico" aria-label="waiting">⏳</span>L2 dev metrics + H3 ablation</div><div class="chip st-waiting" data-day="2026-12-25" data-state="waiting" title="H4 attacks on 30 victims, H5 adv. training (waiting)
+Owner: Ajay
+Needs: Copy functions into src/attacks.py"><span class="ico" aria-label="waiting">⏳</span>H4 attacks on 30 victims, H5 adv. training</div></div><div class="cell" data-day="2026-12-26"><div class="chip st-waiting" data-day="2026-12-26" data-state="waiting" title="Confirmatory holdout runs H1-H5 (waiting)
+Owner: Ajay
+Needs: Settle 7 open choices, commit prereg; L2 dev metrics + H3 ablation; H4 attacks on 30 victims, H5 adv. training"><span class="ico" aria-label="waiting">⏳</span>Confirmatory holdout runs H1-H5</div></div><div class="cell" data-day="2026-12-27"><div class="chip st-waiting" data-day="2026-12-27" data-state="waiting" title="Bootstrap CIs, final figures, report draft (waiting)
+Owner: Ajay
+Needs: Confirmatory holdout runs H1-H5"><span class="ico" aria-label="waiting">⏳</span>Bootstrap CIs, final figures, report draft</div></div><div class="cell" data-day="2026-12-28"></div><div class="cell" data-day="2026-12-29"></div><div class="rowhead">Sarthak</div><div class="cell" data-day="2026-12-23"></div><div class="cell" data-day="2026-12-24"><div class="chip st-todo" data-day="2026-12-24" data-state="todo" title="Clone, make reproduce, cnn, site (to do)
+Owner: Sarthak"><span class="ico" aria-label="to do">○</span>Clone, make reproduce, cnn, site</div><div class="chip st-todo" data-day="2026-12-24" data-state="todo" title="Recruit 3-5 annotators (urgent) (to do)
+Owner: Sarthak
+For 25 to 27 Dec."><span class="ico" aria-label="to do">○</span>Recruit 3-5 annotators (urgent)</div><div class="chip st-todo" data-day="2026-12-24" data-state="todo" title="Plan labelling-app hosting (to do)
+Owner: Sarthak
+See study/README.md"><span class="ico" aria-label="to do">○</span>Plan labelling-app hosting</div><div class="chip st-waiting" data-day="2026-12-24" data-state="waiting" title="Own 3 TODO functions, compare with Ajay&#x27;s (waiting)
+Owner: Sarthak
+Needs: Write the 3 graded functions (notebook)"><span class="ico" aria-label="waiting">⏳</span>Own 3 TODO functions, compare with Ajay&#x27;s</div></div><div class="cell" data-day="2026-12-25"><div class="chip st-waiting" data-day="2026-12-25" data-state="waiting" title="24-image holdout audit, labelled blind (waiting)
+Owner: Sarthak
+Needs: Settle 7 open choices, commit prereg
+The 24 images are holdout attacks (notebook cell 40), so they wait for the prereg commit."><span class="ico" aria-label="waiting">⏳</span>24-image holdout audit, labelled blind</div><div class="chip st-waiting" data-day="2026-12-25" data-state="waiting" title="Build item set, send link (waiting)
+Owner: Sarthak
+Needs: Frozen settings in config, make real-features; Recruit 3-5 annotators (urgent); Plan labelling-app hosting"><span class="ico" aria-label="waiting">⏳</span>Build item set, send link</div><div class="chip st-waiting" data-day="2026-12-25" data-state="waiting" title="Both attacks on the CNN (dev) (waiting)
+Owner: Sarthak
+Needs: Copy functions into src/attacks.py"><span class="ico" aria-label="waiting">⏳</span>Both attacks on the CNN (dev)</div></div><div class="cell" data-day="2026-12-26"><div class="chip st-waiting" data-day="2026-12-26" data-state="waiting" title="CNN replication H1-H3 (waiting)
+Owner: Sarthak
+Needs: Both attacks on the CNN (dev); Settle 7 open choices, commit prereg"><span class="ico" aria-label="waiting">⏳</span>CNN replication H1-H3</div></div><div class="cell" data-day="2026-12-27"><div class="chip st-waiting" data-day="2026-12-27" data-state="waiting" title="Close human study (Fleiss&#x27; kappa) (waiting)
+Owner: Sarthak
+Needs: Build item set, send link"><span class="ico" aria-label="waiting">⏳</span>Close human study (Fleiss&#x27; kappa)</div><div class="chip st-waiting" data-day="2026-12-27" data-state="waiting" title="Fresh-clone reproduce, submission notebook (waiting)
+Owner: Sarthak
+Needs: Confirmatory holdout runs H1-H5"><span class="ico" aria-label="waiting">⏳</span>Fresh-clone reproduce, submission notebook</div></div><div class="cell" data-day="2026-12-28"></div><div class="cell" data-day="2026-12-29"></div><div class="rowhead">Claude Code</div><div class="cell" data-day="2026-12-23"><div class="chip st-done" data-day="2026-12-23" data-state="done" title="Overnight run 1 (all core + stretch tasks) (done)
+Owner: Claude Code
+Models reproduced, toy model, SAEs, 30 victims, attack-features pipeline (placeholder only), CNN, feature browser, labelling app skeleton.
+See docs/MORNING_REPORT.md"><span class="ico" aria-label="done">✓</span>Overnight run 1 (all core + stretch tasks)</div></div><div class="cell" data-day="2026-12-24"><div class="chip st-done" data-day="2026-12-24" data-state="done" title="Verify and merge overnight branch (done)
+Owner: Claude Code
+PR 1, fast-forwarded into main."><span class="ico" aria-label="done">✓</span>Verify and merge overnight branch</div></div><div class="cell" data-day="2026-12-25"><div class="chip st-waiting" data-day="2026-12-25" data-state="waiting" title="H4 regression, paired analysis, kappa script (waiting)
+Owner: Claude Code
+Needs: Copy functions into src/attacks.py"><span class="ico" aria-label="waiting">⏳</span>H4 regression, paired analysis, kappa script</div></div><div class="cell" data-day="2026-12-26"></div><div class="cell" data-day="2026-12-27"></div><div class="cell" data-day="2026-12-28"></div><div class="cell" data-day="2026-12-29"></div><div class="rowhead">Ajay + Sarthak</div><div class="cell" data-day="2026-12-23"></div><div class="cell" data-day="2026-12-24"></div><div class="cell" data-day="2026-12-25"></div><div class="cell" data-day="2026-12-26"></div><div class="cell" data-day="2026-12-27"></div><div class="cell" data-day="2026-12-28"><div class="chip st-waiting" data-day="2026-12-28" data-state="waiting" title="Report, slides, mock questions (waiting)
+Owner: Ajay + Sarthak
+Needs: Bootstrap CIs, final figures, report draft; Close human study (Fleiss&#x27; kappa)"><span class="ico" aria-label="waiting">⏳</span>Report, slides, mock questions</div></div><div class="cell" data-day="2026-12-29"><div class="chip st-waiting" data-day="2026-12-29" data-state="waiting" title="Final reproduce and submit (waiting)
+Owner: Ajay + Sarthak
+Needs: Report, slides, mock questions; Fresh-clone reproduce, submission notebook"><span class="ico" aria-label="waiting">⏳</span>Final reproduce and submit</div></div></div></div>
+<div class="legend">
+  <span class="chip st-done"><span class="ico">✓</span>done</span>
+  <span class="chip st-doing"><span class="ico">●</span>in progress</span>
+  <span class="chip"><span class="ico">○</span>to do</span>
+  <span class="chip st-waiting"><span class="ico">⏳</span>waiting on an earlier task</span>
+  <span class="chip st-blocked"><span class="ico">■</span>blocked</span>
+  <span>Hover a task for details. A red outline means its day has passed.</span>
+</div>
+<div class="two">
+  <section><h2>Checked in the repo</h2><ul class="checks"><li><span class="no">○</span><b>Graded functions written in the notebook</b><span>0 of 3 written in the notebook</span></li><li><span class="no">○</span><b>Graded functions pasted into src/attacks.py</b><span>0 of 3 written in src/attacks.py</span></li><li><span class="no">○</span><b>Real attack-feature results exist</b><span>results for neither attack</span></li><li><span class="no">○</span><b>prereg.md is final</b><span>still marked DRAFT</span></li><li><span class="no">○</span><b>Labelling item set exists</b><span>0 items</span></li><li><span class="no">○</span><b>Every AI-written file has a reviewer</b><span>25 of 25 rows without a reviewer</span></li></ul>
+    <p class="muted" style="margin-top:6px">Worked out from the code and files themselves, not typed in.</p></section>
+  <section><h2>Open decisions (prereg.md)</h2><ul class="decisions"><li class="key"><b>Superposition measure for H4</b><span>Ajay · due Fri 25 Dec</span></li><li class=""><b>SAE k: 8 or 16</b><span>Ajay · due Fri 25 Dec</span></li><li class=""><b>Breadth metric: L0 or switched</b><span>Ajay · due Fri 25 Dec</span></li><li class=""><b>H2: features that went up, or all top features</b><span>Ajay · due Fri 25 Dec</span></li><li class=""><b>H3: k = 2 with random_active</b><span>Ajay · due Fri 25 Dec</span></li><li class=""><b>L1 weight: 0.03 or 0.1</b><span>Ajay · due Fri 25 Dec</span></li><li class=""><b>Paired analysis: minimum 30 both-hit images</b><span>Ajay · due Fri 25 Dec</span></li></ul></section>
+</div>
+<footer>
+  To update: edit <code>status/status.yaml</code>, run <code>make status</code>, commit both files.
+  CI fails if this page is out of date. ·
+  <a href="../docs/PLAN.md">Plan</a> · <a href="../docs/REVIEW_CHECKLIST.md">Review checklist</a> ·
+  <a href="../docs/MORNING_REPORT.md">Morning report</a> · <a href="../prereg.md">Prereg</a> ·
+  <a href="../docs/project-guide.html">Project guide</a>
+</footer>
+</main>
+<script>
+// Everything that depends on today's date happens here, so the HTML file itself stays the same each day.
+const now = new Date();
+const today = now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });  // YYYY-MM-DD in IST
+document.querySelectorAll('[data-day="' + today + '"]').forEach(el => {
+  if (!el.classList.contains("chip")) el.classList.add("today");
+});
+document.querySelectorAll(".chip[data-day]").forEach(el => {
+  if (el.dataset.day < today && el.dataset.state !== "done") el.classList.add("late");
+});
+const upcoming = MILESTONES.map(m => ({ ...m, time: new Date(m.when + ":00+05:30") }))
+  .filter(m => m.time > now).sort((a, b) => a.time - b.time);
+if (upcoming.length) {
+  const next = upcoming[0], hours = Math.round((next.time - now) / 36e5);
+  const left = hours < 48 ? hours + " h" : Math.round(hours / 24) + " days";
+  document.getElementById("next-label").textContent = next.label;
+  document.getElementById("next-when").textContent =
+    next.time.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit",
+                                        minute: "2-digit", timeZone: "Asia/Kolkata" }) + " IST · in " + left;
+} else {
+  document.getElementById("next-label").textContent = "All milestones passed";
+}
+</script>
+</body>
+</html>
