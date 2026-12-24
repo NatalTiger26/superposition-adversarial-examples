@@ -50,6 +50,18 @@ tasks:
     day: 2026-12-24
     state: done
     note: PR 1, fast-forwarded into main.
+  - id: statuspage
+    title: Status page, CI workflow, commit hook
+    owner: CC
+    day: 2026-12-24
+    state: done
+    note: PR 2. Edit status/status.yaml; `make hooks` once per clone.
+  - id: billing
+    title: Fix GitHub billing so CI can run
+    owner: A
+    day: 2026-12-24
+    state: todo
+    note: Actions refused to start (failed payment or spending limit). Settings > Billing and plans. Until then the tests and the commit hook do the checking locally.
   - id: review
     title: Review checklist, sections 1-4
     owner: A
