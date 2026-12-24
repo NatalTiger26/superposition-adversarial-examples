@@ -1,5 +1,5 @@
 # Every target runs on a laptop CPU in minutes. Results go to results/, model files to checkpoints/ (gitignored).
-.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status
+.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks
 
 sync:
 	uv sync
@@ -40,6 +40,10 @@ study:
 # Project status page: rebuild status/index.html from status/status.yaml (commit both)
 status:
 	uv run python status/build.py
+
+# Once per clone: rebuild the status page automatically on every commit (.githooks/pre-commit)
+hooks:
+	git config core.hooksPath .githooks
 
 # Everything that runs without the three graded functions (the stretch targets are separate).
 all: toy sae victims features

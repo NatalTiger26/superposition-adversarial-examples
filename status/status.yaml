@@ -1,6 +1,7 @@
 # Project status: the ONE file to edit when work starts, finishes or gets stuck.
 #
 # After editing:  make status   (rebuilds status/index.html), then commit both files.
+# Or run `make hooks` once per clone: every commit then rebuilds and adds the page itself.
 # CI (.github/workflows/checks.yml) and the tests fail if index.html is out of date,
 # or if a task is marked done but its repo check says otherwise.
 #

@@ -52,7 +52,7 @@ Everything runs on a laptop CPU in minutes. The data is scikit-learn's built-in 
 
 ## Status
 
-Work in progress. **Live status:** open [`status/index.html`](status/index.html) in a browser (after cloning), or see the Summary tab of the latest [checks run](../../actions/workflows/checks.yml), which also attaches the page. It shows the timeline, who is waiting on whom, and what the repo itself confirms is done. To update it, edit [`status/status.yaml`](status/status.yaml) and run `make status`. The reasoning behind the schedule is in [`docs/PLAN.md`](docs/PLAN.md).
+Work in progress. **Live status:** open [`status/index.html`](status/index.html) in a browser (after cloning), or see the Summary tab of the latest [checks run](../../actions/workflows/checks.yml), which also attaches the page. It shows the timeline, who is waiting on whom, and what the repo itself confirms is done. To update it, edit [`status/status.yaml`](status/status.yaml) and run `make status`. Run `make hooks` once per clone to rebuild it automatically on every commit. The reasoning behind the schedule is in [`docs/PLAN.md`](docs/PLAN.md).
 
 ## AI assistance
 

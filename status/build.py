@@ -452,7 +452,7 @@ __TIMELINE__
   <section><h2>Open decisions (prereg.md)</h2>__DECISIONS__</section>
 </div>
 <footer>
-  To update: edit <code>status/status.yaml</code>, run <code>make status</code>, commit both files.
+  To update: edit <code>status/status.yaml</code>, run <code>make status</code> (automatic on commit after <code>make hooks</code>), commit both files.
   CI fails if this page is out of date. ·
   <a href="../docs/PLAN.md">Plan</a> · <a href="../docs/REVIEW_CHECKLIST.md">Review checklist</a> ·
   <a href="../docs/MORNING_REPORT.md">Morning report</a> · <a href="../prereg.md">Prereg</a> ·

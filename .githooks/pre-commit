@@ -1,0 +1,8 @@
+#!/bin/sh
+# Rebuild the status page on every commit, so status/index.html always matches
+# status/status.yaml and the repo checks. Turn on once per clone with:  make hooks
+uv run python status/build.py >/dev/null || {
+    echo "pre-commit: status/status.yaml has a problem (see above). Fix it, or commit with --no-verify." >&2
+    exit 1
+}
+git add status/index.html
