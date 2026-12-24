@@ -102,6 +102,7 @@ tasks:
     day: 2026-12-24
     state: todo
     needs: [realfeat]
+    check: sae_fidelity
     note: If it fails, switch to raw-neuron metrics.
   - id: s_setup
     title: Clone, make reproduce, cnn, site
