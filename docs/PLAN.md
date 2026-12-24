@@ -19,9 +19,9 @@ How to check it: `docs/REVIEW_CHECKLIST.md`.
 
 - **A** (this is Wednesday's list, moved; in this order)
   1. Work through `docs/REVIEW_CHECKLIST.md` sections 1 to 4 (about 40 min).
-  2. **Write the three graded notebook functions yourself:** `targeted_fgsm` (cell 13), `attack_predictor` (cell 20), `defense_predictor` (cell 32).
+  2. ~~Write the three notebook functions~~ **Done by CC (24 Dec, at A's request, disclosed in `docs/AI_USE.md`).** Read them: `src/attacks.py` and notebook cells 13, 20, 32.
   3. Run notebook Tasks 1 to 5 on the dev batch and write the answers (cells 18, 23, 28, and the Task 5 cells). Choose the frozen attack settings (cell 29) and defense settings (cell 36). **Stop before section 6 (cell 38): it runs on the holdout.**
-  4. Copy the three functions into `src/attacks.py` (keep the extra network argument in each signature). Then run `uv run pytest -q`: the stub tests become the notebook's own sanity checks.
+  4. ~~Copy the functions into `src/attacks.py`~~ Done by CC. The tests now run the notebook's own sanity checks.
   5. Put the frozen settings into `configs/features.yaml` (`fgsm.eta`, `diffusion.start`, `diffusion.w`). Then run `make real-features`.
   6. **Evening checkpoint:** SAE fidelity on attacked activations (`results/attack_features/*/`), with a bar of 0.85 variance explained. If it fails, switch to raw-neuron metrics.
 - **S**

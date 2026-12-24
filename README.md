@@ -56,4 +56,4 @@ Work in progress. **Live status:** open [`status/index.html`](status/index.html)
 
 ## AI assistance
 
-Parts of the extension code were written with an AI coding assistant, as the course permits with disclosure. [`docs/AI_USE.md`](docs/AI_USE.md) lists what was AI-assisted. The graded notebook functions were written by the authors.
+Parts of the extension code were written with an AI coding assistant, as the course permits with disclosure. [`docs/AI_USE.md`](docs/AI_USE.md) lists what was AI-assisted. This includes the notebook's three implementation exercises (`targeted_fgsm`, `attack_predictor`, `defense_predictor`), written by the assistant at the authors' request on 24 Dec 2026, because the course assesses the project as a whole. The authors have read and are responsible for all of it.

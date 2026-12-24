@@ -16,7 +16,7 @@
 #           When the check passes, the task shows as done even if `state` was not updated.
 #   link    optional file to read for the task
 
-updated: "Thu 24 Dec, 14:20 IST"
+updated: "Thu 24 Dec, 15:00 IST"
 
 people:
   A: Ajay
@@ -69,12 +69,12 @@ tasks:
     state: todo
     link: docs/REVIEW_CHECKLIST.md
   - id: graded
-    title: Write the 3 graded functions (notebook)
-    owner: A
+    title: Write the 3 notebook functions
+    owner: CC
     day: 2026-12-24
-    state: todo
+    state: done
     check: notebook_functions
-    note: targeted_fgsm (cell 13), attack_predictor (cell 20), defense_predictor (cell 32). Written by Ajay, never by AI.
+    note: Written by Claude Code at Ajay's request (24 Dec), disclosed in docs/AI_USE.md. Ajay and Sarthak must be able to explain every line.
   - id: tasks15
     title: Notebook Tasks 1-5 on dev, frozen settings
     owner: A
@@ -83,10 +83,10 @@ tasks:
     needs: [graded]
     note: Written answers in cells 18, 23, 28 and the Task 5 cells. Stop before cell 38 (holdout).
   - id: src
-    title: Copy functions into src/attacks.py
-    owner: A
+    title: Functions in src/attacks.py
+    owner: CC
     day: 2026-12-24
-    state: todo
+    state: done
     needs: [graded]
     check: src_functions
   - id: realfeat
@@ -122,7 +122,7 @@ tasks:
     state: todo
     link: study/README.md
   - id: s_own
-    title: Own 3 TODO functions, compare with Ajay's
+    title: Read and explain the 3 functions
     owner: S
     day: 2026-12-24
     state: todo

@@ -17,7 +17,7 @@ uv run pytest -q
 
 | Check | Command | Expected |
 |---|---|---|
-| Graded functions are still stubs | `grep -n "raise NotImplementedError" src/attacks.py` | 4 lines: `targeted_fgsm`, `targeted_pgd`, `attack_predictor`, `defense_predictor` |
+| Notebook exercises implemented and disclosed | `grep -n "raise NotImplementedError" src/attacks.py` | no lines; `docs/AI_USE.md` lists them as AI-written |
 | Notebook TODOs untouched | open `notebook/project_notebook.ipynb`, cells 13, 20, 32 | still the original TODOs |
 | Every commit is yours | `git log --format='%an <%ae> / %cn' \| sort \| uniq -c` | only Ajay Sharma, noreply address |
 | No AI trailers | `git log --format=%B \| grep -ciE 'co-authored\|claude'` | `0` |
