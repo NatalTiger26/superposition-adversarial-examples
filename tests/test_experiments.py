@@ -10,6 +10,7 @@ import pytest
 import torch
 
 from src import attacks
+from src.prereg import prereg_problems
 from src.sae import checkpoint_path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -40,6 +41,18 @@ def test_placeholder_pipeline_runs(tmp_path):
     # With TopK (k = 8) at most 2k = 16 features can change.
     assert per_image["h2_l0"].max() <= 16
     assert "PLACEHOLDER RESULTS, NOT FINDINGS" in (tmp_path / "README.md").read_text()
+    # Per-image H3 values exist on hit images only (NaN elsewhere), for the paired comparison.
+    assert per_image["h2_h3_diff"].notna().sum() == per_image["hit"].sum()
+    assert settings["split"] == "dev"
+
+
+def test_holdout_refused_while_prereg_is_draft(tmp_path):
+    if not prereg_problems():
+        pytest.skip("prereg.md is final, so the guard lets the holdout through")
+    result = run_script("--attack", "fgsm", "--split", "holdout", "--out", str(tmp_path))
+    assert result.returncode == 1
+    assert "Refusing to use the holdout" in result.stderr
+    assert not (tmp_path / "per_image.csv").exists()
 
 
 def graded_function_is_stub(function):
