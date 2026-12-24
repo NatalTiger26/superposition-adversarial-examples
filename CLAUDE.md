@@ -28,6 +28,7 @@ The full design, hypotheses, metrics, plan and diagrams are in `docs/project-gui
 8. **Environment.** Python 3.12 via `uv`. Use `uv sync`, `uv add`, `uv run`. Never use bare `pip install`.
 9. **AI disclosure.** The course requires disclosing AI-written code. Keep `docs/AI_USE.md` up to date: list each file or function you wrote or substantially changed.
 10. **No network data downloads** beyond `uv` packages. The data is `sklearn.datasets.load_digits`, which ships with scikit-learn.
+11. **Keep the status page current.** When a task in `status/status.yaml` starts, finishes or gets stuck, update its `state` (and `updated` at the top) in the same commit as the work, then run `make status` and commit `status/index.html` too. Add new tasks there rather than only in chat. The tests and CI fail if the page is out of date.
 
 ## Where things are
 
@@ -42,6 +43,8 @@ The full design, hypotheses, metrics, plan and diagrams are in `docs/project-gui
 | `docs/CODE_WALKTHROUGH.md` | Plain-language explanation of every file and function, for presentation prep |
 | `docs/COURSE_CONTEXT.md` | Assignment rules, grading, deadlines |
 | `prereg.md` | Hypotheses H1 to H5 (draft until Ajay finalises) |
+| `status/status.yaml` → `status/index.html` | Live project status: timeline, who is waiting on whom, repo checks. Edit the YAML, then `make status` |
+| `.github/workflows/checks.yml` | CI on every push and PR: tests, status page check, status summary on the run page |
 | `src/` | Library code |
 | `experiments/` | One script per figure or table. Reads a config, writes CSV to `results/`, figures to `results/figures/` |
 | `tests/` | `uv run pytest` |
@@ -58,4 +61,5 @@ uv run pytest -q        # tests
 make toy                # Layer 1 toy model experiment
 make sae                # train and evaluate SAEs on the victim
 make all                # everything that runs without the graded TODO functions
+make status             # rebuild the status page after editing status/status.yaml
 ```

@@ -1,0 +1,38 @@
+# Runs on every push and pull request: the tests, then the status page check.
+# The status step also writes the current status (who is waiting on whom, repo checks)
+# to the run's Summary tab, and the built page is attached to the run as "status-page".
+# Nothing here commits to the repo: people rebuild the page with `make status`.
+name: checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install
+        run: uv sync
+
+      - name: Tests
+        run: uv run pytest -q
+
+      - name: Status page is current
+        if: always()
+        run: uv run python status/build.py --check
+
+      - name: Attach the status page
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: status-page
+          path: status/index.html

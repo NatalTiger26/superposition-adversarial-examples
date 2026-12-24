@@ -2,6 +2,8 @@
 
 The original plan in `docs/project-guide.html` started on Mon 21. The first re-baseline (Wed 23) started from the first overnight run. This version starts from Thu 24 midday: the overnight branch is merged, but Wednesday's notebook work has not started. The holdout day (Sat 26), feature freeze (Sun 27) and submission (Tue 29) stay fixed. The slack comes from the prereg deadline, which moves from Thu 24 to **Fri 25 noon**.
 
+**Live status:** `status/index.html` (built from `status/status.yaml` with `make status`). This file explains the plan; the status page shows where things stand right now.
+
 Owners: **A** = Ajay, **S** = Sarthak, **CC** = Claude Code. Everything CC writes must be read and understood by A and S before the presentation.
 
 ## Done (first overnight run, 22 to 23 Dec)
