@@ -1,5 +1,5 @@
 # Every target runs on a laptop CPU in minutes. Results go to results/, model files to checkpoints/ (gitignored).
-.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks
+.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis
 
 sync:
 	uv sync
@@ -58,3 +58,19 @@ real-features:
 
 adv-train:
 	uv run python experiments/adv_train.py --method fgsm
+
+# After `make real-features`: H1-H3 decisions and H4 on the dev batch (exploratory previews)
+dev-analysis:
+	uv run python experiments/hypotheses.py
+	uv run python experiments/h4_robustness.py
+
+# CONFIRMATORY, Sat 26 only: every script refuses unless prereg.md is final and committed (src/prereg.py)
+confirmatory:
+	uv run python experiments/attack_features.py --attack diffusion --split holdout
+	uv run python experiments/attack_features.py --attack fgsm --split holdout
+	uv run python experiments/hypotheses.py --split holdout
+	uv run python experiments/h4_robustness.py --split holdout
+
+# Human study: agreement and accuracy per condition (needs study/labels/ and study/key.csv)
+study-analysis:
+	uv run python experiments/human_study.py
