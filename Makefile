@@ -58,6 +58,8 @@ real-features:
 
 adv-train:
 	uv run python experiments/adv_train.py --method fgsm
+	uv run python experiments/adv_train.py --method pgd
+	uv run python experiments/h5_analysis.py
 
 # After `make real-features`: H1-H3 decisions and H4 on the dev batch (exploratory previews)
 dev-analysis:

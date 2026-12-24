@@ -422,6 +422,21 @@ Function: `make_adversarial_function(method, settings)` wraps the attack for `tr
 **Q: Why targeted, and which target?** The project's attacks are targeted, so training uses the same kind of example.
 The target is the model's current top wrong class, the notebook's rule for choosing targets.
 
+
+## experiments/h5_analysis.py (run by `make adv-train`)
+
+Compares the 5 adversarially trained width-64 victims (per method) with the 5 standard ones: mean difference of
+`superposition_score` (primary) and participation ratio per width, with `bootstrap_diff_ci` over seeds (the prereg
+H5 test). It also attacks every victim on the **dev** batch with the frozen attacks, a sanity check that adversarial
+training actually made them harder to fool. Writes `results/victims/h5/`. The README says EXPLORATORY while
+prereg.md is a draft.
+
+Functions: `load_groups` (standard + adversarial rows), `add_robustness` (reuses `victim_batch`/`attack_victim`
+from `h4_robustness.py`), `compare` (the differences, intervals and decision), `main`.
+
+**Q: Why check robustness if H5 is about superposition?** If adversarial training had not made the victims robust,
+a change in superposition would tell us nothing about robustness. On dev it raised FGSM robustness from 0.26 to
+0.78 and, without ever seeing a diffusion example, diffusion robustness from 0.11 to 0.76.
 ## experiments/cnn_victim.py (`make cnn`, stretch S1)
 
 Trains the CNN with 5 seeds, saves checkpoints, trains the conv SAE on the seed-0 CNN, and writes

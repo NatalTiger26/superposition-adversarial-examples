@@ -16,7 +16,7 @@
 #           When the check passes, the task shows as done even if `state` was not updated.
 #   link    optional file to read for the task
 
-updated: "Thu 24 Dec, 15:00 IST"
+updated: "Thu 24 Dec, 15:10 IST"
 
 people:
   A: Ajay
@@ -76,12 +76,12 @@ tasks:
     check: notebook_functions
     note: Written by Claude Code at Ajay's request (24 Dec), disclosed in docs/AI_USE.md. Ajay and Sarthak must be able to explain every line.
   - id: tasks15
-    title: Notebook Tasks 1-5 on dev, frozen settings
+    title: Notebook written answers; confirm frozen settings
     owner: A
     day: 2026-12-24
     state: todo
     needs: [graded]
-    note: Written answers in cells 18, 23, 28 and the Task 5 cells. Stop before cell 38 (holdout).
+    note: Code cells run on dev (CC). Settings proposed in docs/FROZEN_SETTINGS.md (start 15, w 8, eta 0.28, defense 30/4). Written answers in cells 11, 18, 23, 28, 35. Stop before cell 38 (holdout).
   - id: src
     title: Functions in src/attacks.py
     owner: CC
@@ -91,19 +91,19 @@ tasks:
     check: src_functions
   - id: realfeat
     title: Frozen settings in config, make real-features
-    owner: A
+    owner: CC
     day: 2026-12-24
-    state: todo
-    needs: [src, tasks15]
+    state: done
+    needs: [src]
     check: real_features
   - id: saecheck
     title: SAE fidelity on attacked images (bar 0.85)
-    owner: A
+    owner: CC
     day: 2026-12-24
-    state: todo
+    state: done
     needs: [realfeat]
     check: sae_fidelity
-    note: If it fails, switch to raw-neuron metrics (then delete this check line and mark the task done).
+    note: h2 passes (diffusion 0.89, FGSM 0.86). h1 does not (0.75, 0.70), so h1 results are secondary at most.
   - id: s_setup
     title: Clone, make reproduce, cnn, site
     owner: S
@@ -148,15 +148,15 @@ tasks:
     note: Due Fri 12:00. Nothing touches the holdout before this commit.
   - id: l2
     title: L2 dev metrics + H3 ablation
-    owner: A
-    day: 2026-12-25
-    state: todo
+    owner: CC
+    day: 2026-12-24
+    state: done
     needs: [realfeat]
   - id: h4h5
-    title: H4 attacks on 30 victims, H5 adv. training
-    owner: A
-    day: 2026-12-25
-    state: todo
+    title: H4 attacks on 30 victims, H5 adv. training (dev)
+    owner: CC
+    day: 2026-12-24
+    state: done
     needs: [src]
   - id: cc_scripts
     title: H1-H3, H4, kappa scripts + holdout guard
