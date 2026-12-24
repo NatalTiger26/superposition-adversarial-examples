@@ -115,8 +115,8 @@ def check_ai_use_reviewed(repo):
 
 # name -> (what it checks, function). A task or milestone refers to a check by name.
 CHECKS = {
-    "notebook_functions": ("Graded functions written in the notebook", check_notebook_functions),
-    "src_functions": ("Graded functions pasted into src/attacks.py", check_src_functions),
+    "notebook_functions": ("Notebook exercise functions written", check_notebook_functions),
+    "src_functions": ("Exercise functions in src/attacks.py", check_src_functions),
     "real_features": ("Real attack-feature results exist", check_real_features),
     "sae_fidelity": ("SAE still good on attacked images", check_sae_fidelity),
     "prereg_final": ("prereg.md is final", check_prereg_final),
