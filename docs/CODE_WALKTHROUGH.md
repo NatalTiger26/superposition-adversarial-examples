@@ -502,6 +502,12 @@ problem, so `make confirmatory` stops before starting rather than halfway throug
 **Q: Why not just let the scripts fail?** The holdout should be used once. A run that stops after the first two
 steps leaves partial confirmatory files and an awkward story; checking first is cheaper.
 
+## experiments/results_summary.py (`make summary`, last step of `make confirmatory`)
+
+Reads the tables the other scripts wrote (`hypotheses.csv`, the H4 `regression.csv`, the H5 `summary.csv` and each
+attack's `settings.json`) and writes one page, `results/summary/<split>.md`: attack success, the h2 SAE fidelity gate
+(0.85), and every decision with its interval. It runs no model.
+
 ## experiments/hypotheses.py (`make dev-analysis`, `make confirmatory`)
 
 Reads the FGSM and diffusion runs' `per_image.csv`, joins them on image index and applies the prereg rules.

@@ -22,8 +22,9 @@ cells 38 onward were never run, and the notebook's written answers were not touc
    w 4), already in notebook cells 30 and 37.
 3. **`make preflight`** (read-only; it should say only that the prereg is DRAFT until you commit it), then
    **`make confirmatory`** (it runs the pre-flight check first; a few minutes: H1 to H3 and H4 on the holdout, H5 on fresh seeds 5 to 9), then
-   `uv run python experiments/report_figures.py --split holdout`. Commit `results/confirmatory/` and
-   `results/figures/holdout/`.
+   `uv run python experiments/report_figures.py --split holdout`. Its last step writes
+   `results/summary/holdout.md`, one page with every decision (the dev version is `results/summary/dev.md`).
+   Commit `results/confirmatory/`, `results/h4/confirmatory/`, `results/summary/` and `results/figures/holdout/`.
 4. **Notebook:** run cells 38 to 44 (holdout) and write the answers in cells 11, 18, 23, 28, 35 and 45.
    `docs/NOTEBOOK_ANSWER_NOTES.md` has the dev numbers and points each answer needs, but not the answers.
 5. **Sarthak:** send `study/label.html` to 3 to 5 annotators today with the message drafted in `study/INVITE.md`

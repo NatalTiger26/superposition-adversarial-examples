@@ -1,5 +1,5 @@
 # Every target runs on a laptop CPU in minutes. Results go to results/, model files to checkpoints/ (gitignored).
-.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis cnn-features figures robustness manifold preflight reproduce-dev study-items
+.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis cnn-features figures robustness manifold preflight reproduce-dev study-items summary
 
 sync:
 	uv sync
@@ -57,7 +57,7 @@ reproduce: sync all test
 
 # From a fresh clone: every DEV-batch result (no holdout), then the tests. About 20 minutes on a laptop CPU.
 # Afterwards `git status` should show no changed result files.
-reproduce-dev: sync all real-features adv-train dev-analysis cnn cnn-features robustness manifold figures study-items test
+reproduce-dev: sync all real-features adv-train dev-analysis cnn cnn-features robustness manifold figures study-items summary test
 
 # Rebuild the human-study items; stops if the published images would change (keeps study/key.csv valid)
 study-items:
@@ -89,6 +89,11 @@ confirmatory: preflight
 	uv run python experiments/hypotheses.py --split holdout
 	uv run python experiments/h4_robustness.py --split holdout
 	uv run python experiments/h5_fresh.py
+	uv run python experiments/results_summary.py --split holdout
+
+# One page with every decision and quality gate -> results/summary/dev.md (holdout: last step of make confirmatory)
+summary:
+	uv run python experiments/results_summary.py --split dev
 
 # Human study: agreement and accuracy per condition (needs study/labels/ and study/key.csv)
 study-analysis:
