@@ -34,7 +34,7 @@ cells 38 onward were never run, and the notebook's written answers were not touc
 6. Fill "Reviewed by" in `docs/AI_USE.md` as you read each file, and decide when to merge `prep/2026-12-24`.
 7. **GitHub Actions is not running:** every CI run since 24 Dec stops after 5 s with "recent account payments have
    failed or your spending limit needs to be increased" (Settings, Billing and plans). The tests themselves pass
-   locally (96 passed, 3 skipped). Fix billing, or make the repo's CI optional, before relying on the badge.
+   locally (102 passed, 3 skipped). Fix billing, or make the repo's CI optional, before relying on the badge.
 
 The re-baselined plan is at the top of `docs/PLAN.md`, and the status page (`status/index.html`) matches it.
 
