@@ -121,10 +121,19 @@ def fig_causal(split, path, layer="h2"):
     save(fig, path)
 
 
-def fig_h5(path):
-    """Fig 4: H5 per victim: superposition score and both robustness values, standard vs adversarial training."""
-    table = pd.read_csv(REPO_ROOT / "results" / "victims" / "h5" / "per_victim.csv")
-    groups = ["standard", "fgsm", "pgd"]
+def fig_h5(split, path):
+    """Fig 4: H5 per victim: superposition score and both robustness values, standard vs adversarial training.
+
+    dev: the exploratory run (seeds 0-4, results/victims/h5/). holdout: the confirmatory run on fresh seeds 5-9
+    (results/confirmatory/h5/, written by experiments/h5_fresh.py), which has no PGD group.
+    """
+    if split == "dev":
+        table = pd.read_csv(REPO_ROOT / "results" / "victims" / "h5" / "per_victim.csv")
+        tag = "EXPLORATORY (dev), seeds 0-4"
+    else:
+        table = pd.read_csv(REPO_ROOT / "results" / "confirmatory" / "h5" / "per_victim.csv")
+        tag = "CONFIRMATORY, fresh seeds 5-9"
+    groups = [g for g in ["standard", "fgsm", "pgd"] if g in set(table["group"])]
     names = {"standard": "standard", "fgsm": "FGSM-trained", "pgd": "PGD-trained"}
     panels = [("superposition_score", "superposition score"), ("robustness_fgsm", "robustness to FGSM"),
               ("robustness_diffusion", "robustness to diffusion")]
@@ -138,7 +147,8 @@ def fig_h5(path):
             ax.hlines(values.mean(), i - 0.25, i + 0.25, color=SERIES[i], linewidth=2)
         ax.set_xticks(range(len(groups)), labels=[names[g] for g in groups], fontsize=8)
         ax.set_title(title)
-    fig.suptitle("H5: width-64 victims, 5 seeds each (dots), mean (bar); robustness on dev images", fontsize=10)
+    # Both runs measure robustness on the dev images (a sanity check; H5 itself is about the superposition score).
+    fig.suptitle(f"H5 ({tag}): width-64 victims (dots), mean (bar); robustness on dev images", fontsize=10)
     fig.tight_layout()
     save(fig, path)
 
@@ -154,7 +164,7 @@ def main():
     fig_examples(out / "fig1_examples.png")
     fig_hypotheses(args.split, out / "fig2_hypotheses.png")
     fig_causal(args.split, out / "fig3_causal.png")
-    fig_h5(out / "fig4_h5.png")
+    fig_h5(args.split, out / "fig4_h5.png")
     print(f"Wrote 4 figures to {out}")
 
 

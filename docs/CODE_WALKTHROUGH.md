@@ -480,8 +480,17 @@ order after every restart. `zlib.crc32` is fixed.
 or `git status` shows uncommitted changes to it. `require_final_prereg()` exits with that list. Every script that
 can touch the holdout calls it first.
 
+It also checks `configs/prereg_choices.yaml` against the prereg text (`choice_problems`): the H1 primary metric,
+the H4 measure and whether the H4 standard-only secondary analysis is pre-registered. The confirmatory scripts read
+their choices from that YAML file (`load_choices`), so if Ajay changes a choice in `prereg.md` but not in the YAML,
+the holdout run refuses instead of silently using the old choice.
+
 **Q: Why check git and not just the DRAFT word?** The commit timestamp is the evidence that the predictions came
 before the results. An edited but uncommitted prereg has no such timestamp.
+
+**Q: Why a separate YAML file instead of parsing everything from prereg.md?** The code needs exact column names;
+the prereg is prose for people. The check only looks for the chosen name on the "primary" line of each section,
+which is simple to explain and catches the realistic mistake (editing one and not the other).
 
 ## experiments/hypotheses.py (`make dev-analysis`, `make confirmatory`)
 
@@ -528,7 +537,8 @@ position.
 
 Draws four summary figures from results that already exist: example images (the only part that reruns the
 attacks, on dev), every H1 to H3 effect with its interval for the MLP and the CNN, H3 recovery against k, and H5
-per victim. `--split holdout` reads `results/confirmatory/` once the holdout run exists. Each effect in fig 2 has
+per victim. `--split holdout` reads `results/confirmatory/` once the holdout run exists (for fig 4, the
+fresh-seed H5 run from `h5_fresh.py`, which has no PGD group). Each effect in fig 2 has
 its own panel because the effects are on different scales (counts of features vs fractions of images).
 
 ## experiments/robustness_checks.py (`make robustness`, dev only)
@@ -568,6 +578,11 @@ images, each from a different dev image (`choose_items`), shuffled, with neutral
 `label.html` is `label_template.html` with the 120 images embedded as data URIs: one file, no server. Each annotator
 gets a fixed shuffled order from their name, progress stays in their browser, and **Download my answers** saves the
 same CSV columns as the Gradio app.
+
+Once items are published, a rerun must not change them. If `study/items.csv` exists, the script draws the new images
+into a temporary folder, compares them pixel by pixel with the published ones (`same_pixels`, `changed_items`) and
+stops if any differ; `--force` rebuilds anyway. It also writes `study/key.sha256` (tracked), and `human_study.py`
+refuses a `key.csv` whose fingerprint does not match.
 
 **Q: Why only joint successes?** The study asks whether people still see the original digit in an adversarial
 example. An attacked image that does not fool the victim, or that the SVM reads as the target, is not one.

@@ -37,7 +37,7 @@ from experiments.train_victims import victim_settings  # noqa: E402
 from src import attacks, victims  # noqa: E402
 from src.models import load_all  # noqa: E402
 from src.plotting import SERIES, plt, save, setup_style  # noqa: E402
-from src.prereg import require_final_prereg  # noqa: E402
+from src.prereg import load_choices, require_final_prereg  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 N_BOOT, BOOT_SEED = 1000, 0  # prereg.md H4
@@ -141,7 +141,7 @@ def regression(table, measure):
     # prereg.md H4, secondary: the same slope over the standard victims only (suggested by the dev data,
     # so it is reported, never used as the H4 decision).
     standard = table[table["l1"] == 0]
-    if 2 < len(standard) < len(table):
+    if load_choices()["h4_standard_only_secondary"] and 2 < len(standard) < len(table):
         slope, low, high = slope_with_interval(standard[measure], standard["D"])
         rows.append({"outcome": "D", "victims": "standard only (secondary)", "measure": measure,
                      "n_victims": len(standard), "slope": slope, "ci_low": low, "ci_high": high,
@@ -160,7 +160,7 @@ def plot(table, measure, fit, title, path):
     ax.plot(xs, fit * xs + intercept, color="black", linewidth=1.5, label="fit, all victims (H4)")
     # The secondary fit over the standard victims only (prereg.md H4, secondary), dashed.
     standard = table[table["l1"] == 0]
-    if 2 < len(standard) < len(table):
+    if load_choices()["h4_standard_only_secondary"] and 2 < len(standard) < len(table):
         slope, intercept = np.polyfit(standard[measure], standard["D"], 1)
         xs = np.linspace(standard[measure].min(), standard[measure].max(), 50)
         ax.plot(xs, slope * xs + intercept, color="black", linewidth=1.2, linestyle="--",
@@ -177,7 +177,8 @@ def main():
     """Attack every victim, fit the H4 regression and write the outputs."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--split", choices=["dev", "holdout"], default="dev")
-    parser.add_argument("--measure", default="superposition_score", help="column of results/victims/superposition.csv")
+    parser.add_argument("--measure", default=load_choices()["h4_measure"],
+                        help="column of results/victims/superposition.csv (default: configs/prereg_choices.yaml)")
     parser.add_argument("--placeholder", action="store_true", help="random noise instead of the attacks (NOT an attack)")
     parser.add_argument("--limit", type=int, help="only the first N victims (for testing)")
     parser.add_argument("--out", help="output folder")

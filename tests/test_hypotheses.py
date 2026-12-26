@@ -67,3 +67,25 @@ def test_script_end_to_end(tmp_path):
     assert result.returncode == 0, result.stderr
     assert "EXPLORATORY (dev batch)" in (tmp_path / "hypotheses.md").read_text()
     assert len(pd.read_csv(tmp_path / "hypotheses.csv")) == 9  # H1: 2 rows, H2: 3, H3: 4
+
+
+def test_prereg_choices_file_matches_prereg_text():
+    # The holdout guard refuses to run if these disagree, so check it on every test run too.
+    from src.prereg import choice_problems, load_choices
+    assert choice_problems(open(hypotheses.REPO_ROOT / "prereg.md").read(), load_choices()) == []
+
+
+def test_choice_mismatches_are_caught():
+    from src.prereg import choice_problems
+    text = """### H1. Breadth
+- **Metric (primary):** `breadth(dz, thresh=0.1)["l0"]` at h2. **Secondary:** `switched`.
+### H2. Kind
+### H4. Control
+- **Superposition (per victim):** `superposition_score(...)` (primary), and `participation_ratio` (secondary).
+### H5. Training
+"""
+    agree = {"h1_primary": "l0", "h4_measure": "superposition_score", "h4_standard_only_secondary": False}
+    assert choice_problems(text, agree) == []
+    assert len(choice_problems(text, {**agree, "h1_primary": "switched"})) == 1
+    assert len(choice_problems(text, {**agree, "h4_measure": "participation_ratio_per_width"})) == 1
+    assert len(choice_problems(text, {**agree, "h4_standard_only_secondary": True})) == 1

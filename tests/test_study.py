@@ -2,6 +2,8 @@
 
 import csv
 
+import numpy as np
+
 import pytest
 
 from study import app
@@ -72,3 +74,17 @@ def test_labels_are_appended_and_skipped_on_resume(tmp_path):
 def test_clean_name():
     assert app.clean_name("  Ana María-1 ") == "AnaMaría-1"
     assert app.clean_name("../../etc") == "etc"
+
+
+def test_changed_study_images_are_detected(tmp_path):
+    # A rebuild must notice if any image differs from the published one (the key would no longer match).
+    from experiments import make_study_items
+    image = np.linspace(-1, 1, 64)
+    for folder in ["new", "published"]:
+        (tmp_path / folder).mkdir()
+        make_study_items.save_png(image, tmp_path / folder / "item_001.png")
+        make_study_items.save_png(image, tmp_path / folder / "item_002.png")
+    assert make_study_items.changed_items(tmp_path / "new", tmp_path / "published", ["item_001", "item_002"]) == []
+    make_study_items.save_png(-image, tmp_path / "new" / "item_002.png")
+    changed = make_study_items.changed_items(tmp_path / "new", tmp_path / "published", ["item_001", "item_002", "item_003"])
+    assert changed == ["item_002", "item_003"]

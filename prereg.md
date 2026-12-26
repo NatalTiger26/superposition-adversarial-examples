@@ -2,7 +2,7 @@
 
 > **DRAFT.** Ajay finalises and commits this file before any confirmatory run on the holdout (planned Fri 25 Dec 12:00; slipped). The commit timestamp is the evidence that predictions came before results. Changes after that commit go in the "Deviations" section with a reason.
 >
-> Tidied by Claude Code on 23 Dec 2026 so every hypothesis names its metric, comparison, test and decision rule in terms of the functions in `src/metrics.py`. On 26 Dec Claude Code filled in the proposed answers to the open choices (marked **Proposed**) and the section "What was seen before this file was final". **To finalise:** Ajay reads it, changes any proposal he disagrees with, deletes these two DRAFT lines and the word DRAFT in the title, and commits.
+> Tidied by Claude Code on 23 Dec 2026 so every hypothesis names its metric, comparison, test and decision rule in terms of the functions in `src/metrics.py`. On 26 Dec Claude Code filled in the proposed answers to the open choices (marked **Proposed**) and the section "What was seen before this file was final". **To finalise:** Ajay reads it, changes any proposal he disagrees with, deletes these two DRAFT lines and the word DRAFT in the title, and commits. If he changes the H1 primary metric, the H4 measure or the H4 secondary analysis, he also changes `configs/prereg_choices.yaml`: the holdout scripts refuse to run if the two disagree.
 
 ## Setup
 

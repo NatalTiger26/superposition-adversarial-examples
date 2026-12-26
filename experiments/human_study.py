@@ -18,6 +18,7 @@ Writes results/study/{per_item.csv, summary.csv, README.md}.
 """
 
 import argparse
+import hashlib
 import sys
 from pathlib import Path
 
@@ -111,8 +112,13 @@ def main():
     args = parser.parse_args()
     if not Path(args.key).exists():
         sys.exit(f"Missing the answer key {args.key} (item_id, condition, label, target).")
-    labels = load_labels(args.labels)
+    fingerprint = Path(args.key).with_name("key.sha256")
+    if fingerprint.exists():
+        # The tracked fingerprint was written with the published items: a mismatch means a different key.
+        if hashlib.sha256(Path(args.key).read_bytes()).hexdigest() != fingerprint.read_text().strip():
+            sys.exit(f"{args.key} does not match {fingerprint.name}: it is not the key of the published items.")
     key = pd.read_csv(args.key, dtype=str)
+    labels = load_labels(args.labels)
     items = per_item(labels, key)
     summary = summarise(items)
     out = Path(args.out)

@@ -26,11 +26,14 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from src import metrics  # noqa: E402
+from src.prereg import load_choices  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MIN_BOTH_HIT = 30  # prereg.md "Pairing" (open choice 6)
-# prereg.md H1: the primary breadth metric (open choice 1). The other one is reported as secondary.
-H1_PRIMARY, H1_SECONDARY = "switched", "l0"
+# prereg.md H1: the primary breadth metric (open choice 1), from configs/prereg_choices.yaml, which the holdout
+# guard checks against prereg.md. The other metric is reported as secondary.
+H1_PRIMARY = load_choices()["h1_primary"]
+H1_SECONDARY = "l0" if H1_PRIMARY == "switched" else "switched"
 
 
 def decide(low, high, predicted):

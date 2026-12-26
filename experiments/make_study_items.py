@@ -14,6 +14,13 @@ Writes:
   study/items.csv                item_id,image                      (what the app shows; nothing else)
   study/key.csv                  item_id,condition,label,target,image_index   (the answer key; never shown)
   study/label.html               a single offline labelling page with the images embedded (no server needed)
+  study/key.sha256               fingerprint of key.csv (tracked), so the analysis can check it has the right key
+
+Once the items are published (sent to annotators), a rerun must not change them, or the key would no longer match
+the labels. So if study/items.csv exists, the script compares the new images with the published ones pixel by pixel
+and stops if any differ (a different library version or config could change the picks). If they all match, it
+rewrites the same files, which is how to get key.csv back if it is lost. `--force` rebuilds anyway (then resend
+label.html and discard the old labels).
 
     uv run python experiments/make_study_items.py
 """
@@ -21,9 +28,12 @@ Writes:
 import argparse
 import base64
 import csv
+import hashlib
 import io
 import json
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -77,6 +87,21 @@ def save_png(image, path):
     plt.imsave(path, image.reshape(8, 8), cmap="gray_r", vmin=-1, vmax=1)
 
 
+def same_pixels(path_a, path_b):
+    """True if two PNG files hold the same pixels (their bytes can differ between matplotlib versions)."""
+    return np.array_equal(plt.imread(path_a), plt.imread(path_b))
+
+
+def changed_items(new_dir, published_dir, item_ids):
+    """Item ids whose new image differs from the published one, or has no published image (list of str)."""
+    changed = []
+    for item_id in item_ids:
+        published = Path(published_dir) / f"{item_id}.png"
+        if not published.exists() or not same_pixels(Path(new_dir) / f"{item_id}.png", published):
+            changed.append(item_id)
+    return changed
+
+
 def png_data_uri(path):
     """The PNG file as a data: URI string, so the HTML page needs no other files."""
     return "data:image/png;base64," + base64.b64encode(Path(path).read_bytes()).decode("ascii")
@@ -100,6 +125,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--seed", type=int, default=0, help="seed for choosing and ordering the items")
     parser.add_argument("--out", default=str(STUDY_DIR))
+    parser.add_argument("--force", action="store_true",
+                        help="rebuild even if the images differ from the published ones (then resend label.html)")
     args = parser.parse_args()
 
     config = yaml.safe_load((REPO_ROOT / "configs" / "features.yaml").read_text())
@@ -122,16 +149,28 @@ def main():
     order = rng.permutation(len(rows))
     out = Path(args.out)
     (out / "images").mkdir(parents=True, exist_ok=True)
+    # Draw the images into a temporary folder first, so the published ones are untouched if they differ.
+    staging = Path(tempfile.mkdtemp())
     items, key = [], []
     for number, row_index in enumerate(order, start=1):
         condition, position = rows[row_index]
         item_id = f"item_{number:03d}"
-        png = out / "images" / f"{item_id}.png"
-        save_png(edited[condition][position].detach().cpu().numpy(), png)
-        items.append((item_id, png))
+        save_png(edited[condition][position].detach().cpu().numpy(), staging / f"{item_id}.png")
+        items.append((item_id, out / "images" / f"{item_id}.png"))
         key.append({"item_id": item_id, "condition": condition, "label": int(y[position]),
                     "target": "" if condition == "clean" else int(target[position]),
                     "image_index": int(m.dev_idx[position])})
+
+    if (out / "items.csv").exists() and not args.force:
+        changed = changed_items(staging, out / "images", [item_id for item_id, _ in items])
+        if changed:
+            sys.exit(f"{len(changed)} images differ from the published study items (first: {changed[0]}), so this "
+                     f"key would not match the labels already collected. Nothing was written. Use the saved "
+                     f"key.csv, or rerun with --force to rebuild the study (then resend label.html).")
+        print("All 120 images match the published items: rewriting the same files.")
+    for item_id, png in items:
+        shutil.copyfile(staging / f"{item_id}.png", png)
+    shutil.rmtree(staging)
 
     with open(out / "items.csv", "w", newline="") as file:
         writer = csv.writer(file)
@@ -142,6 +181,8 @@ def main():
         writer = csv.DictWriter(file, fieldnames=["item_id", "condition", "label", "target", "image_index"])
         writer.writeheader()
         writer.writerows(key)
+    # The fingerprint is tracked in git: it does not reveal the key, but it shows whether a key file is the right one.
+    (out / "key.sha256").write_text(hashlib.sha256((out / "key.csv").read_bytes()).hexdigest() + "\n")
     write_label_page(items, out / "label.html")
     print(f"Wrote {len(items)} items to {out} (items.csv, key.csv, images/, label.html)")
 

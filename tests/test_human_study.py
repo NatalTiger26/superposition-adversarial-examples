@@ -43,3 +43,15 @@ def test_script_end_to_end(tmp_path):
     assert abs(summary.loc["fgsm", "accuracy"] - 2 / 3) < 1e-9
     assert abs(summary.loc["diffusion", "target_rate"] - 2 / 3) < 1e-9
     assert summary.loc["all", "n_answers"] == 9
+
+
+def test_wrong_key_is_refused(tmp_path):
+    # A key whose fingerprint does not match study/key.sha256 belongs to a different item set.
+    (tmp_path / "labels").mkdir()
+    pd.DataFrame({"item_id": ["a"], "condition": ["clean"], "label": ["3"], "target": [None]}).to_csv(
+        tmp_path / "key.csv", index=False)
+    (tmp_path / "key.sha256").write_text("0" * 64 + "\n")
+    result = subprocess.run([sys.executable, str(REPO_ROOT / "experiments" / "human_study.py"),
+                             "--labels", str(tmp_path / "labels"), "--key", str(tmp_path / "key.csv"),
+                             "--out", str(tmp_path / "out")], cwd=REPO_ROOT, capture_output=True, text=True)
+    assert result.returncode != 0 and "does not match" in result.stderr

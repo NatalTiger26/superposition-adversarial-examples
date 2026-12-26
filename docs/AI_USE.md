@@ -40,6 +40,7 @@ Each entry: file or function, date, what was AI-written, who reviewed it. "Copie
 | `targeted_fgsm`, `attack_predictor`, `defense_predictor` (notebook cells 13, 20, 32 and `src/attacks.py`), `targeted_pgd` and `log_prob_of` (`src/attacks.py`) | 2026-12-24 | AI-written at Ajay's request, following the notebook's equations line by line | |
 | Frozen settings (notebook cells 30, 37; `configs/features.yaml`, `configs/victims.yaml`) and `docs/FROZEN_SETTINGS.md` | 2026-12-24 | Chosen by AI from the dev sweeps with the notebook's rule, for Ajay to confirm | |
 | `docs/NOTEBOOK_ANSWER_NOTES.md` (facts and numbers for the written answers, not the answers) | 2026-12-26 | AI-compiled | |
+| Review fixes on 26 Dec: `configs/prereg_choices.yaml` and its check in `src/prereg.py`, the split-aware H5 figure, the published-items guard and key fingerprint in `make_study_items.py` / `human_study.py`, their tests | 2026-12-26 | AI-written | |
 | `experiments/manifold_check.py`, `tests/test_manifold.py`, `make manifold` | 2026-12-26 | AI-written | |
 | Attack explorer in `site/build.py` (`attack_examples` and the page's attack view) | 2026-12-26 | AI-written | |
 | `experiments/h5_fresh.py` and its tests (H5 on fresh seeds, guarded) | 2026-12-26 | AI-written | |
