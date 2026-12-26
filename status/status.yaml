@@ -247,7 +247,7 @@ tasks:
     day: 2026-12-28
     state: todo
     needs: [figures, s_study]
-    note: Drafts by CC - docs/REPORT_DRAFT.md, docs/PRESENTATION.md (slide plan and likely questions), docs/NOTEBOOK_ANSWER_NOTES.md.
+    note: Drafts by CC - docs/REPORT_DRAFT.md, docs/PRESENTATION.md (slide plan, likely questions, link to a 10-slide draft deck), docs/NOTEBOOK_ANSWER_NOTES.md.
   - id: submit
     title: Final reproduce and submit
     owner: [A, S]

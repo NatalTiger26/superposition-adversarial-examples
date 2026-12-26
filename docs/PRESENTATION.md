@@ -6,6 +6,9 @@
 
 ## Slides (about 1 minute each, 9 slides)
 
+A draft deck built from this plan (10 slides: H4 and H5 split, dev numbers, HOLDOUT tags, speaker notes) is in Ajay's
+Claude account, private: https://claude.ai/artifact/VX6fbTnCbExE9KEFuKqCms. AI-drafted, disclosed in `docs/AI_USE.md`.
+
 | # | Slide | Show | Say (one or two sentences) | Who |
 |---|---|---|---|---|
 | 1 | Title + question | title, one-line question | "Two attacks that fool the same digit classifier by the same amount of pixel change. Do they work the same way inside the network?" | A |
