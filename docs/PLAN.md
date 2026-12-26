@@ -1,4 +1,30 @@
-# Plan (re-baselined Thu 24 Dec 2026, midday)
+# Plan (re-baselined Sat 26 Dec 2026, morning)
+
+## Sat 26 to Tue 29 (current)
+
+The prereg slipped past Fri noon, so the holdout moves to Sat afternoon. Feature freeze (Sun 27 noon) and submission
+(Tue 29) stay fixed. **MNIST: no-go** (it would need a network download, CLAUDE.md rule 10, and the CNN on digits
+already serves as the scale-up). Overnight 25 to 26 Dec, CC did the study items, CNN replication, figures, drafts
+and a proposed prereg (`docs/MORNING_REPORT.md`).
+
+- **Sat 26, A (in order):**
+  1. Read `docs/MORNING_REPORT.md` (10 min).
+  2. Review `prereg.md`: every choice has a **Proposed** answer and there is a "What was seen before this file was
+     final" section. Change what you disagree with, delete the DRAFT lines, commit and push.
+  3. `make confirmatory` (H1-H3 and H4 on the holdout, H5 on fresh seeds; a few minutes), then
+     `uv run python experiments/report_figures.py --split holdout`. Commit the results.
+  4. Notebook: confirm the frozen settings (cells 30, 37), run cells 38 to 44 (holdout), write the answers
+     (`docs/NOTEBOOK_ANSWER_NOTES.md` has the facts).
+- **Sat 26, S:** send `study/label.html` to 3 to 5 annotators today; read `experiments/cnn_attack_features.py`
+  and `src/attacks.py`; after the prereg commit, the 24-image blind audit (notebook cell 40).
+- **Sun 27 (freeze at noon):** A fills the `[HOLDOUT]` slots in `docs/REPORT_DRAFT.md` and rewrites it in his own
+  words; S closes the human study (`make study-analysis`) and runs `make reproduce` from a fresh clone.
+- **Mon 28:** slides from `docs/PRESENTATION.md`, joint line-by-line walkthrough with the mock questions there.
+- **Tue 29:** final `make reproduce`, submit.
+
+---
+
+# Earlier plan (re-baselined Thu 24 Dec 2026, midday)
 
 The original plan in `docs/project-guide.html` started on Mon 21. The first re-baseline (Wed 23) started from the first overnight run. This version starts from Thu 24 midday: the overnight branch is merged, but Wednesday's notebook work has not started. The holdout day (Sat 26), feature freeze (Sun 27) and submission (Tue 29) stay fixed. The slack comes from the prereg deadline, which moves from Thu 24 to **Fri 25 noon**.
 
