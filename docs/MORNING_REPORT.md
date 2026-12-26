@@ -11,7 +11,8 @@ _Written by Claude Code on Sat 26 Dec. Branch `prep/2026-12-24` (pushed, not mer
 cells 38 onward were never run, and the notebook's written answers were not touched._
 
 **Your next steps, in order (about 2 hours of your time, then one command):**
-1. **Review and commit `prereg.md`.** Every open choice now has a **Proposed** answer with its reason, and a new
+1. **Review and commit `prereg.md`.** Start with choice 7, the H4 measure: read the "Reliability study" part
+   below and `docs/PREREG_DECISIONS.md` choice 7, because it has a caveat only you can weigh. Every open choice now has a **Proposed** answer with its reason, and a new
    section, "What was seen before this file was final", lists honestly what the dev runs showed and when. Change
    what you disagree with. If you change the H1 metric, the H4 measure or the H4 secondary analysis, change
    `configs/prereg_choices.yaml` to match: the holdout scripts refuse to run if the two disagree. Then delete the
@@ -32,8 +33,8 @@ cells 38 onward were never run, and the notebook's written answers were not touc
 
 The re-baselined plan is at the top of `docs/PLAN.md`, and the status page (`status/index.html`) matches it.
 
-**What was done overnight (15 commits, all tests pass: 92 passed, 3 skipped; a fresh clone gives 82 passed,
-9 skipped, because those 9 need checkpoints that `make all` creates):**
+**What was done overnight (21 commits, all tests pass: 96 passed, 3 skipped; a fresh clone gave 82 passed,
+9 skipped at mid-run, because those 9 need checkpoints that `make all` creates):**
 
 | Area | What | Where |
 |---|---|---|
@@ -48,6 +49,9 @@ The re-baselined plan is at the top of `docs/PLAN.md`, and the status page (`sta
 | Notebook help | The facts each written answer needs (numbers, not answers). | `docs/NOTEBOOK_ANSWER_NOTES.md` |
 | Feature browser | New "attack explorer" view: for each both-hit dev image, the 6 h2 features each attack changed most, linked to the feature cards. | `make site` |
 | Review | A code review of the overnight commits found 3 real problems, all fixed (below). | commit 05f63b0 |
+| Reliability study | 120 victims, done on the Mac; decides choice 7 by the committed rule (below). | `results/measure_reliability/` |
+| Pre-flight check | `make preflight`: read-only check that every input of `make confirmatory` exists and agrees; `make confirmatory` runs it first. H4 now also reports the prereg's secondary measure. | `experiments/preflight.py` |
+| Notebook check | Executed notebook cells 0 to 37 (dev part only, plots off, nothing saved): every cell runs, frozen values 15 / 8 / 0.28 / 30 / 4. | |
 | Docs | README results section, review checklist, code walkthrough, AI_USE rows for every new file. | |
 
 **Headline dev numbers (exploratory, 95% bootstrap intervals):**
