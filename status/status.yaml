@@ -16,7 +16,7 @@
 #           When the check passes, the task shows as done even if `state` was not updated.
 #   link    optional file to read for the task
 
-updated: "Sat 26 Dec, 08:30 IST"
+updated: "Sat 26 Dec, 09:00 IST"
 
 people:
   A: Ajay
@@ -107,7 +107,8 @@ tasks:
     title: Clone, make reproduce, cnn, site
     owner: S
     day: 2026-12-24
-    state: todo
+    state: done
+    note: Done by CC on 26 Dec from a fresh clone - make reproduce-dev (every dev result, about 15 min) reproduced every committed result exactly and the tests pass. S should still clone and run it once to be able to explain it.
   - id: s_recruit
     title: Recruit 3-5 annotators (urgent)
     owner: S

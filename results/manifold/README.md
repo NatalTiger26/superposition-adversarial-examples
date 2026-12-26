@@ -6,6 +6,8 @@ Two proxies for distance from the digit manifold, for the 200 dev images clean a
 (RMSE about 0.24 for both): the RMSE to the nearest of the 1,347 training digits, and the denoiser's
 noise-prediction error (mean over t = [10, 20, 30, 40, 50] and 4 noise draws; lower = more digit-like to the diffusion
 model). Means with 95% bootstrap intervals; the FGSM − diffusion rows are per-image differences.
+Caveat: the diffusion attack is generated with the same denoiser, so the denoising-error proxy favours it by
+construction. The nearest-neighbour proxy does not depend on the diffusion model.
 
 | proxy           | comparison                         |   mean |   ci_low |   ci_high |
 |:----------------|:-----------------------------------|-------:|---------:|----------:|

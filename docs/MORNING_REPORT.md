@@ -37,8 +37,8 @@ cells 38 onward were never run, and the notebook's written answers were not touc
 
 The re-baselined plan is at the top of `docs/PLAN.md`, and the status page (`status/index.html`) matches it.
 
-**What was done overnight (21 commits, all tests pass: 96 passed, 3 skipped; a fresh clone gave 82 passed,
-9 skipped at mid-run, because those 9 need checkpoints that `make all` creates):**
+**What was done overnight (25 commits; all tests pass: 96 passed, 3 skipped, also in a fresh clone after
+`make reproduce-dev`):**
 
 | Area | What | Where |
 |---|---|---|
@@ -55,6 +55,8 @@ The re-baselined plan is at the top of `docs/PLAN.md`, and the status page (`sta
 | Review | A code review of the overnight commits found 3 real problems, all fixed (below). | commit 05f63b0 |
 | Reliability study | 120 victims, done on the Mac; decides choice 7 by the committed rule (below). | `results/measure_reliability/` |
 | Pre-flight check | `make preflight`: read-only check that every input of `make confirmatory` exists and agrees; `make confirmatory` runs it first. H4 now also reports the prereg's secondary measure. | `experiments/preflight.py` |
+| Fresh-clone reproduction (Sarthak's task) | New `make reproduce-dev` rebuilds every dev result from a clean clone (no holdout) in about 15 minutes on the Mac. Every number matched the committed results; 4 committed files were stale in wording or columns only and were refreshed, so a fresh clone now shows no changed files. Tests 96 passed, 3 skipped. | `make reproduce-dev` |
+| Annotator invitation (Sarthak's task) | A ready-to-send message explaining what to do and what is recorded, without revealing the conditions. | `study/INVITE.md` |
 | Notebook check | Executed notebook cells 0 to 37 (dev part only, plots off, nothing saved): every cell runs, frozen values 15 / 8 / 0.28 / 30 / 4. | |
 | Docs | README results section, review checklist, code walkthrough, AI_USE rows for every new file. | |
 
