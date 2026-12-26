@@ -133,11 +133,19 @@ def regression(table, measure):
     rows = []
     for outcome in ["D", "robustness_fgsm", "robustness_diffusion"]:
         slope, low, high = slope_with_interval(table[measure], table[outcome])
-        row = {"outcome": outcome, "measure": measure, "n_victims": len(table), "slope": slope,
+        row = {"outcome": outcome, "victims": "all", "measure": measure, "n_victims": len(table), "slope": slope,
                "ci_low": low, "ci_high": high}
         if outcome == "D":
             row["decision"] = "supported" if high < 0 else ("contradicted" if low > 0 else "inconclusive")
         rows.append(row)
+    # prereg.md H4, secondary: the same slope over the standard victims only (suggested by the dev data,
+    # so it is reported, never used as the H4 decision).
+    standard = table[table["l1"] == 0]
+    if 2 < len(standard) < len(table):
+        slope, low, high = slope_with_interval(standard[measure], standard["D"])
+        rows.append({"outcome": "D", "victims": "standard only (secondary)", "measure": measure,
+                     "n_victims": len(standard), "slope": slope, "ci_low": low, "ci_high": high,
+                     "decision": "reported (suggested by dev data)"})
     return pd.DataFrame(rows)
 
 

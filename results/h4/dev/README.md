@@ -6,10 +6,11 @@ Per victim: images it classifies correctly in the dev split, its own top-wrong-c
 D = robustness to FGSM minus robustness to diffusion. Slopes are OLS on `superposition_score` with 95% bootstrap
 intervals over victims (1000 resamples, seed 0). H4 is supported if the D slope's interval lies below 0.
 
-| outcome              | measure             |   n_victims |   slope |   ci_low |   ci_high | decision     |
-|:---------------------|:--------------------|------------:|--------:|---------:|----------:|:-------------|
-| D                    | superposition_score |          30 |  3.8058 |   0.5541 |    5.4955 | contradicted |
-| robustness_fgsm      | superposition_score |          30 | -1.6295 |  -2.3529 |   -0.8186 | nan          |
-| robustness_diffusion | superposition_score |          30 | -5.4353 |  -7.571  |   -1.5353 | nan          |
+| outcome              | victims                   | measure             |   n_victims |   slope |   ci_low |   ci_high | decision                         |
+|:---------------------|:--------------------------|:--------------------|------------:|--------:|---------:|----------:|:---------------------------------|
+| D                    | all                       | superposition_score |          30 |  3.8058 |   0.5541 |    5.4955 | contradicted                     |
+| robustness_fgsm      | all                       | superposition_score |          30 | -1.6295 |  -2.3529 |   -0.8186 | nan                              |
+| robustness_diffusion | all                       | superposition_score |          30 | -5.4353 |  -7.571  |   -1.5353 | nan                              |
+| D                    | standard only (secondary) | superposition_score |          25 | -3.0888 |  -3.5938 |   -2.4453 | reported (suggested by dev data) |
 
 Per-victim values: `per_victim.csv`.

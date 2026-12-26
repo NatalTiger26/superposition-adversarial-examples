@@ -1,4 +1,5 @@
-outcome,measure,n_victims,slope,ci_low,ci_high,decision
-D,superposition_score,30,3.805811487084764,0.5540528921149012,5.495533665095561,contradicted
-robustness_fgsm,superposition_score,30,-1.6294874894236913,-2.3529322271564896,-0.8186150621169386,
-robustness_diffusion,superposition_score,30,-5.435298976508455,-7.570950151470749,-1.5352685381064672,
+outcome,victims,measure,n_victims,slope,ci_low,ci_high,decision
+D,all,superposition_score,30,3.805811487084764,0.5540528921149012,5.495533665095561,contradicted
+robustness_fgsm,all,superposition_score,30,-1.6294874894236913,-2.3529322271564896,-0.8186150621169386,
+robustness_diffusion,all,superposition_score,30,-5.435298976508455,-7.570950151470749,-1.5352685381064672,
+D,standard only (secondary),superposition_score,25,-3.0888466632896017,-3.5937878398456276,-2.4452855189506195,reported (suggested by dev data)

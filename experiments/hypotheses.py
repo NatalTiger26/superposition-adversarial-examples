@@ -29,6 +29,8 @@ from src import metrics  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MIN_BOTH_HIT = 30  # prereg.md "Pairing" (open choice 6)
+# prereg.md H1: the primary breadth metric (open choice 1). The other one is reported as secondary.
+H1_PRIMARY, H1_SECONDARY = "switched", "l0"
 
 
 def decide(low, high, predicted):
@@ -128,8 +130,8 @@ def run(joined, layer="h2"):
     def add(hypothesis, test, predicted, result):
         rows.append({"hypothesis": hypothesis, "test": test, "predicted": predicted, **result})
 
-    add("H1", f"{layer}_l0 FGSM - diffusion (primary)", "+", compare(joined, f"{layer}_l0", "+", paired))
-    add("H1", f"{layer}_switched FGSM - diffusion (secondary)", "+", compare(joined, f"{layer}_switched", "+", paired))
+    for metric, role in [(H1_PRIMARY, "primary"), (H1_SECONDARY, "secondary")]:
+        add("H1", f"{layer}_{metric} FGSM - diffusion ({role})", "+", compare(joined, f"{layer}_{metric}", "+", paired))
     selectivity = compare(joined, f"{layer}_selectivity_up", "-", paired)
     interference = compare(joined, f"{layer}_interference_up", "+", paired)
     add("H2", f"{layer}_selectivity_up FGSM - diffusion", "-", selectivity)

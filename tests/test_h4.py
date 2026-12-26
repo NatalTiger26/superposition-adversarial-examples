@@ -28,8 +28,11 @@ def test_regression_decision_follows_the_d_interval():
     x = np.linspace(0.05, 0.1, 30)
     table = pd.DataFrame({"score": x, "robustness_fgsm": 1 - 5 * x, "robustness_diffusion": np.full(30, 0.2)})
     table["D"] = table["robustness_fgsm"] - table["robustness_diffusion"]
+    table["l1"] = [0.0] * 25 + [0.03] * 5
     result = h4_robustness.regression(table, "score")
     assert result.loc[0, "decision"] == "supported"  # more superposition, relatively less FGSM robustness
+    secondary = result[result["victims"] == "standard only (secondary)"].iloc[0]
+    assert secondary["n_victims"] == 25 and secondary["slope"] < 0
 
 
 def test_victim_batch_targets_are_wrong_classes_on_correct_images():

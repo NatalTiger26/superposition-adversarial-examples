@@ -44,7 +44,7 @@ def test_decide():
 def test_clear_effect_is_supported_with_paired_analysis():
     table, paired, n_both = hypotheses.run(joined_runs(200, 0.9))
     assert paired and n_both >= 30
-    h1 = table[table["test"].str.contains("l0")].iloc[0]
+    h1 = table[table["test"].str.contains("(primary)", regex=False)].iloc[0]
     assert h1["decision"] == "supported" and h1["analysis"] == "paired, both hit"
     assert table.loc[(table["hypothesis"] == "H2") & (table["test"] == "overall"), "decision"].item() == "supported"
 

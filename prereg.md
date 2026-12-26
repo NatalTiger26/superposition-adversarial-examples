@@ -1,15 +1,15 @@
 # Pre-registration (DRAFT)
 
-> **DRAFT.** Ajay finalises and commits this file by Fri 25 Dec 2026, 12:00, before any confirmatory run on the holdout. The commit timestamp is the evidence that predictions came before results. Changes after that commit go in the "Deviations" section with a reason.
+> **DRAFT.** Ajay finalises and commits this file before any confirmatory run on the holdout (planned Fri 25 Dec 12:00; slipped). The commit timestamp is the evidence that predictions came before results. Changes after that commit go in the "Deviations" section with a reason.
 >
-> Tidied by Claude Code on 23 Dec 2026 so every hypothesis names its metric, comparison, test and decision rule in terms of the functions in `src/metrics.py`. The choices still open are listed at the end. Ajay settles them before committing.
+> Tidied by Claude Code on 23 Dec 2026 so every hypothesis names its metric, comparison, test and decision rule in terms of the functions in `src/metrics.py`. On 26 Dec Claude Code filled in the proposed answers to the open choices (marked **Proposed**) and the section "What was seen before this file was final". **To finalise:** Ajay reads it, changes any proposal he disagrees with, deletes these two DRAFT lines and the word DRAFT in the title, and commits.
 
 ## Setup
 
 - **Data.** scikit-learn digits (8×8), the notebook's exact split (`src/models.py`, checked against the notebook by `tests/test_models.py`). Eligible images: test images that both the victim and the SVM classify correctly (440). **Dev batch:** the 200 `dev_idx` images (seeded, `default_rng(71)`). Used for every exploration and setting. **Holdout:** the other 240 eligible images. Used only for the confirmatory tests below, once, after this file is final.
-- **Victim and layer.** The notebook MLP (64→96→64→10). Primary layer: **h2** (after the second ReLU, 64 units). Layer h1 is reported as exploratory.
-- **Attacks.** `targeted_fgsm` and the guided diffusion attack (`diffusion_attack` with `attack_predictor`), with `start` and `w` frozen from notebook Task 4 on the dev batch. Same images, same targets (`get_batch`: the victim's top wrong class) and the same diffusion noise seed (100) for both attacks.
-- **Matched RMSE.** FGSM's eta is chosen on the dev batch so that its mean RMSE is closest to the diffusion attack's (`experiments/attack_features.py --attack fgsm --match-diffusion`, grid step 0.005). That eta is then frozen for the holdout. Every metric is also reported across the full RMSE sweep (`sweep.csv`) so the comparison does not rest on one point.
+- **Victim and layer.** The notebook MLP (64→96→64→10). Primary layer: **h2** (after the second ReLU, 64 units). Layer h1 is reported as exploratory only: on dev, the h1 SAE explains only 0.75 (diffusion) and 0.70 (FGSM) of the variance of attacked activations, below the 0.85 bar (h2: 0.89 and 0.86).
+- **Attacks.** `targeted_fgsm` and the guided diffusion attack (`diffusion_attack` with `attack_predictor`), with `start` and `w` frozen from notebook Task 4 on the dev batch: **start = 15, w = 8** (`docs/FROZEN_SETTINGS.md`). Same images, same targets (`get_batch`: the victim's top wrong class) and the same diffusion noise seed (100) for both attacks.
+- **Matched RMSE.** FGSM's eta is chosen on the dev batch so that its mean RMSE is closest to the diffusion attack's (`experiments/attack_features.py --attack fgsm --match-diffusion`, grid step 0.005). That eta is then frozen for the holdout: **eta = 0.28** (dev RMSE 0.238 vs 0.237). Every metric is also reported across the full RMSE sweep (`sweep.csv`) so the comparison does not rest on one point.
 - **SAE.** TopK SAE (`src/sae.py`), k = 8, dictionary 4× the layer width (256 for h2), trained on the victim's h2 activations for the 1,347 training images, seed 0 (`configs/sae.yaml`). Dev-batch quality: variance explained 0.954, dead features 13.3%, spliced-accuracy drop 0.3 points (bars met). SAE seeds 1 and 2 are used for a robustness check only.
 - **Successful attack.** Targeted hit: the victim predicts the target. Joint success (hit and the SVM still sees the original digit) is reported as a secondary subset.
 - **Pairing.** H1 to H3 compare the two attacks **on the same images**: the primary analysis uses images that both attacks hit (paired per-image differences, `bootstrap_ci`). If fewer than 30 holdout images are hit by both attacks, the primary analysis instead uses each attack's own hit set (unpaired, `bootstrap_diff_ci`), and this is reported.
@@ -20,10 +20,10 @@
 ## Hypotheses
 
 ### H1. Breadth: FGSM changes more SAE features than the diffusion attack
-- **Metric (primary):** `breadth(dz, thresh=0.1)["l0"]` at h2, per image, with `dz = z(x_adv) - z(x_clean)`. **Secondary:** features switched on or off (`switched` in `per_image.csv`).
+- **Metric (primary, Proposed):** features switched on or off at h2 (`switched` in `per_image.csv`: features active in exactly one of z(x_clean) and z(x_adv)). **Secondary:** `breadth(dz, thresh=0.1)["l0"]`, with `dz = z(x_adv) - z(x_clean)`. Reason (written before the dev analysis, `docs/PREREG_DECISIONS.md` choice 1): under TopK, L0 has a floor, because every active feature's value shifts a little even for a barely visible change.
 - **Comparison:** per-image difference, FGSM minus diffusion, at matched RMSE.
 - **Test:** `bootstrap_ci` of the paired differences.
-- **Decision:** supported if the interval for the mean L0 difference lies above 0.
+- **Decision:** supported if the interval for the mean `switched` difference lies above 0.
 - **Note:** with TopK, at most 2k = 16 features can change, so L0 lies in [0, 16]. The Gini of |dz| over the whole dictionary is close to 1 for every image, so it is reported but not used for a decision.
 
 ### H2. Semantic vs interference: FGSM's changed features are less target-selective and interfere more
@@ -44,12 +44,14 @@
 - **Robustness (per victim and attack):** 1 − targeted success on the holdout images that this victim and the SVM both classify correctly, with that victim's own top-wrong-class targets and the frozen attack settings (same eta, start, w).
 - **Test:** for each victim v, D_v = robustness_FGSM − robustness_diffusion. OLS slope of D_v on the superposition score across the 30 victims, with a 95% bootstrap interval from resampling victims (1,000 resamples, seed 0). This is the attack × superposition interaction.
 - **Decision:** supported if the slope's interval lies below 0 (more superposition means relatively less FGSM robustness). Also reported: the slope of each attack's robustness on its own.
+- **Secondary (Proposed, suggested by the dev data, labelled as such):** the same slope over the 25 standard victims only (no L1 victims). On dev, the full-sample slope was positive only because of the 5 L1 victims, while the standard victims alone gave a negative slope (`docs/DEV_RESULTS.md`). This analysis was added after seeing that, so it cannot confirm H4; it is reported to show whether the holdout repeats the pattern. Width and superposition move together in the standard victims, so it is not a clean test of superposition either.
 
 ### H5. Adversarial training lowers superposition
 - **Victims:** width-64 victims trained with `targeted_fgsm` at the frozen eta (`experiments/adv_train.py --method fgsm`, 5 seeds), against the 5 standard width-64 victims. PGD training (`--method pgd`) is secondary.
 - **Metrics:** `superposition_score` (primary) and `participation_ratio` per width (secondary) at h2.
 - **Test:** `bootstrap_diff_ci(adversarial, standard)` over seeds. All 10 values are also listed.
 - **Decision:** supported if the interval for the superposition-score difference lies below 0. With 5 seeds per group the interval is rough, and the result is described as such.
+- **Status (Proposed): already observed, so not confirmatory.** H5 uses no holdout images (its test is over training seeds), and it was run on 24 Dec, before this file was final: superposition score 0.080 (standard) vs 0.062 (FGSM-trained), difference −0.018 [−0.022, −0.014]; PGD −0.015 [−0.019, −0.011] (`results/victims/h5/`). It is reported as an exploratory result with that date. A fresh confirmatory version would need new training seeds (5 to 9 for both groups), which can be run after this commit (`--seeds` is not implemented yet).
 
 ## Quality gates (checked on the dev batch before confirmatory runs)
 
@@ -58,16 +60,27 @@
 
 ## Exploratory (not confirmatory)
 
-Layer h1; the Gini of |dz|; selectivity and interference over all top-|dz| features (not only those that went up); joint-success subsets; SAE seeds 1 and 2; the full metric-vs-RMSE curves; the CNN victim (Sarthak).
+Layer h1; the Gini of |dz|; selectivity and interference over all top-|dz| features (not only those that went up); joint-success subsets; SAE seeds 1 and 2; the full metric-vs-RMSE curves; the CNN victim (`experiments/cnn_attack_features.py`); H5 (see above); the human study (descriptive: accuracy, target rate and Fleiss' κ per condition, on dev images).
 
-## Open choices for Ajay (settle before committing)
+## What was seen before this file was final
 
-1. Primary breadth metric: L0 at tau = 0.1 (as specified in the guide) or `switched` (cleaner for TopK).
+Stated so that readers can judge which results were predicted. All of it is on the dev batch or on training data; the holdout has not been used.
+
+- **24 Dec, before the dev analysis:** the frozen attack and defense settings (notebook Tasks 4 and 5 on dev) and the draft recommendations for choices 1, 3, 4 and 6 (`docs/PREREG_DECISIONS.md`).
+- **24 Dec, 14:30:** the dev H1 to H3 readout (`results/attack_features/hypotheses.md`): H1 supported with both L0 and `switched`, H2 inconclusive, H3 supported for both attacks. The dev H4 readout (`results/h4/dev/`): slope +3.8 [0.55, 5.50], contradicted. The full H5 result (above).
+- **24 Dec, 14:31:** the rule for choosing the H4 measure from the reliability study was committed before that study's results were seen (commit 7c7d8d0).
+- **26 Dec:** the CNN replication on dev (H1 and H3 as predicted, H2 inconclusive) and the reliability study of the superposition measures (`results/measure_reliability/`), which uses no robustness numbers.
+
+Choices made after 14:30 on 24 Dec (proposals 2, 5 and 7, and the H4 secondary analysis) were made with the dev readout known.
+
+## Choices (Proposed answers in bold; Ajay confirms or changes them)
+
+1. Primary breadth metric: L0 at tau = 0.1 (as specified in the guide) or `switched` (cleaner for TopK). **Proposed: `switched` primary, L0 secondary** (recommended before the dev analysis; both are supported on dev, so the choice does not change the dev conclusion).
 2. SAE k: 8 (pre-planned, passes the bars) or 16 (better quality, less sparse codes).
-3. H2 on features that went up (as written) or on all top-|dz| features.
-4. H3 primary k = 2 with `random_active` (as written), or another k.
+3. H2 on features that went up (as written) or on all top-|dz| features. **Proposed: went up, as written.**
+4. H3 primary k = 2 with `random_active` (as written), or another k. **Proposed: k = 2, as written.**
 5. L1 weight 0.03 for the H4 variant, or 0.1 (stronger).
-6. The minimum of 30 both-hit images for the paired analysis.
+6. The minimum of 30 both-hit images for the paired analysis. **Proposed: keep 30** (on dev, 140 of 200 images were hit by both, so about 170 of 240 holdout images are expected).
 7. **The superposition measure for H4 (important).** On the dev-batch measurements (`results/victims/superposition.csv`) the candidate measures disagree on the direction of the width effect. From width 32 to 512: the raw `superposition_score` falls (0.087 to 0.061); the score relative to the random-direction baseline 1/d (score × width) rises (2.8 to 31); frequent SAE features per dimension fall (3.5 to 0.3); the participation ratio rises slightly (4.7 to 5.3). The L1 variant is lower than the standard width-64 victims on the raw score and on score × width (0.038 vs 0.080; 2.4 vs 5.1), but higher on frequent features per dimension (2.6 vs 2.0). Pick one primary measure, with a reason, before looking at any robustness numbers. One option: run the H4 regression within width 64 only (standard vs L1, where all measures share the same d), and treat the width sweep as exploratory.
 
 ## Deviations
