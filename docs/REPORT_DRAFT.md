@@ -138,13 +138,26 @@ So "natural" adversarial examples are not obviously exploiting superposition les
 controlled-superposition experiment (H4) is dominated by how superposition was varied: an L1 penalty changes
 robustness very differently from changing width, and the superposition score does not separate those effects.
 
-**Limitations.** One tiny victim on 8×8 digits; a TopK SAE is only one view of the features (h1 failed the
-fidelity bar on attacked images); superposition measures disagree with each other; 5 seeds per victim type;
-the dev readout was seen before some prereg choices were fixed (listed in `prereg.md`).
+**Measuring superposition is the weak link.** We checked our two measures where the answer is known. In the toy
+model (20 features in 5 dimensions, true superposition 1.0 to 4.8 features per dimension), the overlap of the true
+feature directions tracks superposition (Spearman 0.97), but neither measure we can compute on a real network does:
+the SAE superposition score stays at 0.14 to 0.17 (Spearman −0.39), close to what random directions would give, and
+the participation ratio per width stays near 1 (−0.58) (`results/toy_measure_check/`). On the real victims, two SAEs
+trained on the same victim rank victims of the same type only weakly alike (Spearman 0.46 over 120 victims), and
+20 of the 30 H4 victims' SAEs have more than 20% dead features. `[If Ajay keeps the recommendation: H4 is therefore
+reported as exploratory.]` A better test of H4 would need a superposition measure validated against known ground
+truth first.
+
+**Limitations.** One tiny victim on 8×8 digits (plus a small CNN); a TopK SAE is only one view of the features
+(h1 failed the fidelity bar on attacked images); the superposition measures disagree with each other and neither
+tracks known superposition in the toy model; 5 seeds per victim type; the H4 measure's direction and the H4
+standard-only analysis were written down after the dev readout, and H5 was seen before the prereg was final (all
+listed in `prereg.md`, with dates).
 
 ## 5. Reproducibility and AI use
 
-`make reproduce` rebuilds everything from a fresh clone in minutes on a laptop CPU. All AI-written code and text
+`make reproduce-dev` rebuilds every dev result from a fresh clone in about 15 minutes on a laptop CPU (checked:
+every committed number matched), and `make confirmatory` runs the holdout analysis after the prereg commit. All AI-written code and text
 is listed in `docs/AI_USE.md`, including the notebook's three implementation exercises, written by Claude Code at
 the authors' request; the notebook's written answers are the authors' own.
 
