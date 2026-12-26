@@ -188,8 +188,8 @@ def main():
     """Attack every victim, fit the H4 regression and write the outputs."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--split", choices=["dev", "holdout"], default="dev")
-    parser.add_argument("--measure", default=load_choices()["h4_measure"],
-                        help="column of results/victims/superposition.csv (default: configs/prereg_choices.yaml)")
+    parser.add_argument("--measure", help="column of results/victims/superposition.csv (default: holdout - "
+                        "configs/prereg_choices.yaml; dev - superposition_score, as in the committed dev results)")
     parser.add_argument("--placeholder", action="store_true", help="random noise instead of the attacks (NOT an attack)")
     parser.add_argument("--limit", type=int, help="only the first N victims (for testing)")
     parser.add_argument("--out", help="output folder")
@@ -207,8 +207,12 @@ def main():
     (out / "figures").mkdir(parents=True, exist_ok=True)
     setup_style()
 
+    # The dev run stays on the score and skips the secondary measure, so the dev slope on the prereg's (newer)
+    # primary measure is not computed before the prereg is final. The holdout run uses the prereg's choices.
+    if args.measure is None:
+        args.measure = load_choices()["h4_measure"] if args.split == "holdout" else "superposition_score"
+    secondary = load_choices()["h4_secondary_measure"] if args.split == "holdout" else None
     m = load_all()
-    secondary = load_choices()["h4_secondary_measure"]
     indices = m.holdout_idx if args.split == "holdout" else m.dev_idx
     measures = pd.read_csv(REPO_ROOT / "results" / "victims" / "superposition.csv").set_index("name")
     names = [victims.victim_name(width, seed, l1) for width, l1 in victim_settings(config) for seed in config["seeds"]]

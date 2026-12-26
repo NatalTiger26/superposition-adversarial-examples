@@ -1,5 +1,5 @@
 # Every target runs on a laptop CPU in minutes. Results go to results/, model files to checkpoints/ (gitignored).
-.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis cnn-features figures robustness manifold preflight
+.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis cnn-features figures robustness manifold preflight reproduce-dev study-items
 
 sync:
 	uv sync
@@ -54,6 +54,14 @@ all: toy sae victims features
 
 # From a fresh clone: install, run everything that can run now, then the tests.
 reproduce: sync all test
+
+# From a fresh clone: every DEV-batch result (no holdout), then the tests. About 20 minutes on a laptop CPU.
+# Afterwards `git status` should show no changed result files.
+reproduce-dev: sync all real-features adv-train dev-analysis cnn cnn-features robustness manifold figures study-items test
+
+# Rebuild the human-study items; stops if the published images would change (keeps study/key.csv valid)
+study-items:
+	uv run python experiments/make_study_items.py
 
 # These need Ajay's graded functions in src/attacks.py. Until then they stop with a clear message.
 real-features:
