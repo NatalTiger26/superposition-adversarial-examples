@@ -89,7 +89,24 @@ be rerun after a fix: the prereg commit stays the evidence, so record the fix un
 - **HPC:** still unreachable over SSH since 24 Dec 14:50 ("Error reading SSH protocol banner"). Its 20
   reliability shards cannot be downloaded, so the study was rerun on the GPU laptop and the Mac.
 
-**Reliability study (choices 2 and 7):** running on the GPU laptop (shards 0 to 9) and the Mac (shards 10 to 19); results to follow in this report.
+**Reliability study, and the one decision that needs real thought (prereg choice 7, the H4 measure):**
+- Finished at about 08:20 on the Mac: 120 victims (20 seeds of each H4 victim type), SAE k = 8 and 16, two SAE
+  seeds each. The GPU laptop ran too but was about 4× slower and its job ended part-way. All 120 rows are from the Mac.
+- `superposition_score` within-type retest: **0.458 at k = 8** (0.232 at k = 16). The rule you committed on 24 Dec
+  says: keep the score if ≥ 0.5, otherwise use `pr_per_width`. So the proposal is now **`pr_per_width` primary,
+  score secondary**. `configs/prereg_choices.yaml`, `make confirmatory` and the prereg text all follow this.
+- **Second, independent reason:** the prereg's quality gate (> ~20% dead SAE features flags a victim's score) fails
+  for **20 of the 30 H4 victims** (38% dead at width 64, rising to 88% at width 512).
+- **Caveat, please read:** the prereg never said which way `pr_per_width` points. I proposed "higher = more
+  superposition", which is what the code applies to every measure and agrees with the score on width. But it was
+  written after the dev H4 readout, and from the dev type means the dev slope on `pr_per_width` is very likely
+  negative, the predicted direction. Also, for standard victims `pr_per_width` is close to 1/width. Your options:
+  accept it with that caveat stated (as drafted), flip the direction, or keep the rule's measure but call H4
+  exploratory in the report. All of this is in `docs/PREREG_DECISIONS.md` choice 7.
+- The same gate flags the width-64 victims in **H5** (score primary there). The participation ratio moves the other
+  way under adversarial training. Proposed: keep H5 as written and report both with the flag.
+- Choice 2 (SAE k): **keep 8** (k = 16 has better SAE quality but makes the score less reliable). Choice 5 (L1
+  weight): **keep 0.03** (changing it after seeing the L1 victims drive the dev H4 slope would be outcome-driven).
 
 ## Run: night of 22 to 23 Dec 2026
 

@@ -71,16 +71,16 @@
 <main>
 <header>
   <h1>Project status</h1>
-  <p>AI5109 · Do natural adversarial examples exploit superposition? · updated Sat 26 Dec, 07:30 IST</p>
+  <p>AI5109 · Do natural adversarial examples exploit superposition? · updated Sat 26 Dec, 08:30 IST</p>
 </header>
 <div class="stats">
   <div class="tile"><div class="label">Next milestone</div><div class="big" id="next-label">…</div>
     <div class="sub" id="next-when"></div></div>
-  <div class="tile"><div class="label">Tasks done</div><div class="big">14<small> / 31</small></div>
-    <div class="bar"><i style="width:45%"></i></div></div>
+  <div class="tile"><div class="label">Tasks done</div><div class="big">15<small> / 31</small></div>
+    <div class="bar"><i style="width:48%"></i></div></div>
   <div class="tile"><div class="label">Waiting on someone else</div><div class="big">5</div>
     <div class="sub">tasks held up by another person</div></div>
-  <div class="tile people"><div class="label">By person</div><div class="person"><span>Ajay</span><div class="bar"><i style="width:0%"></i></div><b>0/9</b></div><div class="person"><span>Sarthak</span><div class="bar"><i style="width:0%"></i></div><b>0/9</b></div><div class="person"><span>Claude Code</span><div class="bar"><i style="width:93%"></i></div><b>14/15</b></div></div>
+  <div class="tile people"><div class="label">By person</div><div class="person"><span>Ajay</span><div class="bar"><i style="width:0%"></i></div><b>0/9</b></div><div class="person"><span>Sarthak</span><div class="bar"><i style="width:0%"></i></div><b>0/9</b></div><div class="person"><span>Claude Code</span><div class="bar"><i style="width:100%"></i></div><b>15/15</b></div></div>
 </div>
 <script>const MILESTONES = [{"label": "Prereg final", "when": "2026-12-26T14:00"}, {"label": "Holdout runs", "when": "2026-12-26T18:00"}, {"label": "Feature freeze", "when": "2026-12-27T12:00"}, {"label": "Submission", "when": "2026-12-29T23:59"}];</script>
 
@@ -145,12 +145,13 @@ Needs: Frozen settings in config, make real-features"><span class="ico" aria-lab
 Owner: Claude Code
 Needs: Functions in src/attacks.py"><span class="ico" aria-label="done">✓</span>H4 attacks on 30 victims, H5 adv. training (dev)</div><div class="chip st-done" data-day="2026-12-24" data-state="done" title="H1-H3, H4, kappa scripts + holdout guard (done)
 Owner: Claude Code
-Tested with the placeholder and synthetic data. make dev-analysis / make confirmatory / make study-analysis. Real dev runs done 24 Dec (docs/DEV_RESULTS.md)."><span class="ico" aria-label="done">✓</span>H1-H3, H4, kappa scripts + holdout guard</div><div class="chip st-blocked" data-day="2026-12-24" data-state="blocked" title="H4 measure reliability study (HPC) (blocked)
-Owner: Claude Code
-All 20 shards finished on the HPC (Thu 14:50). Download blocked since then; the HPC refuses SSH (&quot;Error reading SSH protocol banner&quot;). Then summarise and fill choices 2, 5, 7 in docs/PREREG_DECISIONS.md."><span class="ico" aria-label="blocked">■</span>H4 measure reliability study (HPC)</div></div><div class="cell" data-day="2026-12-25"></div><div class="cell" data-day="2026-12-26"><div class="chip st-done" data-day="2026-12-26" data-state="done" title="Plan labelling-app hosting (done)
+Tested with the placeholder and synthetic data. make dev-analysis / make confirmatory / make study-analysis. Real dev runs done 24 Dec (docs/DEV_RESULTS.md)."><span class="ico" aria-label="done">✓</span>H1-H3, H4, kappa scripts + holdout guard</div></div><div class="cell" data-day="2026-12-25"></div><div class="cell" data-day="2026-12-26"><div class="chip st-done" data-day="2026-12-26" data-state="done" title="Plan labelling-app hosting (done)
 Owner: Claude Code
 No hosting needed - study/label.html is a single offline page that downloads each annotator&#x27;s CSV.
-See study/README.md"><span class="ico" aria-label="done">✓</span>Plan labelling-app hosting</div><div class="chip st-done" data-day="2026-12-26" data-state="done" title="Build item set (120 dev images) (done)
+See study/README.md"><span class="ico" aria-label="done">✓</span>Plan labelling-app hosting</div><div class="chip st-done" data-day="2026-12-26" data-state="done" title="H4 measure reliability study (done)
+Owner: Claude Code
+Rerun on the Mac (HPC unreachable). Score within-type retest 0.46 &lt; 0.5, so by the committed rule pr_per_width is the proposed H4 primary. Choices 2, 5, 7 filled in docs/PREREG_DECISIONS.md and prereg.md.
+See results/measure_reliability/README.md"><span class="ico" aria-label="done">✓</span>H4 measure reliability study</div><div class="chip st-done" data-day="2026-12-26" data-state="done" title="Build item set (120 dev images) (done)
 Owner: Claude Code
 Needs: Frozen settings in config, make real-features
 Done by CC overnight. Send study/label.html to annotators (offline page, no hosting needed); returned CSVs go in study/labels/."><span class="ico" aria-label="done">✓</span>Build item set (120 dev images)</div><div class="chip st-done" data-day="2026-12-26" data-state="done" title="Both attacks + H1-H3 on the CNN (dev) (done)
@@ -173,7 +174,7 @@ Needs: Report, slides, mock questions; Fresh-clone reproduce, submission noteboo
   <span>Hover a task for details. A red outline means its day has passed.</span>
 </div>
 <div class="two">
-  <section><h2>Checked in the repo</h2><ul class="checks"><li><span class="ok">✓</span><b>Notebook exercise functions written</b><span>3 of 3 written in the notebook</span></li><li><span class="ok">✓</span><b>Exercise functions in src/attacks.py</b><span>3 of 3 written in src/attacks.py</span></li><li><span class="ok">✓</span><b>Real attack-feature results exist</b><span>results for diffusion, fgsm</span></li><li><span class="ok">✓</span><b>SAE still good on attacked images</b><span>h2 on attacked images: fgsm 0.863, diffusion 0.891 (bar 0.85)</span></li><li><span class="no">○</span><b>prereg.md is final</b><span>still marked DRAFT</span></li><li><span class="ok">✓</span><b>Labelling item set exists</b><span>120 items</span></li><li><span class="no">○</span><b>Every AI-written file has a reviewer</b><span>42 of 42 rows without a reviewer</span></li></ul>
+  <section><h2>Checked in the repo</h2><ul class="checks"><li><span class="ok">✓</span><b>Notebook exercise functions written</b><span>3 of 3 written in the notebook</span></li><li><span class="ok">✓</span><b>Exercise functions in src/attacks.py</b><span>3 of 3 written in src/attacks.py</span></li><li><span class="ok">✓</span><b>Real attack-feature results exist</b><span>results for diffusion, fgsm</span></li><li><span class="ok">✓</span><b>SAE still good on attacked images</b><span>h2 on attacked images: fgsm 0.863, diffusion 0.891 (bar 0.85)</span></li><li><span class="no">○</span><b>prereg.md is final</b><span>still marked DRAFT</span></li><li><span class="ok">✓</span><b>Labelling item set exists</b><span>120 items</span></li><li><span class="no">○</span><b>Every AI-written file has a reviewer</b><span>43 of 43 rows without a reviewer</span></li></ul>
     <p class="muted" style="margin-top:6px">Worked out from the code and files themselves, not typed in.</p></section>
   <section><h2>Open decisions (prereg.md)</h2><ul class="decisions"><li class="key"><b>Superposition measure for H4</b><span>Ajay · due Sat 26 Dec</span></li><li class=""><b>SAE k: 8 or 16</b><span>Ajay · due Sat 26 Dec</span></li><li class=""><b>Breadth metric: L0 or switched</b><span>Ajay · due Sat 26 Dec</span></li><li class=""><b>H2: features that went up, or all top features</b><span>Ajay · due Sat 26 Dec</span></li><li class=""><b>H3: k = 2 with random_active</b><span>Ajay · due Sat 26 Dec</span></li><li class=""><b>L1 weight: 0.03 or 0.1</b><span>Ajay · due Sat 26 Dec</span></li><li class=""><b>Paired analysis: minimum 30 both-hit images</b><span>Ajay · due Sat 26 Dec</span></li></ul></section>
 </div>

@@ -11,12 +11,12 @@ the FGSM vs diffusion comparison is seen, even on dev.
 | # | Choice | Recommendation | Main reason |
 |---|---|---|---|
 | 1 | H1 breadth metric | `switched` primary, L0 secondary | L0 has a floor under TopK (below) |
-| 2 | SAE k | __K_REC__ | __K_REASON__ |
+| 2 | SAE k | keep 8 | pre-planned, passes every bar, all dev analyses use it; k = 16 does not rescue the score's reliability (below) |
 | 3 | H2 features | keep "went up" (as written) | it targets the features pushed toward the target |
 | 4 | H3 k and control | keep k = 2 with `random_active` | larger k leaves `random_active` too few features to choose from |
 | 5 | L1 weight | keep 0.03 | chosen on 23 Dec from accuracy and sparsity only; changing it now would be informed by the dev H4 result |
 | 6 | Minimum both-hit images | keep 30, with the unpaired fallback | it is already a sensible floor; check the hit rates on dev |
-| 7 | H4 superposition measure | __M_REC__ | __M_REASON__ |
+| 7 | H4 superposition measure | `pr_per_width` primary, `superposition_score` secondary | the committed rule: the score's `retest_within` is 0.46 at k = 8 (< 0.5); 20 of 30 H4 victims also fail the prereg's dead-feature gate |
 
 ## 1. Breadth metric: L0 or `switched`
 
@@ -35,7 +35,11 @@ Source: `results/attack_features/placeholder/sweep.csv`.
 
 ## 2. SAE k: 8 or 16
 
-__K_SECTION__
+Keep k = 8. Evidence (26 Dec): on the notebook victim, k = 8 passes every quality bar (variance explained 0.954,
+13% dead, 0.3-point spliced drop), and every dev analysis (H1 to H3, robustness checks, CNN) used it. k = 16 gives
+better SAE quality on the 120 reliability victims (dev variance explained 0.991 vs 0.980; dead 29% vs 49%), but it
+makes the superposition score *less* reliable, not more (`retest_within` 0.23 vs 0.46, below). So k = 16 would
+not change choice 7, and switching after the dev readout would only add a choice made with results in view.
 
 ## 3 and 4. Keep as written
 
@@ -68,7 +72,43 @@ at them could be fitted to the outcome. To avoid that, the choice follows this r
 2. Otherwise use `pr_per_width` (participation ratio divided by width, no SAE, so no SAE noise) as primary.
 3. Whichever is not primary is reported as secondary.
 
-__M_SECTION__
+**Result (26 Dec, `results/measure_reliability/`, 120 victims: 20 seeds of each H4 victim type, SAE k = 8 and 16,
+two SAE seeds; run on the Mac because the HPC was unreachable).**
+
+| measure (k = 8) | retest | retest_within | width_rho | L1 − standard w64 [95% CI] |
+|---|---|---|---|---|
+| `superposition_score` | 0.955 | **0.458** | −0.945 | −0.041 [−0.043, −0.039] |
+| score × width | 0.983 | 0.458 | +0.980 | −2.62 [−2.75, −2.47] |
+| frequent features per width | 0.973 | 0.017 | −0.980 | +0.47 [0.43, 0.50] |
+| `pr_per_width` (no SAE) | 1 | 1 | −0.980 | +0.050 [0.048, 0.051] |
+
+At k = 16 the score's `retest_within` is 0.232. **Applying the rule: 0.458 < 0.5, so `pr_per_width` is primary and
+`superposition_score` secondary.** The two SAEs agree across victim types (`retest` 0.955) mostly because width
+dominates, but within a type they rank victims only weakly alike.
+
+**An independent check points the same way.** The prereg's quality gate says that if a retrained victim's SAE has
+more than about 20% dead features, "its superposition score is flagged and the participation ratio is used for that
+victim". In `results/victims/superposition.csv`, **20 of the 30 H4 victims fail it** (mean dead fraction: width 32
+4%, L1 16%, width 64 38%, 128 65%, 256 80%, 512 88%). A 4× dictionary on a wide layer of a 10-class problem leaves
+most features unused.
+
+**Direction (must be stated, and it was not before 26 Dec).** H4's decision ("supported if the slope lies below 0:
+more superposition means relatively less FGSM robustness") needs to know which way the measure points. Proposed:
+higher `pr_per_width` = the activations spread over a larger share of the layer's directions = more superposition.
+This is the orientation the code already applies to every candidate (one decision rule for any column), and it
+agrees with the score that wider layers have less superposition. **Caveats Ajay should weigh:**
+1. This orientation was written down after the dev H4 readout. From the dev type means in `docs/DEV_RESULTS.md`,
+   the widest victims have the lowest `pr_per_width` (0.010 at width 512) and the highest D (0.21), and the L1
+   victims have a high `pr_per_width` (0.126; only width 32 is higher, 0.147) and the lowest D (−0.08), so the dev
+   slope on `pr_per_width` is very likely negative (the predicted direction). The slope itself was not computed.
+2. The participation ratio barely changes with width (about 4.7 to 5.3), so for the standard victims
+   `pr_per_width` is close to 1/width. Under this measure H4 largely asks whether narrower layers and the L1 victims
+   are relatively less robust to FGSM.
+3. The two measures disagree on the L1 victims and on adversarial training (H5): both lower the score but raise
+   `pr_per_width`.
+
+A defensible alternative is to keep the rule's choice but label H4 exploratory in the report, because of caveat 1.
+That is Ajay's call.
 
 ## SAE checkpoint (result)
 

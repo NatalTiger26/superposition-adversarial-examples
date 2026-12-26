@@ -90,6 +90,13 @@ analysis and must not replace the prereg test. If Ajay wants a standard-victims-
 the prereg **as a secondary analysis**, stated now and labelled as suggested by the dev data. The other choice is
 to leave H4 as it is. The holdout readout may well say "contradicted" again.
 
+**Which measure H4 will use (26 Dec).** The reliability study (`results/measure_reliability/`, 120 victims, no
+robustness numbers) gave the score a within-type retest of 0.46 at k = 8, below the 0.5 bar of the rule committed
+on 24 Dec, so the proposed H4 primary is `participation_ratio_per_width`, with the score secondary. 20 of the 30
+victims also fail the prereg's dead-feature gate (> 20% dead SAE features), which flags their score. The dev table
+above uses the score; the dev slope on `pr_per_width` was not computed. See `docs/PREREG_DECISIONS.md` choice 7 for
+the direction convention and its caveat.
+
 ## H5: adversarial training (width 64, 5 seeds per group)
 
 | | standard | FGSM-trained | difference [95% CI] |

@@ -60,6 +60,11 @@
   image difficulty from the comparison.
 - **Why a bootstrap?** No distributional assumptions; we resample images (or victims, or seeds) 1,000 times and take
   the 2.5% and 97.5% percentiles of the mean.
+- **Why is H4's measure the participation ratio and not your SAE score?** We committed a rule before measuring:
+  keep the score only if two SAEs on the same victim rank victims of the same type alike (Spearman ≥ 0.5). It
+  came out 0.46 over 120 victims, so the rule picked the SAE-free measure. Also, SAEs on wide victims had up to
+  88% dead features, which our own quality gate flags. We say openly that the direction of the measure was written
+  down late.
 - **Why was H4 contradicted?** The L1 victims have the lowest superposition score and are the only ones more
   robust to diffusion than FGSM. Among standard victims the trend goes the predicted way, but there it is tangled
   with width. So the score alone does not capture what matters.

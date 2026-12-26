@@ -41,6 +41,7 @@ Each entry: file or function, date, what was AI-written, who reviewed it. "Copie
 | Frozen settings (notebook cells 30, 37; `configs/features.yaml`, `configs/victims.yaml`) and `docs/FROZEN_SETTINGS.md` | 2026-12-24 | Chosen by AI from the dev sweeps with the notebook's rule, for Ajay to confirm | |
 | `docs/NOTEBOOK_ANSWER_NOTES.md` (facts and numbers for the written answers, not the answers) | 2026-12-26 | AI-compiled | |
 | Review fixes on 26 Dec: `configs/prereg_choices.yaml` and its check in `src/prereg.py`, the split-aware H5 figure, the published-items guard and key fingerprint in `make_study_items.py` / `human_study.py`, their tests | 2026-12-26 | AI-written | |
+| Reliability study run and summary (`results/measure_reliability/`), choices 2, 5, 7 proposals in `docs/PREREG_DECISIONS.md` and `prereg.md`, `h4_secondary_measure` support | 2026-12-26 | AI-run and AI-drafted (Ajay decides) | |
 | `experiments/preflight.py`, `tests/test_preflight.py`, `make preflight` | 2026-12-26 | AI-written | |
 | `experiments/manifold_check.py`, `tests/test_manifold.py`, `make manifold` | 2026-12-26 | AI-written | |
 | Attack explorer in `site/build.py` (`attack_examples` and the page's attack view) | 2026-12-26 | AI-written | |

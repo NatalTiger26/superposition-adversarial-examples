@@ -50,7 +50,9 @@ def choice_problems(text, choices):
     # H4: the measure named before "(primary)" on the "Superposition (per victim)" line.
     h4 = section(text, "### H4", "### H5")
     lines = [line for line in h4.splitlines() if "**Superposition (per victim)" in line]
-    primary_part, _, secondary_part = lines[0].partition("(primary)") if lines else ("", "", "")
+    primary_part, marker, secondary_part = lines[0].partition("(primary)") if lines else ("", "", "")
+    if not marker:
+        problems.append('H4 "Superposition (per victim)" line in prereg.md has no "(primary)" marker')
     for key, part, role in [("h4_measure", primary_part, "primary"),
                             ("h4_secondary_measure", secondary_part, "secondary")]:
         # The prereg names `participation_ratio` in prose ("divided by the width"), so match on that base name.

@@ -60,7 +60,11 @@ H1 to H3 compare the two attacks on the images both hit (paired).
 
 **Victims with controlled superposition (H4, H5).** 30 retrained MLPs: h2 width 32 to 512 and an L1 penalty
 variant at width 64, 5 seeds each. Superposition score: mean squared cosine between the decoder directions of
-frequent SAE features. Robustness: 1 − targeted success of the frozen attacks.
+frequent SAE features. Participation ratio per width: the effective number of directions the h2 activations use,
+divided by the width (no SAE). A reliability study of 120 further victims (`results/measure_reliability/`) found
+that two SAEs trained on the same victim rank victims of the same type only weakly alike (Spearman 0.46), below the
+bar we committed to in advance (0.5), so the pre-registered H4 measure is the participation ratio per width, with
+the score secondary. Robustness: 1 − targeted success of the frozen attacks.
 
 **Toy model (Layer 1).** The toy model of superposition (20 sparse features through 5 neurons), attacked with a
 bounded perturbation that never touches the target feature.
@@ -95,6 +99,9 @@ changes more (position, feature) values (+6.6 switched [5.1, 8.0]), H2 shows no 
 of 2,048 values beats 2 random ones for both attacks (`results/cnn/attack_features/`).
 
 ### 3.3 H4: superposition and relative robustness
+
+`[HOLDOUT: primary result on participation_ratio_per_width, secondary on the score.]` The dev numbers below use the
+superposition score (the measure at the time; the dev slope on the participation ratio was not computed).
 
 Across all 30 victims the slope of D = robustness_FGSM − robustness_diffusion on the superposition score was
 positive on dev (+3.8 [0.55, 5.50]), the **opposite** of H4. `[HOLDOUT]`.

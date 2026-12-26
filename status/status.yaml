@@ -16,7 +16,7 @@
 #           When the check passes, the task shows as done even if `state` was not updated.
 #   link    optional file to read for the task
 
-updated: "Sat 26 Dec, 07:30 IST"
+updated: "Sat 26 Dec, 08:30 IST"
 
 people:
   A: Ajay
@@ -165,11 +165,12 @@ tasks:
     state: done
     note: Tested with the placeholder and synthetic data. make dev-analysis / make confirmatory / make study-analysis. Real dev runs done 24 Dec (docs/DEV_RESULTS.md).
   - id: cc_reliability
-    title: H4 measure reliability study (HPC)
+    title: H4 measure reliability study
     owner: CC
-    day: 2026-12-24
-    state: blocked
-    note: All 20 shards finished on the HPC (Thu 14:50). Download blocked since then; the HPC refuses SSH ("Error reading SSH protocol banner"). Then summarise and fill choices 2, 5, 7 in docs/PREREG_DECISIONS.md.
+    day: 2026-12-26
+    state: done
+    link: results/measure_reliability/README.md
+    note: Rerun on the Mac (HPC unreachable). Score within-type retest 0.46 < 0.5, so by the committed rule pr_per_width is the proposed H4 primary. Choices 2, 5, 7 filled in docs/PREREG_DECISIONS.md and prereg.md.
   - id: s_audit
     title: 24-image holdout audit, labelled blind
     owner: S
