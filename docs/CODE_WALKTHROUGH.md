@@ -451,7 +451,12 @@ Writes `site/features.json` and a self-contained `site/index.html` (gitignored) 
 of both layers: firing rate, top class, a 10-bar selectivity chart and the 8 training digits on which each feature
 fires most strongly (8×8 PNGs, enlarged by the browser with square pixels).
 
-Functions: `digit_png(image)` → base64 PNG; `layer_features(m, layer)` → list of per-feature dicts; `main()`.
+The **attack explorer** view (`attack_examples(m)`) reruns the frozen attacks on the dev batch and, for the 140
+images both attacks hit, lists the 6 h2 features each attack changed most (signed dz), each linked to its card.
+Useful in the presentation: "on this 7 → 8 image FGSM switched on f37, diffusion pushed up f112".
+
+Functions: `digit_png(image)` → base64 PNG; `layer_features(m, layer)` → list of per-feature dicts;
+`attack_examples(m)` → list of per-image dicts; `main()`.
 
 **Q: Why embed the data in the page?** A page opened from disk cannot fetch a local JSON file in most browsers. The
 JSON file is written too, for other uses.
