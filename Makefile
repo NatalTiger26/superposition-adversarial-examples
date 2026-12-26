@@ -1,5 +1,5 @@
 # Every target runs on a laptop CPU in minutes. Results go to results/, model files to checkpoints/ (gitignored).
-.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis cnn-features figures robustness
+.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis cnn-features figures robustness manifold
 
 sync:
 	uv sync
@@ -89,3 +89,7 @@ figures:
 # Dev H1-H3 rerun with SAE seeds 0-2 and diffusion noise seeds 101-104 -> results/robustness/ (about 1 min)
 robustness:
 	uv run python experiments/robustness_checks.py
+
+# Are diffusion images closer to real digits than FGSM's? Two proxies on dev -> results/manifold/
+manifold:
+	uv run python experiments/manifold_check.py

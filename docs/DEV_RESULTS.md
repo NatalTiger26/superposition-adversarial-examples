@@ -21,6 +21,16 @@ change the dev conclusion.
 140 of 200 dev images were hit by both, so the paired analysis applies (minimum 30). At this rate about 170 of
 the 240 holdout images would be both-hit.
 
+## Is the diffusion attack really "on-manifold"? (`results/manifold/`)
+
+| | clean | FGSM | diffusion | FGSM − diffusion (per image) |
+|---|---|---|---|---|
+| RMSE to nearest training digit | 0.266 | 0.350 | 0.326 | +0.024 [0.020, 0.028] |
+| Denoiser noise-prediction error | 0.352 | 0.403 | 0.355 | +0.048 [0.045, 0.051] |
+
+At the same pixel change, diffusion images stay closer to real digits on both proxies. The denoiser proxy favours
+the diffusion attack by construction (it uses the same denoiser); the nearest-neighbour proxy does not.
+
 ## SAE checkpoint (bar 0.85)
 
 | layer | clean | diffusion | FGSM |

@@ -548,6 +548,17 @@ trains 5 standard and 5 FGSM-trained width-64 victims on **fresh seeds 5 to 9**,
 `measure`, and applies the same test (`compare` from `h5_analysis.py`). It calls `require_final_prereg()` first, so
 nobody can see the result before the prereg commit. No holdout images are involved.
 
+## experiments/manifold_check.py (`make manifold`, dev only)
+
+Checks the premise that FGSM leaves the digit manifold and the diffusion attack stays on it. Two proxies per image:
+`nearest_train_rmse` (RMSE to the closest training digit, via `torch.cdist`) and `denoising_error` (the diffusion
+training loss of that image: noise it to t ∈ {10, ..., 50}, ask the denoiser for the noise, mean squared error).
+On dev, diffusion images are nearly as digit-like as clean ones and FGSM images are clearly less so.
+
+**Q: Is the denoising error a fair judge?** Not fully: the diffusion attack uses the same denoiser, so it is favoured
+by construction. That is why the nearest-neighbour distance, which knows nothing about the diffusion model, is
+reported too.
+
 ## experiments/make_study_items.py and study/label.html (human study items)
 
 Reruns the frozen attacks on the **dev** batch and picks 50 diffusion and 30 FGSM joint successes and 40 clean

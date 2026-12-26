@@ -43,6 +43,11 @@ attack's (0.238 vs 0.237). Both target the victim's top wrong class. Settings we
 | Diffusion | 0.237 | 0.77 | 0.55 |
 | FGSM | 0.238 | 0.785 | 0.52 |
 
+At this matched RMSE the diffusion images are measurably closer to real digits: RMSE to the nearest training digit
+0.326 vs 0.350 for FGSM (clean 0.266), and the denoiser predicts their noise almost as well as for clean digits
+(error 0.355 vs 0.403 for FGSM, clean 0.352; this second proxy favours the diffusion attack by construction)
+(`results/manifold/`).
+
 **Features.** A TopK sparse autoencoder (k = 8, 256 features) on the victim's second hidden layer (h2), trained
 on the training images. On dev it explains 0.954 of the variance of clean activations and 0.89 / 0.86 of
 attacked ones (diffusion / FGSM), above our 0.85 bar. For each image, dz = z(attacked) − z(clean).

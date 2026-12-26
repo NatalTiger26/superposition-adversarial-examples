@@ -1,0 +1,113 @@
+"""Are the diffusion attack's images closer to real digits than FGSM's at the same RMSE? (DEV batch, exploratory)
+
+The project calls FGSM "off-manifold" and the diffusion attack "on-manifold". This script measures that instead of
+assuming it, with two simple proxies, for clean, FGSM and diffusion images of the 200 dev images:
+
+1. Nearest-neighbour distance: RMSE to the closest of the 1,347 training digits. Real digits sit near other real
+   digits; images off the digit manifold are far from all of them.
+2. Denoising error: noise the image to time t with fixed noise, ask the notebook's denoiser to predict that noise,
+   and take the mean squared error, averaged over t in {10, 20, 30, 40, 50} and 4 noise draws. The denoiser was
+   trained on real digits, so it predicts the noise well only for digit-like images. (This is the per-image term of
+   the diffusion training loss, a rough stand-in for how unlikely the image is under the diffusion model.)
+
+Per image, FGSM minus diffusion, with a 95% bootstrap interval (1,000 resamples, seed 0). The attacks use the frozen
+settings (configs/features.yaml). The holdout is not used.
+
+    uv run python experiments/manifold_check.py
+Writes results/manifold/{per_image.csv, summary.csv, README.md}.
+"""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+import torch  # noqa: E402
+import yaml  # noqa: E402
+
+from src import attacks, metrics  # noqa: E402
+from src.diffusion import forward_noise, gaussian_like  # noqa: E402
+from src.models import load_all  # noqa: E402
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+TIMES = [10, 20, 30, 40, 50]
+N_DRAWS = 4
+
+
+def nearest_train_rmse(images, train):
+    """RMSE from each image (B, 64) to its closest training image (N, 64). Returns a numpy array (B,)."""
+    distances = torch.cdist(images, train) / np.sqrt(images.shape[1])  # Euclidean / sqrt(64) = RMSE
+    return distances.min(dim=1).values.numpy()
+
+
+@torch.no_grad()
+def denoising_error(images, denoiser, seed=0):
+    """Mean squared error of the denoiser's noise prediction, averaged over TIMES and N_DRAWS (numpy array (B,)).
+
+    The same noise draws are used for every set of images, so the comparison between attacks is fair.
+    """
+    rng = np.random.default_rng(seed)
+    total = torch.zeros(len(images))
+    for t in TIMES:
+        steps = torch.full((len(images),), t, dtype=torch.long)
+        for _ in range(N_DRAWS):
+            eps = gaussian_like(images, rng)
+            predicted = denoiser(forward_noise(images, t, eps), steps)
+            total += (predicted - eps).square().mean(dim=1)
+    return (total / (len(TIMES) * N_DRAWS)).numpy()
+
+
+def main():
+    """Attack the dev batch, measure both proxies for clean / FGSM / diffusion images, write the outputs."""
+    config = yaml.safe_load((REPO_ROOT / "configs" / "features.yaml").read_text())
+    m = load_all()
+    x, y, target = m.get_batch(m.dev_idx)
+    images = {"clean": x,
+              "fgsm": attacks.targeted_fgsm(x, target, config["fgsm"]["eta"], m.victim),
+              "diffusion": attacks.diffusion_attack(x, target, config["diffusion"]["start"], config["diffusion"]["w"],
+                                                    m.victim, m.denoiser, seed=config["diffusion"]["seed"])}
+    train = m.X[m.train]
+    per_image = pd.DataFrame({"image_index": m.dev_idx, "label": y.numpy(), "target": target.numpy()})
+    for name, batch in images.items():
+        per_image[f"{name}_nearest_rmse"] = nearest_train_rmse(batch, train)
+        per_image[f"{name}_denoising_error"] = denoising_error(batch, m.denoiser)
+        per_image[f"{name}_hit"] = (m.predict_v(batch) == target).numpy()
+
+    rows = []
+    for proxy in ["nearest_rmse", "denoising_error"]:
+        for name in images:
+            values = per_image[f"{name}_{proxy}"].to_numpy()
+            low, high = metrics.bootstrap_ci(values)
+            rows.append({"proxy": proxy, "comparison": name, "mean": values.mean(), "ci_low": low, "ci_high": high})
+        for subset, mask in [("all", np.ones(len(per_image), dtype=bool)),
+                             ("both hit", (per_image["fgsm_hit"] & per_image["diffusion_hit"]).to_numpy())]:
+            diff = (per_image[f"fgsm_{proxy}"] - per_image[f"diffusion_{proxy}"]).to_numpy()[mask]
+            low, high = metrics.bootstrap_ci(diff)
+            rows.append({"proxy": proxy, "comparison": f"FGSM - diffusion ({subset}, n={mask.sum()})",
+                         "mean": diff.mean(), "ci_low": low, "ci_high": high})
+    summary = pd.DataFrame(rows)
+
+    out = REPO_ROOT / "results" / "manifold"
+    out.mkdir(parents=True, exist_ok=True)
+    per_image.to_csv(out / "per_image.csv", index=False)
+    summary.to_csv(out / "summary.csv", index=False)
+    (out / "README.md").write_text(f"""# Are diffusion adversarial images closer to real digits than FGSM's?
+
+> **EXPLORATORY (dev batch).** Generated by `experiments/manifold_check.py`.
+
+Two proxies for distance from the digit manifold, for the 200 dev images clean and under each frozen attack
+(RMSE about 0.24 for both): the RMSE to the nearest of the 1,347 training digits, and the denoiser's
+noise-prediction error (mean over t = {TIMES} and {N_DRAWS} noise draws; lower = more digit-like to the diffusion
+model). Means with 95% bootstrap intervals; the FGSM − diffusion rows are per-image differences.
+Caveat: the diffusion attack is generated with the same denoiser, so the denoising-error proxy favours it by
+construction. The nearest-neighbour proxy does not depend on the diffusion model.
+
+{summary.round(4).to_markdown(index=False)}
+""")
+    print(summary.round(4).to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()
