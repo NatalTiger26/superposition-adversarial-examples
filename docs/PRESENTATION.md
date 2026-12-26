@@ -51,6 +51,11 @@
   value moved by more than 0.1. Under TopK every active feature shifts a little, so L0 has a floor.
 - **What exactly is the superposition score?** The mean squared cosine between decoder directions of SAE
   features that fire on ≥ 1% of training images: high = frequent features share directions.
+- **Is the diffusion attack really "on-manifold"? You assume it.** We measured it (`results/manifold/`, dev): at the
+  same RMSE, diffusion images are closer to the nearest real training digit than FGSM images (0.326 vs 0.350; clean
+  0.266; per-image difference +0.024 [0.020, 0.028]), and the denoiser predicts their noise almost as well as for
+  clean digits (0.355 vs 0.403; clean 0.352). The second proxy favours diffusion by construction (same denoiser),
+  which is why we report the first too.
 - **Why paired analysis?** Both attacks hit the same image for 140 of 200 dev images; comparing per image removes
   image difficulty from the comparison.
 - **Why a bootstrap?** No distributional assumptions; we resample images (or victims, or seeds) 1,000 times and take
