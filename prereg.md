@@ -71,6 +71,7 @@ Stated so that readers can judge which results were predicted. All of it is on t
 - **24 Dec, 14:31:** the rule for choosing the H4 measure from the reliability study was committed before that study's results were seen (commit 7c7d8d0).
 - **26 Dec:** the CNN replication on dev (H1 and H3 as predicted, H2 inconclusive); seed robustness of the dev H1 to H3 readout (all decisions unchanged); the on-manifold check (`results/manifold/`).
 - **26 Dec, about 08:20:** the reliability study of the superposition measures (`results/measure_reliability/`, no robustness numbers): `superposition_score` within-type retest 0.46 at k = 8 (0.23 at k = 16), so by the committed rule `pr_per_width` is H4's primary measure. Also noticed: 20 of the 30 H4 victims fail the dead-feature quality gate below, which flags their superposition score.
+- **26 Dec, about 10:00:** a replication of the reliability study with new SAE seeds 2 and 3 (`results/measure_reliability_replicate/`): the score's within-type retest is 0.448, again below 0.5.
 - **26 Dec, about 09:30:** a toy-model check of the direction of `pr_per_width` (`results/toy_measure_check/`, no robustness numbers): neither `pr_per_width` nor the SAE score tracks known superposition in the toy; the true-direction score does.
 
 Choices made after 14:30 on 24 Dec (proposals 2, 5 and 7, and the H4 secondary analysis) were made with the dev readout known.

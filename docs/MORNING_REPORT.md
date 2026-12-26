@@ -108,7 +108,8 @@ be rerun after a fix: the prereg commit stays the evidence, so record the fix un
 **Reliability study, and the one decision that needs real thought (prereg choice 7, the H4 measure):**
 - Finished at about 08:20 on the Mac: 120 victims (20 seeds of each H4 victim type), SAE k = 8 and 16, two SAE
   seeds each. The GPU laptop ran too but was about 4× slower and its job ended part-way. All 120 rows are from the Mac.
-- `superposition_score` within-type retest: **0.458 at k = 8** (0.232 at k = 16). The rule you committed on 24 Dec
+- `superposition_score` within-type retest: **0.458 at k = 8** (0.232 at k = 16). Because that is close to 0.5,
+  I repeated it with two new SAE seeds: **0.448**. Stable. The rule you committed on 24 Dec
   says: keep the score if ≥ 0.5, otherwise use `pr_per_width`. So the proposal is now **`pr_per_width` primary,
   score secondary**. `configs/prereg_choices.yaml`, `make confirmatory` and the prereg text all follow this.
 - **Second, independent reason:** the prereg's quality gate (> ~20% dead SAE features flags a victim's score) fails

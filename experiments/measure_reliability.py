@@ -126,8 +126,10 @@ def summarise(table):
     sae_based = ["score", "score_x_width", "frequent_per_width"]
     for k in sorted(table["k"].unique()):
         at_k = table[table["k"] == k]
-        seed0 = at_k[at_k["sae_seed"] == 0].set_index(["width", "l1", "seed"]).sort_index()
-        seed1 = at_k[at_k["sae_seed"] == 1].set_index(["width", "l1", "seed"]).sort_index()
+        # The two SAE seeds to compare (0 and 1 in the main run; a replication can use others).
+        first, second = sorted(at_k["sae_seed"].unique())[:2]
+        seed0 = at_k[at_k["sae_seed"] == first].set_index(["width", "l1", "seed"]).sort_index()
+        seed1 = at_k[at_k["sae_seed"] == second].set_index(["width", "l1", "seed"]).sort_index()
         # Average the two SAE seeds per victim for the other statistics.
         per_victim = at_k.groupby(["width", "l1", "seed"], as_index=False).mean(numeric_only=True)
         standard = per_victim[per_victim["l1"] == 0]

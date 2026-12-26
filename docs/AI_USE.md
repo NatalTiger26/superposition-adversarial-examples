@@ -42,6 +42,7 @@ Each entry: file or function, date, what was AI-written, who reviewed it. "Copie
 | `docs/NOTEBOOK_ANSWER_NOTES.md` (facts and numbers for the written answers, not the answers) | 2026-12-26 | AI-compiled | |
 | Review fixes on 26 Dec: `configs/prereg_choices.yaml` and its check in `src/prereg.py`, the split-aware H5 figure, the published-items guard and key fingerprint in `make_study_items.py` / `human_study.py`, their tests | 2026-12-26 | AI-written | |
 | Reliability study run and summary (`results/measure_reliability/`), choices 2, 5, 7 proposals in `docs/PREREG_DECISIONS.md` and `prereg.md`, `h4_secondary_measure` support | 2026-12-26 | AI-run and AI-drafted (Ajay decides) | |
+| Reliability replication: `configs/measure_reliability_replicate.yaml`, `results/measure_reliability_replicate/`, the seed-pair change in `measure_reliability.summarise` | 2026-12-26 | AI-written and AI-run | |
 | `experiments/toy_measure_check.py`, `tests/test_toy_measure_check.py`, `results/toy_measure_check/` | 2026-12-26 | AI-written | |
 | `experiments/results_summary.py`, `tests/test_results_summary.py`, `make summary` | 2026-12-26 | AI-written | |
 | Draft slide deck (Claude artifact, linked from `docs/PRESENTATION.md`) | 2026-12-26 | AI-drafted | |

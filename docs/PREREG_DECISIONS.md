@@ -83,7 +83,9 @@ two SAE seeds; run on the Mac because the HPC was unreachable).**
 | `pr_per_width` (no SAE) | 1 | 1 | −0.980 | +0.050 [0.048, 0.051] |
 
 At k = 16 the score's `retest_within` is 0.232. **Applying the rule: 0.458 < 0.5, so `pr_per_width` is primary and
-`superposition_score` secondary.** The two SAEs agree across victim types (`retest` 0.955) mostly because width
+`superposition_score` secondary.** Because 0.458 is close to the bar, the study was repeated at k = 8 with two new SAE
+seeds (2 and 3) on the same 120 victims (`results/measure_reliability_replicate/`): `retest_within` 0.448. The
+outcome of the rule is stable. The two SAEs agree across victim types (`retest` 0.955) mostly because width
 dominates, but within a type they rank victims only weakly alike.
 
 **An independent check points the same way.** The prereg's quality gate says that if a retrained victim's SAE has
