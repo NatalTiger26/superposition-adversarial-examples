@@ -501,6 +501,22 @@ measure (`--measure`, open choice 7), plus each attack alone. `--placeholder --l
 **Q: Why the difference D rather than two separate regressions?** H4 predicts an interaction: superposition matters
 for FGSM but not for diffusion. The slope of the difference is that interaction in one number.
 
+## experiments/cnn_attack_features.py (`make cnn-features`, dev only)
+
+H1 to H3 on the seed-0 CNN with its conv SAE: a replication check, not pre-registered. The CNN takes flat images,
+so the attacks run unchanged with the CNN as the victim. Targets are the CNN's own top wrong class; FGSM's eta is
+matched to the diffusion attack's RMSE on the CNN.
+
+Each image has 16 positions × 128 features. Breadth (L0, `switched`) and the causal reset use all 2048
+(position, feature) values (`image_codes`, `cnn_causal_recovery`). Selectivity and interference use each feature
+summed over positions (`summed_codes`), because selectivity belongs to a feature, wherever it fires. The tests
+are the same as `hypotheses.py`: paired FGSM − diffusion on both-hit images, and top-2 minus random-active per
+attack.
+
+**Q: Why sum over positions for H2 but not for H1?** H1 asks how much of the network's internal state the attack
+touches, which is per position. H2 asks what kind of feature it pushes up; a "loop" feature means the same at any
+position.
+
 ## experiments/make_study_items.py and study/label.html (human study items)
 
 Reruns the frozen attacks on the **dev** batch and picks 50 diffusion and 30 FGSM joint successes and 40 clean
