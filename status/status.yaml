@@ -257,7 +257,7 @@ tasks:
 
 # Open decisions, all in prereg.md "Choices" (each has a Proposed answer). Set state: settled when decided.
 decisions:
-  - {title: "Superposition measure for H4 (proposed: pr_per_width, by the committed rule; read the caveat)", owner: A, due: 2026-12-26, state: open, key: true}
+  - {title: "Superposition measure for H4 (rule picks pr_per_width; toy check says it does not track superposition, so CC recommends reporting H4 as exploratory)", owner: A, due: 2026-12-26, state: open, key: true}
   - {title: "SAE k: 8 or 16 (proposed: 8)", owner: A, due: 2026-12-26, state: open}
   - {title: "Breadth metric: L0 or switched (proposed: switched)", owner: A, due: 2026-12-26, state: open}
   - {title: "H2: features that went up, or all top features (proposed: went up)", owner: A, due: 2026-12-26, state: open}

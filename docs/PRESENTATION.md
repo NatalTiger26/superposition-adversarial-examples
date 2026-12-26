@@ -67,7 +67,8 @@ Claude account, private: https://claude.ai/artifact/VX6fbTnCbExE9KEFuKqCms. AI-d
   keep the score only if two SAEs on the same victim rank victims of the same type alike (Spearman ≥ 0.5). It
   came out 0.46 over 120 victims, so the rule picked the SAE-free measure. Also, SAEs on wide victims had up to
   88% dead features, which our own quality gate flags. We say openly that the direction of the measure was written
-  down late.
+  down late, and that in the toy model the participation ratio per width does not track known superposition, so we
+  treat H4 as exploratory (if Ajay agrees).
 - **Why was H4 contradicted?** The L1 victims have the lowest superposition score and are the only ones more
   robust to diffusion than FGSM. Among standard victims the trend goes the predicted way, but there it is tangled
   with width. So the score alone does not capture what matters.

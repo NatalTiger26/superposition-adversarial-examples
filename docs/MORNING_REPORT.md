@@ -119,6 +119,12 @@ be rerun after a fix: the prereg commit stays the evidence, so record the fix un
   negative, the predicted direction. Also, for standard victims `pr_per_width` is close to 1/width. Your options:
   accept it with that caveat stated (as drafted), flip the direction, or keep the rule's measure but call H4
   exploratory in the report. All of this is in `docs/PREREG_DECISIONS.md` choice 7.
+- **New evidence (09:30), and my recommendation:** I checked the direction question in the toy model, where
+  superposition is known and no robustness number is involved (`results/toy_measure_check/`). `pr_per_width` stays at
+  0.97 to 1.00 while true superposition rises from 1.0 to 4.8 features per dimension: it does not track superposition
+  at all there. So neither candidate is a good H4 measure. **I recommend running H4 as planned (the rule's measure)
+  but reporting it as exploratory, stating both problems.** That is the honest framing, and it is also an easy
+  answer to an examiner's question.
 - The same gate flags the width-64 victims in **H5** (score primary there). The participation ratio moves the other
   way under adversarial training. Proposed: keep H5 as written and report both with the flag.
 - Choice 2 (SAE k): **keep 8** (k = 16 has better SAE quality but makes the score less reliable). Choice 5 (L1

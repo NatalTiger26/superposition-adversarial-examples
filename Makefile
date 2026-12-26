@@ -1,5 +1,5 @@
 # Every target runs on a laptop CPU in minutes. Results go to results/, model files to checkpoints/ (gitignored).
-.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis cnn-features figures robustness manifold preflight reproduce-dev study-items summary
+.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis cnn-features figures robustness manifold preflight reproduce-dev study-items summary toy-measure
 
 sync:
 	uv sync
@@ -110,3 +110,7 @@ robustness:
 # Are diffusion images closer to real digits than FGSM's? Two proxies on dev -> results/manifold/
 manifold:
 	uv run python experiments/manifold_check.py
+
+# Does pr_per_width track known superposition? Toy-model check (no robustness numbers) -> results/toy_measure_check/
+toy-measure:
+	uv run python experiments/toy_measure_check.py
