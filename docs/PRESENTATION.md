@@ -6,7 +6,8 @@
 
 ## Slides (about 1 minute each, 9 slides)
 
-A draft deck built from this plan (10 slides: H4 and H5 split, dev numbers, HOLDOUT tags, speaker notes) is in Ajay's
+A draft deck built from this plan (10 slides: H4 and H5 split, dev numbers, HOLDOUT tags, speaker notes; plus a backup slide on the
+superposition measures) is in Ajay's
 Claude account, private: https://claude.ai/artifact/VX6fbTnCbExE9KEFuKqCms. AI-drafted, disclosed in `docs/AI_USE.md`.
 
 | # | Slide | Show | Say (one or two sentences) | Who |
