@@ -150,14 +150,21 @@ def regression(table, measure):
 
 
 def plot(table, measure, fit, title, path):
-    """D_v against the superposition measure, one colour per victim type, with the OLS line."""
+    """D_v against the superposition measure, one colour per victim type, with the OLS lines (all; standard only)."""
     fig, ax = plt.subplots(figsize=(6, 4))
     for i, ((width, l1), group) in enumerate(table.groupby(["width", "l1"])):
         label = f"width {width}" + (f", L1 {l1}" if l1 > 0 else "")
         ax.scatter(group[measure], group["D"], color=SERIES[i % len(SERIES)], label=label, s=28)
     xs = np.linspace(table[measure].min(), table[measure].max(), 50)
     intercept = np.polyfit(table[measure], table["D"], 1)[1]
-    ax.plot(xs, fit * xs + intercept, color="black", linewidth=1.5)
+    ax.plot(xs, fit * xs + intercept, color="black", linewidth=1.5, label="fit, all victims (H4)")
+    # The secondary fit over the standard victims only (prereg.md H4, secondary), dashed.
+    standard = table[table["l1"] == 0]
+    if 2 < len(standard) < len(table):
+        slope, intercept = np.polyfit(standard[measure], standard["D"], 1)
+        xs = np.linspace(standard[measure].min(), standard[measure].max(), 50)
+        ax.plot(xs, slope * xs + intercept, color="black", linewidth=1.2, linestyle="--",
+                label="fit, standard victims only")
     ax.axhline(0, color="grey", linewidth=0.8)
     ax.set_xlabel(measure)
     ax.set_ylabel("D = robustness FGSM - robustness diffusion")

@@ -496,7 +496,9 @@ top-wrong-class target (the true class is set to minus infinity before the argma
 attacks at the frozen settings (`frozen_attack_settings`: FGSM's dev-matched eta, the config's diffusion start, w
 and noise seed) and returns 1 minus targeted success. `slope_with_interval` is the OLS slope with a bootstrap over
 victims (1,000, seed 0). `regression` fits D = robustness_FGSM minus robustness_diffusion on the superposition
-measure (`--measure`, open choice 7), plus each attack alone. `--placeholder --limit 3` tests the pipeline.
+measure (`--measure`, open choice 7), plus each attack alone, plus the secondary slope over the 25 standard
+victims only (suggested by the dev data, so reported but never the decision). The figure shows both fits.
+`--placeholder --limit 3` tests the pipeline.
 
 **Q: Why the difference D rather than two separate regressions?** H4 predicts an interaction: superposition matters
 for FGSM but not for diffusion. The slope of the difference is that interaction in one number.
@@ -516,6 +518,13 @@ attack.
 **Q: Why sum over positions for H2 but not for H1?** H1 asks how much of the network's internal state the attack
 touches, which is per position. H2 asks what kind of feature it pushes up; a "loop" feature means the same at any
 position.
+
+## experiments/report_figures.py (`make figures`)
+
+Draws four summary figures from results that already exist: example images (the only part that reruns the
+attacks, on dev), every H1 to H3 effect with its interval for the MLP and the CNN, H3 recovery against k, and H5
+per victim. `--split holdout` reads `results/confirmatory/` once the holdout run exists. Each effect in fig 2 has
+its own panel because the effects are on different scales (counts of features vs fractions of images).
 
 ## experiments/make_study_items.py and study/label.html (human study items)
 

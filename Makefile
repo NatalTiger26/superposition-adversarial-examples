@@ -1,5 +1,5 @@
 # Every target runs on a laptop CPU in minutes. Results go to results/, model files to checkpoints/ (gitignored).
-.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis cnn-features
+.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis cnn-features figures
 
 sync:
 	uv sync
@@ -80,3 +80,7 @@ confirmatory:
 # Human study: agreement and accuracy per condition (needs study/labels/ and study/key.csv)
 study-analysis:
 	uv run python experiments/human_study.py
+
+# Summary figures for the report and slides -> results/figures/dev/ (add --split holdout after make confirmatory)
+figures:
+	uv run python experiments/report_figures.py
