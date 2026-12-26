@@ -14,7 +14,7 @@ The full design, hypotheses, metrics, plan and diagrams are in `docs/project-gui
 
 ## Hard rules
 
-1. **Never implement the three graded TODO functions.** The assignment says students must write that code themselves. These are `targeted_fgsm`, `attack_predictor` (the guided-diffusion noise correction) and `defense_predictor` (the classifier-guidance defense). Do not fill them in the notebook. Do not write equivalent working code anywhere in `src/` or elsewhere, including PGD on the victim, which is iterated FGSM. (The perturbation attack on the Layer 1 toy model is a different, ungraded attack and is fine to write.) In `src/attacks.py`, keep these as stubs that raise `NotImplementedError("Ajay implements this from the notebook")`, with a docstring giving the signature and shapes. Ajay pastes his own versions in. Until then, experiments run end to end with the clearly labelled placeholder `random_sign_perturbation` so the pipeline can be tested.
+1. **Disclose all AI-written code, including the notebook exercises.** On 24 Dec 2026 Ajay decided that the notebook's three implementation exercises (`targeted_fgsm`, `attack_predictor`, `defense_predictor`) are not separately graded: the course assesses the project as a whole, and the course outline allows AI-written code with disclosure. Claude Code wrote them (notebook cells 13, 20, 32 and `src/attacks.py`, plus `targeted_pgd`). Keep them simple and faithful to the notebook's equations, and keep `docs/AI_USE.md` accurate about who wrote what. The notebook's written answers are Ajay's and Sarthak's.
 2. **`reference/` is read-only.** It holds course materials (the original assigned notebook, lecture notebooks, homework). It is gitignored. Never edit, move or commit anything in it.
 3. **Git.**
    - Commits must be authored as Ajay. The repo-local git config already sets `user.name "Ajay Sharma"` and `user.email "60848188+NatalTiger26@users.noreply.github.com"`. Do not change it.
@@ -60,7 +60,7 @@ uv sync                 # install
 uv run pytest -q        # tests
 make toy                # Layer 1 toy model experiment
 make sae                # train and evaluate SAEs on the victim
-make all                # everything that runs without the graded TODO functions
+make all                # toy model, SAEs, victims, placeholder features
 make status             # rebuild the status page after editing status/status.yaml
 make hooks              # once per clone: rebuild the status page on every commit
 ```

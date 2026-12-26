@@ -1,5 +1,5 @@
 # Every target runs on a laptop CPU in minutes. Results go to results/, model files to checkpoints/ (gitignored).
-.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks
+.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis cnn-features figures robustness manifold preflight reproduce-dev study-items summary toy-measure
 
 sync:
 	uv sync
@@ -29,6 +29,10 @@ features:
 cnn:
 	uv run python experiments/cnn_victim.py
 
+# Stretch S1 follow-up: H1-H3 on the CNN, dev batch only (exploratory replication)
+cnn-features:
+	uv run python experiments/cnn_attack_features.py
+
 # Stretch S2: static SAE feature browser -> site/index.html (gitignored). Needs `make sae` first.
 site:
 	uv run python site/build.py
@@ -51,6 +55,14 @@ all: toy sae victims features
 # From a fresh clone: install, run everything that can run now, then the tests.
 reproduce: sync all test
 
+# From a fresh clone: every DEV-batch result (no holdout), then the tests. About 20 minutes on a laptop CPU.
+# Afterwards `git status` should show no changed result files.
+reproduce-dev: sync all real-features adv-train dev-analysis cnn cnn-features robustness manifold figures study-items summary test
+
+# Rebuild the human-study items; stops if the published images would change (keeps study/key.csv valid)
+study-items:
+	uv run python experiments/make_study_items.py
+
 # These need Ajay's graded functions in src/attacks.py. Until then they stop with a clear message.
 real-features:
 	uv run python experiments/attack_features.py --attack diffusion
@@ -58,3 +70,47 @@ real-features:
 
 adv-train:
 	uv run python experiments/adv_train.py --method fgsm
+	uv run python experiments/adv_train.py --method pgd
+	uv run python experiments/h5_analysis.py
+
+# After `make real-features`: H1-H3 decisions and H4 on the dev batch (exploratory previews)
+dev-analysis:
+	uv run python experiments/hypotheses.py
+	uv run python experiments/h4_robustness.py
+
+# CONFIRMATORY, Sat 26 only: every script refuses unless prereg.md is final and committed (src/prereg.py)
+# Read-only check that make confirmatory has every input and the prereg is final (touches no images)
+preflight:
+	uv run python experiments/preflight.py
+
+confirmatory: preflight
+	uv run python experiments/attack_features.py --attack diffusion --split holdout
+	uv run python experiments/attack_features.py --attack fgsm --split holdout
+	uv run python experiments/hypotheses.py --split holdout
+	uv run python experiments/h4_robustness.py --split holdout
+	uv run python experiments/h5_fresh.py
+	uv run python experiments/results_summary.py --split holdout
+
+# One page with every decision and quality gate -> results/summary/dev.md (holdout: last step of make confirmatory)
+summary:
+	uv run python experiments/results_summary.py --split dev
+
+# Human study: agreement and accuracy per condition (needs study/labels/ and study/key.csv)
+study-analysis:
+	uv run python experiments/human_study.py
+
+# Summary figures for the report and slides -> results/figures/dev/ (add --split holdout after make confirmatory)
+figures:
+	uv run python experiments/report_figures.py
+
+# Dev H1-H3 rerun with SAE seeds 0-2 and diffusion noise seeds 101-104 -> results/robustness/ (about 1 min)
+robustness:
+	uv run python experiments/robustness_checks.py
+
+# Are diffusion images closer to real digits than FGSM's? Two proxies on dev -> results/manifold/
+manifold:
+	uv run python experiments/manifold_check.py
+
+# Does pr_per_width track known superposition? Toy-model check (no robustness numbers) -> results/toy_measure_check/
+toy-measure:
+	uv run python experiments/toy_measure_check.py

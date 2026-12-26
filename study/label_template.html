@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digit labelling</title>
+<!--
+  Offline labelling page for the human study. experiments/make_study_items.py fills in the items
+  (the images are embedded, so this one file is all an annotator needs). No data leaves the browser:
+  progress is kept in this browser's localStorage, and the answers are saved with the Download button
+  as <name>.csv (columns time,annotator,item_id,label,seconds, the same as study/app.py writes).
+  The annotator sends that file back; it goes in study/labels/.
+-->
+<style>
+  :root { --bg: #ffffff; --ink: #1d1d1f; --muted: #6e6e73; --line: #d2d2d7; --button: #f5f5f7; --accent: #0b57d0; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #161617; --ink: #f5f5f7; --muted: #a1a1a6; --line: #3a3a3c; --button: #262628; --accent: #8ab4f8; }
+  }
+  :root[data-theme="dark"] { --bg: #161617; --ink: #f5f5f7; --muted: #a1a1a6; --line: #3a3a3c; --button: #262628; --accent: #8ab4f8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p { margin: 0 0 12px; color: var(--muted); }
+  .row { display: flex; gap: 8px; margin: 16px 0; }
+  input { flex: 1; min-width: 0; padding: 10px 12px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+  button { font: inherit; color: var(--ink); background: var(--button); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .digit { display: block; width: min(280px, 80vw); height: min(280px, 80vw); margin: 16px auto; image-rendering: pixelated; border: 1px solid var(--line); background: #fff; }
+  .choices { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .choices button { padding: 14px 0; font-size: 20px; }
+  .choices .unclear { grid-column: 1 / -1; font-size: 16px; }
+  .status { text-align: center; color: var(--muted); min-height: 24px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Which digit is this?</h1>
+  <p>Type your name and press Start. Click the digit you see, or <strong>unclear</strong> if you cannot tell.
+     Go with your first impression. Keys 0 to 9 work too, and u for unclear.</p>
+  <p>Your progress is kept in this browser. When you finish (or stop), press <strong>Download my answers</strong>
+     and send the file back. Recorded: your name, each answer and the seconds you took.</p>
+  <div class="row">
+    <input id="name" placeholder="Your name" autocomplete="off" aria-label="Your name">
+    <button id="start">Start</button>
+  </div>
+  <div id="task" class="hidden">
+    <div class="status" id="progress"></div>
+    <img id="digit" class="digit" alt="An 8 by 8 pixel digit">
+    <div class="choices" id="choices"></div>
+    <div class="row"><button id="download" style="flex:1">Download my answers</button></div>
+  </div>
+  <div class="status" id="message"></div>
+</main>
+<script>
+  const ITEMS = /*ITEMS*/[];
+  const CHOICES = ["0","1","2","3","4","5","6","7","8","9","unclear"];
+  let annotator = "", queue = [], answers = [], shownAt = 0;
+
+  // Same idea as study/app.py: a fixed shuffled order per name, so a reload gives the same order.
+  function seededShuffle(list, text) {
+    let seed = 2166136261;
+    for (const ch of text) { seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619) >>> 0; }
+    const out = list.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const j = seed % (i + 1);
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+  function storageKey() { return "digit-labels:" + annotator; }
+  function load() { try { return JSON.parse(localStorage.getItem(storageKey()) || "[]"); } catch (e) { return []; } }
+  function save() { try { localStorage.setItem(storageKey(), JSON.stringify(answers)); } catch (e) { /* private window: keep in memory */ } }
+
+  function show() {
+    const done = ITEMS.length - queue.length;
+    if (!queue.length) {
+      document.getElementById("digit").classList.add("hidden");
+      document.getElementById("choices").classList.add("hidden");
+      document.getElementById("progress").textContent = "All done, thank you! Please download your answers.";
+      return;
+    }
+    document.getElementById("progress").textContent = `Item ${done + 1} of ${ITEMS.length}`;
+    document.getElementById("digit").src = queue[0].src;
+    shownAt = performance.now();
+  }
+  function record(label) {
+    if (!queue.length) return;
+    const item = queue.shift();
+    const seconds = ((performance.now() - shownAt) / 1000).toFixed(2);
+    // Time in UTC (the Gradio app writes local time); only the order and seconds are analysed.
+    answers.push({ time: new Date().toISOString().slice(0, 19).replace("T", " "), annotator, item_id: item.id, label, seconds });
+    save();
+    show();
+  }
+  function start() {
+    annotator = document.getElementById("name").value.trim().replace(/[^A-Za-z0-9_-]/g, "");
+    if (!annotator) { document.getElementById("message").textContent = "Please type your name first (letters and digits)."; return; }
+    if (!ITEMS.length) { document.getElementById("message").textContent = "No items in this page yet."; return; }
+    answers = load();
+    const done = new Set(answers.map(a => a.item_id));
+    queue = seededShuffle(ITEMS, annotator).filter(item => !done.has(item.id));
+    document.getElementById("message").textContent = "";
+    document.getElementById("task").classList.remove("hidden");
+    show();
+  }
+  function download() {
+    const lines = ["time,annotator,item_id,label,seconds"].concat(
+      answers.map(a => [a.time, a.annotator, a.item_id, a.label, a.seconds].join(",")));
+    const blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = annotator + ".csv";
+    link.click();
+  }
+
+  const box = document.getElementById("choices");
+  for (const choice of CHOICES) {
+    const button = document.createElement("button");
+    button.textContent = choice;
+    if (choice === "unclear") button.className = "unclear";
+    button.addEventListener("click", () => record(choice));
+    box.appendChild(button);
+  }
+  document.getElementById("start").addEventListener("click", start);
+  document.getElementById("name").addEventListener("keydown", e => { if (e.key === "Enter") start(); });
+  document.getElementById("download").addEventListener("click", download);
+  document.addEventListener("keydown", e => {
+    if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+    if (/^[0-9]$/.test(e.key)) record(e.key);
+    if (e.key === "u") record("unclear");
+  });
+</script>
+</body>
+</html>

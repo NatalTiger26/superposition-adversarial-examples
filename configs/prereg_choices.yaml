@@ -1,0 +1,6 @@
+# The analysis choices the confirmatory scripts use. They must say the same as prereg.md:
+# src/prereg.py refuses a holdout run if they disagree (so a prereg edit cannot silently diverge from the code).
+h1_primary: switched                 # H1 primary breadth metric: switched or l0 (the other is secondary)
+h4_measure: participation_ratio_per_width   # H4 primary measure (choice 7): a column of results/victims/superposition.csv
+h4_secondary_measure: superposition_score            # reported alongside, never the decision
+h4_standard_only_secondary: true     # H4: also report the slope over the standard victims only (secondary)

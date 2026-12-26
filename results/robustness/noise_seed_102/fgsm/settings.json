@@ -1,0 +1,28 @@
+{
+  "attack": "fgsm",
+  "split": "dev",
+  "placeholder_not_an_attack": false,
+  "strength": 0.275,
+  "strength_meaning": "eta",
+  "start": null,
+  "rmse": 0.23363466560840607,
+  "n_images": 200,
+  "layers": [
+    "h1",
+    "h2"
+  ],
+  "sae": {
+    "k": 8,
+    "multiplier": 4,
+    "seed": 0
+  },
+  "breadth_thresh": 0.1,
+  "k_changed": 8,
+  "targeted success": 0.775,
+  "label preservation": 0.74,
+  "joint success": 0.515,
+  "h1_fidelity_clean": 0.8918,
+  "h1_fidelity_attacked": 0.7019,
+  "h2_fidelity_clean": 0.9551,
+  "h2_fidelity_attacked": 0.8647
+}

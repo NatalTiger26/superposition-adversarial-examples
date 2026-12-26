@@ -1,0 +1,25 @@
+{
+  "split": "dev",
+  "n_images": 200,
+  "diffusion_start": 15,
+  "diffusion_w": 8,
+  "fgsm_eta": 0.29,
+  "rmse": {
+    "fgsm": 0.2439415454864502,
+    "diffusion": 0.2428651750087738
+  },
+  "targeted_success": {
+    "fgsm": 0.72,
+    "diffusion": 0.815
+  },
+  "joint_success": {
+    "fgsm": 0.485,
+    "diffusion": 0.68
+  },
+  "both_hit": 140,
+  "sae_fidelity": {
+    "clean": 0.9093717336654663,
+    "fgsm": 0.8623726814985275,
+    "diffusion": 0.8758314922451973
+  }
+}

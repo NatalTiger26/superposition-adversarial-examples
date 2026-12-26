@@ -1,4 +1,4 @@
-"""Stretch S3: a blind labelling app for the human study (skeleton).
+"""Stretch S3: a blind labelling app for the human study (Gradio version).
 
 Annotators see one 8x8 digit at a time, enlarged, and click the digit they see
 (0 to 9) or "unclear". They are never told whether an image is clean, an FGSM
@@ -11,9 +11,8 @@ restart gives the same order) and skips items they have already labelled.
 Every click is appended at once to `study/labels/<annotator>.csv`, so closing
 the browser loses nothing. `study/labels/` is gitignored.
 
-The item set is EMPTY until the real attacks exist. To fill it: save each image
-as an 8x8 PNG under `study/images/` and add one row `item_id,image` per image to
-`study/items.csv` (see study/README.md).
+The item set is built by experiments/make_study_items.py (120 dev images). The
+offline page study/label.html is the simpler way to collect labels (see study/README.md).
 
 Run:  uv sync --group study, then  uv run --group study python study/app.py
 """

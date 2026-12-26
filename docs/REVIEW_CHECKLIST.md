@@ -17,7 +17,7 @@ uv run pytest -q
 
 | Check | Command | Expected |
 |---|---|---|
-| Graded functions are still stubs | `grep -n "raise NotImplementedError" src/attacks.py` | 4 lines: `targeted_fgsm`, `targeted_pgd`, `attack_predictor`, `defense_predictor` |
+| Notebook exercises implemented and disclosed | `grep -n "raise NotImplementedError" src/attacks.py` | no lines; `docs/AI_USE.md` lists them as AI-written |
 | Notebook TODOs untouched | open `notebook/project_notebook.ipynb`, cells 13, 20, 32 | still the original TODOs |
 | Every commit is yours | `git log --format='%an <%ae> / %cn' \| sort \| uniq -c` | only Ajay Sharma, noreply address |
 | No AI trailers | `git log --format=%B \| grep -ciE 'co-authored\|claude'` | `0` |
@@ -44,6 +44,8 @@ Compare each with the headline numbers in the Summary of `docs/MORNING_REPORT.md
 - [ ] `results/victims/README.md` and `figures/superposition_vs_width.png`: the raw score falls with width but rises against a random baseline. This is the H4 decision in section 6.
 - [ ] `results/cnn/README.md`: CNN dev accuracy 0.995 to 1.000, conv SAE explains 0.909 of the dev variance.
 - [ ] `results/attack_features/placeholder/`: **placeholder only, not findings.** It just proves the pipeline runs.
+- [ ] Real dev results (24 to 26 Dec): `docs/DEV_RESULTS.md` (H1 to H5 on dev, with caveats), `results/figures/dev/`,
+      `results/cnn/attack_features/README.md` (CNN), `results/robustness/README.md` (seeds), `results/manifold/README.md`.
 
 ## 5. Read the code you will be asked about (1 to 2 hours)
 
@@ -53,9 +55,13 @@ Compare each with the headline numbers in the Summary of `docs/MORNING_REPORT.md
 
 ## 6. Try the two stretch tools (10 min)
 
-- [ ] `make site`, then open `site/index.html`: the SAE feature browser (training images only).
-- [ ] `make study` opens the labelling app on http://127.0.0.1:7860. It shows "No items yet" until the real attack images are added (see `study/README.md`).
+- [ ] `make site`, then open `site/index.html`: the SAE feature browser, with an "attack explorer" view (dev images).
+- [ ] Open `study/label.html` in a browser and label a few items: this single file is what annotators get
+      (see `study/README.md`). `make study` is the Gradio version.
 
 ## 7. Decisions only you can make
 
-These are in `prereg.md` under "Open choices for Ajay" (7 items). The most important one is the **superposition measure for H4**: the raw score, the score relative to a random baseline, and the participation ratio disagree about wider layers. Settle all seven and commit the final `prereg.md` before any holdout run. The deadlines are in `docs/PLAN.md`.
+These are in `prereg.md` under "Choices" (7 items, each with a **Proposed** answer and its reason). The most
+important one is the **superposition measure for H4**. Read the "What was seen before this file was final" section,
+change anything you disagree with, remove the DRAFT lines and commit before any holdout run. Also confirm the frozen
+attack and defense settings (`docs/FROZEN_SETTINGS.md`).

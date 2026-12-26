@@ -7,7 +7,7 @@ second hidden layer (h2):
   - an L1 penalty on its activations at the original width (64), which pushes
     activations to be sparse.
 `train_victim` also accepts a function that makes adversarial examples, which
-`experiments/adv_train.py` uses with Ajay's targeted FGSM for H5. No attack is
+`experiments/adv_train.py` uses with the targeted FGSM for H5. No attack is
 implemented here.
 
 The original notebook victim's training recipe is not given, so these victims

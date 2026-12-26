@@ -15,7 +15,7 @@ The assigned course notebook gives two very different attacks on the same digit 
 
 We open up the classifier with sparse autoencoders and ask whether both attacks work through superposition or only FGSM does. We test this causally with feature ablations, check it in a toy model where superposition is known exactly, and retrain victims with controlled amounts of superposition.
 
-## Hypotheses (draft)
+## Hypotheses
 
 | | Prediction |
 |---|---|
@@ -26,6 +26,30 @@ We open up the classifier with sparse autoencoders and ask whether both attacks 
 | H5 | Adversarial training lowers superposition |
 
 Full definitions and decision rules: [`prereg.md`](prereg.md). Full design with diagrams: [`docs/project-guide.html`](docs/project-guide.html).
+
+## Results so far (dev batch, exploratory)
+
+The confirmatory test on the 240 holdout images runs once, after `prereg.md` is final. Until then, these are
+dev-batch numbers (200 images): see [`docs/DEV_RESULTS.md`](docs/DEV_RESULTS.md) for intervals and caveats.
+
+- **H1 supported on dev.** At the same pixel change (RMSE 0.24), FGSM switches about one more SAE feature on or
+  off than the diffusion attack. This holds on a CNN victim too, and across SAE and noise seeds.
+- **H2 inconclusive on dev.** The features each attack pushes up are equally target-specific and equally entangled
+  with the target's features.
+- **H3 supported on dev.** Resetting the 2 most-changed features undoes 77% (FGSM) and 92% (diffusion) of attacks,
+  against 19% and 32% for 2 random active features.
+- **H4 contradicted on dev** (on the SAE superposition score). This is driven entirely by the L1-penalty victims;
+  among standard victims the trend goes the predicted way but is tangled with width. For the holdout, the
+  pre-committed reliability rule picked the participation ratio per width instead (the score's within-type retest
+  was 0.46, below 0.5; `results/measure_reliability/`).
+- **H5 supported, already seen.** Adversarial training lowers the superposition score (0.080 to 0.062) and also
+  makes victims robust to the diffusion attack, which they never trained on. A fresh-seed rerun is part of the
+  confirmatory step.
+- **Toy model.** Sparser features mean more superposition and 24 times more interference vulnerability (ρ = 0.98).
+
+Summary figures: [`results/figures/dev/`](results/figures/dev/). Report draft:
+[`docs/REPORT_DRAFT.md`](docs/REPORT_DRAFT.md). Presentation plan and likely questions:
+[`docs/PRESENTATION.md`](docs/PRESENTATION.md).
 
 ## Repository layout
 
@@ -45,10 +69,21 @@ prereg.md      hypotheses, written before the confirmatory runs
 ```bash
 uv sync
 uv run pytest -q
-make all
+make all             # toy model, SAEs, 30 victims, placeholder features
+make real-features   # both attacks on the dev batch: feature changes (H1-H3 inputs)
+make dev-analysis    # H1-H3 and H4 on dev (exploratory)
+make adv-train       # H5: adversarial training (FGSM, PGD) and its analysis
+make cnn cnn-features robustness figures site
+make reproduce-dev   # from a fresh clone: every dev result (no holdout), then the tests (~15 min)
+make summary         # one page with every dev decision -> results/summary/dev.md
+make preflight       # read-only: is everything make confirmatory needs in place? (also run by it)
+make confirmatory    # the holdout readout; refuses until prereg.md is final and committed
 ```
 
 Everything runs on a laptop CPU in minutes. The data is scikit-learn's built-in 8×8 digits.
+
+**Human study:** send [`study/label.html`](study/label.html) (one offline page, 120 dev images) to annotators; put
+the CSV files they send back in `study/labels/`, then `make study-analysis`. See [`study/README.md`](study/README.md).
 
 ## Status
 
@@ -56,4 +91,4 @@ Work in progress. **Live status:** open [`status/index.html`](status/index.html)
 
 ## AI assistance
 
-Parts of the extension code were written with an AI coding assistant, as the course permits with disclosure. [`docs/AI_USE.md`](docs/AI_USE.md) lists what was AI-assisted. The graded notebook functions were written by the authors.
+Parts of the extension code were written with an AI coding assistant, as the course permits with disclosure. [`docs/AI_USE.md`](docs/AI_USE.md) lists what was AI-assisted. This includes the notebook's three implementation exercises (`targeted_fgsm`, `attack_predictor`, `defense_predictor`), written by the assistant at the authors' request on 24 Dec 2026, because the course assesses the project as a whole. The authors have read and are responsible for all of it.

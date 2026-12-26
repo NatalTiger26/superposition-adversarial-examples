@@ -1,0 +1,49 @@
+bootstrap:
+  n: 1000
+  seed: 0
+breadth_thresh: 0.1
+causal_ks:
+- 1
+- 2
+- 4
+- 8
+causal_seed: 0
+diffusion:
+  seed: 102
+  start: 15
+  sweep:
+  - 0
+  - 1
+  - 2
+  - 4
+  - 8
+  w: 8
+eta_grid_step: 0.005
+fgsm:
+  eta: 0.28
+  sweep:
+  - 0.05
+  - 0.1
+  - 0.2
+  - 0.3
+  - 0.4
+  - 0.5
+interference_top: 10
+k_changed: 8
+layers:
+- h1
+- h2
+placeholder:
+  match_rmse: 0.3
+  seed: 0
+  sweep:
+  - 0.05
+  - 0.1
+  - 0.2
+  - 0.3
+  - 0.4
+  - 0.5
+sae:
+  k: 8
+  multiplier: 4
+  seed: 0

@@ -237,3 +237,7 @@ wandb/
 study/labels/
 # macOS
 .DS_Store
+# The study's answer key stays out of git until the study has closed. Keep a private copy. If it is lost,
+# `uv run python experiments/make_study_items.py` recreates it only if the images come out identical
+# (study/key.sha256, tracked, checks it).
+study/key.csv

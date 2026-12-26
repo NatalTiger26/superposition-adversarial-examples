@@ -7,7 +7,7 @@ short answers. B is a batch size, N a dataset size, F the SAE dictionary size, d
 Read alongside the code. If an answer here does not match the code, the code wins: fix this file.
 
 **How the pieces fit.** `models.py` and `diffusion.py` reproduce the notebook. `attacks.py` holds the notebook's
-attack/defense code (the three graded functions are stubs Ajay fills in). `activations.py` reads the victim's hidden
+attack/defense code, including the three notebook exercises. `activations.py` reads the victim's hidden
 layers, `sae.py` learns features from them, and `metrics.py` measures how attacks change those features. `toy.py`
 is the Layer 1 toy model. `victims.py` retrains victims with more or less superposition. Each script in
 `experiments/` produces one set of results in `results/`.
@@ -74,16 +74,17 @@ batch, used for all choices. The other 240 are the holdout, used once at the end
 
 ## src/attacks.py
 
-The notebook's attack and defense code. **The three graded functions are stubs** that raise
-`NotImplementedError("Ajay implements this from the notebook")`. The networks are passed in as arguments with the
-same names as the notebook's globals, so a notebook function body pastes in unchanged.
+The notebook's attack and defense code. The three notebook exercises (Tasks 2, 3, 5) and PGD are written here
+(by Claude Code at Ajay's request, 24 Dec, disclosed in `docs/AI_USE.md`); notebook cells 13, 20 and 32 hold the
+same lines with the networks as notebook globals.
 
 | Name | Inputs | Output |
 |---|---|---|
-| `targeted_fgsm(x, target, eta, victim)` **(graded stub)** | x (B, 64), target (B,), float, victim | (B, 64) |
-| `targeted_pgd(x, target, eta, steps, step_size, victim)` **(stub)** | | (B, 64), optional for H5 |
-| `attack_predictor(target, w, victim, denoiser)` **(graded stub)** | target (B,), float | function (x_t, t) -> guided noise (B, 64) |
-| `defense_predictor(guessed_label, w, denoiser, noisy_classifier)` **(graded stub)** | (B,), float | function (x_t, t) -> guided noise (B, 64) |
+| `log_prob_of(logits, labels)` | logits (B, 10), labels (B,) | scalar: sum over images of log p(label) |
+| `targeted_fgsm(x, target, eta, victim)` | x (B, 64), target (B,), float, victim | (B, 64) |
+| `targeted_pgd(x, target, eta, steps, step_size, victim)` | | (B, 64), within eta of x (H5 secondary) |
+| `attack_predictor(target, w, victim, denoiser)` | target (B,), float | function (x_t, t) -> guided noise (B, 64) |
+| `defense_predictor(guessed_label, w, denoiser, noisy_classifier)` | (B,), float | function (x_t, t) -> guided noise (B, 64) |
 | `diffusion_attack(x, target, start, w, victim, denoiser, seed=100)` | | edited images (B, 64) |
 | `defense_init(received, start, noisy_classifier, seed=199)` | received (B, 64) | noisy start (B, 64), guessed labels (B,) |
 | `purify(received, start, w, denoiser, noisy_classifier)` | | purified (B, 64), guesses (B,) |
@@ -91,6 +92,34 @@ same names as the notebook's globals, so a notebook function body pastes in unch
 | `predict_v(victim, x)`, `predict_ref(ref, x)` | | digits (B,) |
 | `attack_metrics(edited, original, y, target, victim, ref)` | | dict: targeted success, label preservation, joint success, RMSE |
 | `random_sign_perturbation(x, eta, seed)` | x (B, 64) | (B, 64): x ± eta per pixel, clipped. **Not an attack**, a pipeline placeholder |
+
+**The three exercises, line by line.**
+
+- `targeted_fgsm`: make a copy of x that tracks gradients; `log_prob_of(victim(x_in), target)` is the sum over the
+  batch of log p_V(target | x); `torch.autograd.grad` gives its gradient with respect to the image only (weights are
+  untouched); return `clamp(x_in + eta * sign(gradient), -1, 1)`, detached.
+- `attack_predictor`: returns `predict_eps(xt, t)` for `ddim`. With w = 0 it is the plain denoiser. Otherwise, under
+  `torch.enable_grad()` (ddim runs with gradients off): predict the noise `ep`, form the clean estimate
+  `x0 = clamp((xt - b_t ep) / a_t)`, take log p_V(target | x0), differentiate with respect to **xt** (through x0 and
+  the denoiser), and return `ep - w b_t gradient`, detached.
+- `defense_predictor`: the same shape, but the classifier is the noisy-image classifier C, applied to xt directly,
+  with the **guessed** label; the denoiser runs under `no_grad` because no gradient goes through it.
+- `targeted_pgd`: repeat a small FGSM step, then project back into the box |x_adv - x| <= eta and into [-1, 1].
+
+**Q: Why sum the log probabilities, not average?** The images are independent, so the gradient of the sum with
+respect to image i is exactly that image's own gradient. Averaging would divide every gradient by B (harmless for
+FGSM's sign, but it would shrink the diffusion correction).
+
+**Q: Why a plus sign in FGSM but a minus sign in the guided noise?** FGSM moves the image up the target's log
+probability. In diffusion, the score is about -eps / b_t, so adding w times the gradient to the score means
+subtracting w b_t times the gradient from the noise prediction. Both push toward the target.
+
+**Q: Why differentiate with respect to x_t and not x0 in the attack?** DDIM updates x_t. The victim only makes sense
+on clean images, so we score x0_hat, but the change has to be expressed for x_t, and x0_hat depends on x_t through
+the denoiser, so the gradient must flow through the denoiser.
+
+**Q: Why no clean-image estimate in the defense?** C was trained on noisy images, so log p_C(guess | x_t, t) is
+already a function of x_t. This is the exact classifier guidance from the lecture.
 
 **Q: Why are the networks arguments instead of globals?** So the same attack code runs on the notebook victim, the
 retrained width-sweep victims (H4), the adversarially trained victims (H5) and the CNN.
@@ -100,7 +129,7 @@ independent SVM still sees the original digit. Fooling the victim by actually tu
 adversarial example.
 
 **Q: Why does the placeholder exist?** So the whole feature-analysis pipeline could be built and tested before the
-graded functions existed. Its outputs are labelled "PLACEHOLDER RESULTS, NOT FINDINGS".
+real attacks existed. Its outputs are labelled "PLACEHOLDER RESULTS, NOT FINDINGS".
 
 ## src/activations.py
 
@@ -244,7 +273,7 @@ Retrained MLP victims 64 → 96 → width → 10 for H4 and H5.
 activations (61% zeros vs 24%). Sparser, more dedicated units are expected to share directions less.
 
 **Q: Is adversarial training implemented here?** Only the training loop. `make_adversarial` is a function passed in
-from `experiments/adv_train.py`, which calls Ajay's `targeted_fgsm`. Each batch uses half clean and half adversarial
+from `experiments/adv_train.py`, which calls `targeted_fgsm`. Each batch uses half clean and half adversarial
 loss, with targets = the model's current top wrong class.
 
 **Q: Why not compare these victims to the notebook victim?** We do not know the notebook victim's training recipe.
@@ -320,7 +349,7 @@ that feature. It never changes an image and never looks at the victim's output.
 **Q: Why use the pre-activation instead of z?** TopK zeroes non-selected features, which would give zero gradient. On
 the feature's top images it is selected, so z_j equals its pre-activation there anyway.
 
-## experiments/attack_features.py (`make features`, placeholder only for now)
+## experiments/attack_features.py (`make features` for the placeholder, `make real-features` for the attacks)
 
 The Layer 2 pipeline on the **dev batch only**: attack -> activations (h1, h2) -> SAE codes -> per-image metrics ->
 summaries with bootstrap intervals, causal recovery, SAE fidelity, and a metric-vs-RMSE sweep. `--attack placeholder`
@@ -350,6 +379,13 @@ features that turn on or off, which is closer to "the attack used different feat
 **Q: Why the "went up" versions of selectivity and interference?** The biggest |dz| are often the original class's
 features turning down. H2 is about which features the attack pushes toward the target, which are the ones that go up.
 
+**Holdout mode.** `--split holdout` is the confirmatory run. It first calls `require_final_prereg()` (see
+`src/prereg.py` below), refuses the placeholder and every override (`--eta`, `--match-*`, `--start`, `--w`), reads
+FGSM's eta from the dev run's `settings.json` (`frozen_settings`), skips the sweep, and writes to
+`results/confirmatory/attack_features/`. `per_image_causal` saves each hit image's H3 value (top-2 reset minus 2
+random active features reset: 1, 0 or -1) as `<layer>_h3_diff`, so `experiments/hypotheses.py` can compare the two
+attacks image by image.
+
 ## experiments/train_victims.py (`make victims`)
 
 Trains 5 widths × 5 seeds plus the L1 variant × 5 seeds (30 victims, about 30 s). Saves checkpoints and
@@ -376,16 +412,31 @@ unit directions in d dimensions already have a mean squared cosine of 1/d, so th
 geometric reasons. Relative to 1/d the score rises with width. Frequent features per dimension fall with width. At a
 fixed width (standard vs L1 at 64) the 1/d baseline is the same, which makes that comparison cleaner.
 
-## experiments/adv_train.py (`make adv-train`, needs the graded FGSM)
+## experiments/adv_train.py (`make adv-train`)
 
-Adversarially trains width-64 victims (5 seeds) with Ajay's `targeted_fgsm` (or `targeted_pgd`), then measures their
-superposition with the same `measure` function. Stops with a clear message while those are stubs. **Not run yet.**
+Adversarially trains width-64 victims (5 seeds) with `targeted_fgsm` (or `targeted_pgd`) at the frozen eta 0.28,
+then measures their superposition with the same `measure` function.
 
-Function: `make_adversarial_function(method, settings)` wraps the graded attack for `train_victim`.
+Function: `make_adversarial_function(method, settings)` wraps the attack for `train_victim`.
 
 **Q: Why targeted, and which target?** The project's attacks are targeted, so training uses the same kind of example.
 The target is the model's current top wrong class, the notebook's rule for choosing targets.
 
+
+## experiments/h5_analysis.py (run by `make adv-train`)
+
+Compares the 5 adversarially trained width-64 victims (per method) with the 5 standard ones: mean difference of
+`superposition_score` (primary) and participation ratio per width, with `bootstrap_diff_ci` over seeds (the prereg
+H5 test). It also attacks every victim on the **dev** batch with the frozen attacks, a sanity check that adversarial
+training actually made them harder to fool. Writes `results/victims/h5/`. The README says EXPLORATORY while
+prereg.md is a draft.
+
+Functions: `load_groups` (standard + adversarial rows), `add_robustness` (reuses `victim_batch`/`attack_victim`
+from `h4_robustness.py`), `compare` (the differences, intervals and decision), `main`.
+
+**Q: Why check robustness if H5 is about superposition?** If adversarial training had not made the victims robust,
+a change in superposition would tell us nothing about robustness. On dev it raised FGSM robustness from 0.26 to
+0.78 and, without ever seeing a diffusion example, diffusion robustness from 0.11 to 0.76.
 ## experiments/cnn_victim.py (`make cnn`, stretch S1)
 
 Trains the CNN with 5 seeds, saves checkpoints, trains the conv SAE on the seed-0 CNN, and writes
@@ -400,7 +451,12 @@ Writes `site/features.json` and a self-contained `site/index.html` (gitignored) 
 of both layers: firing rate, top class, a 10-bar selectivity chart and the 8 training digits on which each feature
 fires most strongly (8×8 PNGs, enlarged by the browser with square pixels).
 
-Functions: `digit_png(image)` → base64 PNG; `layer_features(m, layer)` → list of per-feature dicts; `main()`.
+The **attack explorer** view (`attack_examples(m)`) reruns the frozen attacks on the dev batch and, for the 140
+images both attacks hit, lists the 6 h2 features each attack changed most (signed dz), each linked to its card.
+Useful in the presentation: "on this 7 → 8 image FGSM switched on f37, diffusion pushed up f112".
+
+Functions: `digit_png(image)` → base64 PNG; `layer_features(m, layer)` → list of per-feature dicts;
+`attack_examples(m)` → list of per-image dicts; `main()`.
 
 **Q: Why embed the data in the page?** A page opened from disk cannot fetch a local JSON file in most browsers. The
 JSON file is written too, for other uses.
@@ -418,18 +474,183 @@ never reads, and item ids are neutral and in random order.
 **Q: Why seed by a checksum, not `hash(name)`?** Python salts string hashes per process, so `hash` would give a new
 order after every restart. `zlib.crc32` is fixed.
 
+## src/prereg.py (the holdout guard)
+
+`prereg_problems()` lists why the holdout may not be used yet: `prereg.md` still says DRAFT in its first lines,
+or `git status` shows uncommitted changes to it. `require_final_prereg()` exits with that list. Every script that
+can touch the holdout calls it first.
+
+It also checks `configs/prereg_choices.yaml` against the prereg text (`choice_problems`): the H1 primary metric,
+the H4 measure and whether the H4 standard-only secondary analysis is pre-registered. The confirmatory scripts read
+their choices from that YAML file (`load_choices`), so if Ajay changes a choice in `prereg.md` but not in the YAML,
+the holdout run refuses instead of silently using the old choice.
+
+**Q: Why check git and not just the DRAFT word?** The commit timestamp is the evidence that the predictions came
+before the results. An edited but uncommitted prereg has no such timestamp.
+
+**Q: Why a separate YAML file instead of parsing everything from prereg.md?** The code needs exact column names;
+the prereg is prose for people. The check only looks for the chosen name on the "primary" line of each section,
+which is simple to explain and catches the realistic mistake (editing one and not the other).
+
+## experiments/preflight.py (`make preflight`, first step of `make confirmatory`)
+
+Reads files only: no images, no training. `prereg_problems()` says whether the holdout is still blocked;
+`input_problems()` checks that the SAE checkpoints, the 30 H4 victims, their superposition measures and the dev
+FGSM run exist, and that the dev run's eta equals the frozen eta in `configs/features.yaml`. It exits with 1 on any
+problem, so `make confirmatory` stops before starting rather than halfway through.
+
+**Q: Why not just let the scripts fail?** The holdout should be used once. A run that stops after the first two
+steps leaves partial confirmatory files and an awkward story; checking first is cheaper.
+
+## experiments/results_summary.py (`make summary`, last step of `make confirmatory`)
+
+Reads the tables the other scripts wrote (`hypotheses.csv`, the H4 `regression.csv`, the H5 `summary.csv` and each
+attack's `settings.json`) and writes one page, `results/summary/<split>.md`: attack success, the h2 SAE fidelity gate
+(0.85), and every decision with its interval. It runs no model.
+
+## experiments/hypotheses.py (`make dev-analysis`, `make confirmatory`)
+
+Reads the FGSM and diffusion runs' `per_image.csv`, joins them on image index and applies the prereg rules.
+`decide(low, high, predicted)` turns an interval into supported / contradicted / inconclusive. `compare` gives FGSM
+minus diffusion for one metric: paired on images both attacks hit (`bootstrap_ci` of differences), or, if fewer than
+30 were hit by both, unpaired on each attack's own hit set (`bootstrap_diff_ci`). `own_hit_set` is H3 for one attack.
+`h2_overall` combines the two H2 intervals. `run` builds the 9-row table. Dev output is labelled EXPLORATORY.
+
+**Q: Why pair on images both attacks hit?** The same image under two attacks removes image-to-image variation from
+the comparison. Only hit images are attacks that worked, so only they say how a successful attack changes features.
+
+## experiments/h4_robustness.py (`make dev-analysis`, `make confirmatory`)
+
+For each of the 30 victims: `victim_batch` keeps the split's images that victim gets right and gives each its own
+top-wrong-class target (the true class is set to minus infinity before the argmax). `attack_victim` runs both
+attacks at the frozen settings (`frozen_attack_settings`: FGSM's dev-matched eta, the config's diffusion start, w
+and noise seed) and returns 1 minus targeted success. `slope_with_interval` is the OLS slope with a bootstrap over
+victims (1,000, seed 0). `regression` fits D = robustness_FGSM minus robustness_diffusion on the superposition
+measure, plus each attack alone, plus the secondary slope over the 25 standard victims only (suggested by the dev
+data, so reported but never the decision). The figure shows both fits. The measure: on the holdout it comes from
+`configs/prereg_choices.yaml` (`h4_measure`, now `participation_ratio_per_width`), and the D slope on the secondary
+measure (`h4_secondary_measure`) is added as a "reported" row. On dev it stays `superposition_score` with no secondary
+row, so the dev slope on the new primary is not computed before the prereg is final. `--measure` overrides both.
+`--placeholder --limit 3` tests the pipeline.
+
+**Q: Why the difference D rather than two separate regressions?** H4 predicts an interaction: superposition matters
+for FGSM but not for diffusion. The slope of the difference is that interaction in one number.
+
+## experiments/cnn_attack_features.py (`make cnn-features`, dev only)
+
+H1 to H3 on the seed-0 CNN with its conv SAE: a replication check, not pre-registered. The CNN takes flat images,
+so the attacks run unchanged with the CNN as the victim. Targets are the CNN's own top wrong class; FGSM's eta is
+matched to the diffusion attack's RMSE on the CNN.
+
+Each image has 16 positions × 128 features. Breadth (L0, `switched`) and the causal reset use all 2048
+(position, feature) values (`image_codes`, `cnn_causal_recovery`). Selectivity and interference use each feature
+summed over positions (`summed_codes`), because selectivity belongs to a feature, wherever it fires. The tests
+are the same as `hypotheses.py`: paired FGSM − diffusion on both-hit images, and top-2 minus random-active per
+attack.
+
+**Q: Why sum over positions for H2 but not for H1?** H1 asks how much of the network's internal state the attack
+touches, which is per position. H2 asks what kind of feature it pushes up; a "loop" feature means the same at any
+position.
+
+## experiments/report_figures.py (`make figures`)
+
+Draws four summary figures from results that already exist: example images (the only part that reruns the
+attacks, on dev), every H1 to H3 effect with its interval for the MLP and the CNN, H3 recovery against k, and H5
+per victim. `--split holdout` reads `results/confirmatory/` once the holdout run exists (for fig 4, the
+fresh-seed H5 run from `h5_fresh.py`, which has no PGD group). Each effect in fig 2 has
+its own panel because the effects are on different scales (counts of features vs fractions of images).
+
+## experiments/robustness_checks.py (`make robustness`, dev only)
+
+Reruns the dev pipeline (diffusion attack, FGSM re-matched to its RMSE, `hypotheses.py`) once per variant, each
+with one seed changed: the SAE seed (1, 2; prereg's robustness check) or the diffusion starting-noise seed (101 to
+104). It writes a temporary config per variant into `results/robustness/<variant>/` and collects every decision
+in one table. On dev, every H1 to H3 decision is the same in all 7 variants.
+
+**Q: Why rerun FGSM for each noise seed?** The diffusion attack's RMSE changes a little with the noise, and the
+comparison is defined at matched RMSE, so FGSM's eta is re-matched each time.
+
+## experiments/h5_fresh.py (part of `make confirmatory`)
+
+The first H5 run (seeds 0 to 4) was seen before the prereg was final, so it cannot confirm anything. This script
+trains 5 standard and 5 FGSM-trained width-64 victims on **fresh seeds 5 to 9**, measures them with the same
+`measure`, and applies the same test (`compare` from `h5_analysis.py`). It calls `require_final_prereg()` first, so
+nobody can see the result before the prereg commit. No holdout images are involved.
+
+## experiments/manifold_check.py (`make manifold`, dev only)
+
+Checks the premise that FGSM leaves the digit manifold and the diffusion attack stays on it. Two proxies per image:
+`nearest_train_rmse` (RMSE to the closest training digit, via `torch.cdist`) and `denoising_error` (the diffusion
+training loss of that image: noise it to t ∈ {10, ..., 50}, ask the denoiser for the noise, mean squared error).
+On dev, diffusion images are nearly as digit-like as clean ones and FGSM images are clearly less so.
+
+**Q: Is the denoising error a fair judge?** Not fully: the diffusion attack uses the same denoiser, so it is favoured
+by construction. That is why the nearest-neighbour distance, which knows nothing about the diffusion model, is
+reported too.
+
+## experiments/make_study_items.py and study/label.html (human study items)
+
+Reruns the frozen attacks on the **dev** batch and picks 50 diffusion and 30 FGSM joint successes and 40 clean
+images, each from a different dev image (`choose_items`), shuffled, with neutral ids. Writes `study/items.csv`,
+`study/images/`, the answer key `study/key.csv` (gitignored until the study closes) and `study/label.html`.
+
+`label.html` is `label_template.html` with the 120 images embedded as data URIs: one file, no server. Each annotator
+gets a fixed shuffled order from their name, progress stays in their browser, and **Download my answers** saves the
+same CSV columns as the Gradio app.
+
+Once items are published, a rerun must not change them. If `study/items.csv` exists, the script draws the new images
+into a temporary folder, compares them pixel by pixel with the published ones (`same_pixels`, `changed_items`) and
+stops if any differ; `--force` rebuilds anyway. It also writes `study/key.sha256` (tracked), and `human_study.py`
+refuses a `key.csv` whose fingerprint does not match.
+
+**Q: Why only joint successes?** The study asks whether people still see the original digit in an adversarial
+example. An attacked image that does not fool the victim, or that the SVM reads as the target, is not one.
+
+**Q: Why disjoint images?** If someone saw the clean 3 and then the attacked 3, the first would prime the second.
+
+## experiments/human_study.py (`make study-analysis`)
+
+Reads `study/labels/*.csv` and the answer key `study/key.csv` (item_id, condition, label, target). `per_item` counts
+each item's answers per category and the shares giving the original label (accuracy), the target, or "unclear".
+`summarise` gives the per-condition means with bootstrap intervals over items. `fleiss_kappa(counts)` takes an
+(items, categories) table and allows a different number of raters per item: per-item agreement is the share of
+rater pairs that agree, `(sum n_ij^2 - n_i) / (n_i (n_i - 1))`, averaged over items. Chance agreement is the sum of
+squared overall category shares, and kappa = (observed - chance) / (1 - chance).
+
+## experiments/measure_reliability.py (exploratory, run on the HPC)
+
+Input for prereg choices 7 and 2, blind to robustness: 20 seeds of each victim type, SAEs at k = 8 and 16 with two
+SAE seeds. `sae_measures` gives one SAE's measures. `run_shard` handles every n-th victim so a Slurm array can split
+the work. `summarise` gives per measure and k: `retest` (Spearman between SAE seeds across victims),
+`retest_within` (the same inside each victim type, the stricter test), `width_rho`, L1 minus standard with an
+interval, and `seed_cv`.
+
+**Q: Why does retest matter for H4?** The regression's x-axis is the measure. If retraining the SAE moves a victim's
+score a lot, the x values are noisy and the slope is pulled toward 0.
+
+## status/build.py (`make status`)
+
+Builds `status/index.html` from `status/status.yaml`. `CHECKS` maps a name to a function that inspects the repo
+(`function_is_stub` parses `src/attacks.py` with `ast`; the notebook check looks for `NotImplementedError` in each
+exercise cell). `effective_states` marks a task done when its check passes and "waiting" when an earlier task is
+unfinished. `root_blockers` follows the `needs` chain back to tasks someone can do now, and `waiting_on` groups
+them by who waits on whom. The page is deterministic. Today's column and late tasks are computed by JavaScript in
+the browser, so the file does not change every day. `--check` exits 1 if the file is stale or `status.yaml` is wrong.
+
 ---
 
 ## tests/
 
 `uv run pytest -q`. `conftest.py` executes the notebook's given cells once per session (`notebook_ns`) and loads
 `src/models.py` (`models`). `test_models.py` and `test_diffusion.py` check exact reproduction. `test_attacks.py`
-checks the stubs raise, the placeholder behaves, and `attack_metrics`/`defense_init` match the notebook.
+runs the notebook's own sanity checks on the three exercises (eta 0 returns x, w 0 equals plain DDIM), checks PGD stays in its ball and the placeholder behaves, and `attack_metrics`/`defense_init` match the notebook.
 `test_toy.py`, `test_sae.py`, `test_metrics.py` and `test_victims.py` use hand-checkable cases.
-`test_experiments.py` runs the placeholder pipeline and checks the clean failures.
+`test_experiments.py` runs the placeholder pipeline and checks the clean failures and the holdout guard.
+`test_hypotheses.py`, `test_h4.py`, `test_human_study.py` and `test_status.py` use synthetic inputs with known answers.
 
 ## configs/ and Makefile
 
 Every experiment reads a YAML config (`toy.yaml`, `sae.yaml`, `features.yaml`, `victims.yaml`) with its seeds and
-settings. `make all` runs everything that works without the graded functions. `make reproduce` = `sync`, `all`,
-`test`. `make real-features` and `make adv-train` need the graded functions.
+settings. `make all` runs the toy model, SAEs, victims and placeholder features. `make reproduce` = `sync`, `all`,
+`test`. `make real-features`, `make adv-train` and `make dev-analysis` run the real attacks on dev. `make confirmatory`
+needs the final, committed prereg.md.

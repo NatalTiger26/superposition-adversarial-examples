@@ -78,6 +78,19 @@ def check_real_features(repo):
     return len(found) == len(folders), f"results for {', '.join(found) or 'neither attack'}"
 
 
+def check_sae_fidelity(repo, bar=0.85):
+    """(passed, detail): on both real attacks' dev runs, does the h2 SAE explain at least `bar` of the variance?"""
+    values = {}
+    for name in ["fgsm", "diffusion"]:
+        path = repo / "results" / "attack_features" / name / "settings.json"
+        if path.exists():
+            values[name] = json.loads(path.read_text()).get("h2_fidelity_attacked")
+    if len(values) < 2 or None in values.values():
+        return False, "needs both real attack runs"
+    detail = ", ".join(f"{name} {value:.3f}" for name, value in values.items())
+    return min(values.values()) >= bar, f"h2 on attacked images: {detail} (bar {bar})"
+
+
 def check_prereg_final(repo):
     """(passed, detail): has prereg.md dropped the DRAFT label from its first lines?"""
     first_lines = (repo / "prereg.md").read_text().splitlines()[:5]
@@ -102,9 +115,10 @@ def check_ai_use_reviewed(repo):
 
 # name -> (what it checks, function). A task or milestone refers to a check by name.
 CHECKS = {
-    "notebook_functions": ("Graded functions written in the notebook", check_notebook_functions),
-    "src_functions": ("Graded functions pasted into src/attacks.py", check_src_functions),
+    "notebook_functions": ("Notebook exercise functions written", check_notebook_functions),
+    "src_functions": ("Exercise functions in src/attacks.py", check_src_functions),
     "real_features": ("Real attack-feature results exist", check_real_features),
+    "sae_fidelity": ("SAE still good on attacked images", check_sae_fidelity),
     "prereg_final": ("prereg.md is final", check_prereg_final),
     "study_items": ("Labelling item set exists", check_study_items),
     "ai_use_reviewed": ("Every AI-written file has a reviewer", check_ai_use_reviewed),

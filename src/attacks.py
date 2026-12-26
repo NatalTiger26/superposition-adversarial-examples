@@ -1,62 +1,77 @@
 """Attacks, the diffusion defense and their evaluation, from the assigned notebook.
 
-GRADED FUNCTIONS ARE STUBS. `targeted_fgsm`, `attack_predictor` and
-`defense_predictor` are the notebook's three graded TODO functions. The course
-requires the students to write them, so they are NOT implemented here. Each
-one raises NotImplementedError until Ajay pastes in his own notebook version.
-The same applies to `targeted_pgd` (iterated FGSM, optional for H5).
-
-How to paste: copy the body of your notebook function into the stub below and
-delete the `raise` line. The only difference from the notebook is that the
-networks (`victim`, `denoiser`, `noisy_classifier`) are function arguments here
-instead of notebook globals. They keep the same names, so the body works
-unchanged. Passing the networks in lets the same code attack the retrained
-victims (H4, H5) and the CNN.
+The notebook's three implementation exercises are written here:
+`targeted_fgsm` (Task 2), `attack_predictor` (Task 3) and `defense_predictor`
+(Task 5), plus `targeted_pgd` (iterated FGSM, for the PGD variant of H5). Each
+follows the notebook's equation line by line. The notebook cells 13, 20 and 32
+hold the same code with the networks as notebook globals. Here the networks
+(`victim`, `denoiser`, `noisy_classifier`) are function arguments instead, so the
+same code can attack the retrained victims (H4, H5) and the CNN.
 
 The other functions (`diffusion_attack`, `defense_init`, `purify`,
 `evaluate_defense`, `attack_metrics`) are given code from the notebook, with
 the networks passed in the same way.
 
-`random_sign_perturbation` is NOT an attack. It is a placeholder that lets the
-pipeline run end to end before the real attacks exist.
+`random_sign_perturbation` is NOT an attack. It is a placeholder that was used to
+test the pipeline before the real attacks existed.
 """
 
 import numpy as np
 import pandas as pd
 import torch
-import torch.nn.functional as F  # noqa: F401  (used by the pasted graded functions)
+import torch.nn.functional as F
 
 from src.diffusion import a, b, ddim, device, extract, forward_noise, gaussian_like  # noqa: F401
 from src.models import accuracy
 
-GRADED_MESSAGE = "Ajay implements this from the notebook"
-
 
 # ---------------------------------------------------------------------------
-# Graded functions: stubs only. Do not implement them here.
+# The notebook's implementation exercises (Tasks 2, 3 and 5) and PGD.
 # ---------------------------------------------------------------------------
+
+def log_prob_of(logits, labels):
+    """Sum over the batch of log p(label | image), one chosen label per image.
+
+    Summing (not averaging) keeps each image's gradient at full size: the images are
+    independent, so the gradient of the sum with respect to image i is just the
+    gradient of its own log probability (notebook Task 2 hint).
+
+    Args:
+        logits: (B, 10). labels: long tensor (B,).
+
+    Returns:
+        scalar tensor.
+    """
+    log_probs = F.log_softmax(logits, dim=1)                # (B, 10)
+    return log_probs.gather(1, labels[:, None]).sum()       # pick column labels[i] in row i, then sum
+
 
 def targeted_fgsm(x, target, eta, victim):
-    """GRADED (notebook Task 2). Targeted FGSM. Ajay pastes his own version here.
+    """Targeted FGSM (notebook Task 2): x_adv = clip(x + eta * sign(grad_x log p_V(target | x))).
+
+    The plus sign moves the image UP the target's log probability, toward the wrong class.
 
     Args:
         x: clean images, shape (B, 64), pixels in [-1, 1].
         target: wrong target labels, long tensor (B,).
-        eta: step size (float). eta = 0 must return x unchanged.
+        eta: step size (float). eta = 0 returns x unchanged.
         victim: function images (B, 64) -> logits (B, 10). The notebook victim is
             `load_all().victim`.
 
     Returns:
         adversarial images, shape (B, 64), clipped to [-1, 1] and detached.
     """
-    raise NotImplementedError(GRADED_MESSAGE)
+    x_in = x.detach().clone().requires_grad_(True)
+    objective = log_prob_of(victim(x_in), target)
+    (gradient,) = torch.autograd.grad(objective, x_in)     # (B, 64); network weights are not updated
+    return (x_in + eta * gradient.sign()).clamp(-1, 1).detach()
 
 
 def targeted_pgd(x, target, eta, steps, step_size, victim):
-    """Optional, for the PGD variant of H5. Iterated targeted FGSM in an L-inf ball.
+    """Iterated targeted FGSM in an L-infinity ball of radius eta around x (for the PGD variant of H5).
 
-    This is a working equivalent of the graded FGSM, so it is also left for Ajay
-    to write (CLAUDE.md, hard rule 1).
+    Each step is one targeted FGSM step of size `step_size`, then a projection back
+    into the ball (every pixel within eta of the clean pixel) and into [-1, 1].
 
     Args:
         x: clean images (B, 64) in [-1, 1].
@@ -69,14 +84,23 @@ def targeted_pgd(x, target, eta, steps, step_size, victim):
     Returns:
         adversarial images (B, 64), within eta of x, clipped to [-1, 1], detached.
     """
-    raise NotImplementedError(GRADED_MESSAGE)
+    x = x.detach()
+    x_adv = x.clone()
+    for _ in range(steps):
+        x_adv = targeted_fgsm(x_adv, target, step_size, victim)
+        x_adv = torch.min(torch.max(x_adv, x - eta), x + eta)  # back into the ball around x
+        x_adv = x_adv.clamp(-1, 1)
+    return x_adv
 
 
 def attack_predictor(target, w, victim, denoiser):
-    """GRADED (notebook Task 3). Guided noise prediction for the diffusion attack.
+    """Guided noise prediction for the diffusion attack (notebook Task 3).
 
-    Ajay pastes his own version here. It returns a function `predict_eps(xt, t)`
-    to pass to `ddim`. With w = 0 that function must equal the plain denoiser.
+    eps_attack = eps_theta(x_t, t) - w * b_t * grad_{x_t} log p_V(target | x0_hat), where
+    x0_hat = clip((x_t - b_t * eps_theta(x_t, t)) / a_t) is the denoiser's clean-image estimate.
+    The gradient goes through x0_hat AND the denoiser back to x_t (so the noise prediction is
+    not detached before the gradient). The minus sign turns a score correction into a noise
+    correction (score ~ -eps / b_t), so it still increases the target's probability.
 
     Args:
         target: wrong target labels, long tensor (B,).
@@ -86,15 +110,28 @@ def attack_predictor(target, w, victim, denoiser):
 
     Returns:
         predict_eps: function (x_t (B, 64), t (B,) long) -> corrected noise (B, 64), detached.
+        With w = 0 it is the plain denoiser.
     """
-    raise NotImplementedError(GRADED_MESSAGE)
+    def predict_eps(xt, t):
+        if w == 0:
+            return denoiser(xt, t)
+        with torch.enable_grad():  # ddim runs under no_grad, so turn gradients back on here
+            xt = xt.detach().requires_grad_(True)
+            ep = denoiser(xt, t)
+            x0 = ((xt - extract(b, t) * ep) / extract(a, t)).clamp(-1, 1)
+            objective = log_prob_of(victim(x0), target)
+            (gradient,) = torch.autograd.grad(objective, xt)   # with respect to x_t, not x0
+            return (ep - w * extract(b, t) * gradient).detach()
+    return predict_eps
 
 
 def defense_predictor(guessed_label, w, denoiser, noisy_classifier):
-    """GRADED (notebook Task 5). Classifier-guided noise prediction for the defense.
+    """Classifier-guided noise prediction for the defense (notebook Task 5).
 
-    Ajay pastes his own version here. It steers purification toward the class
-    guessed by the noisy classifier, never toward the true label.
+    eps_defense = eps_theta(x_t, t) - w * b_t * grad_{x_t} log p_C(guessed | x_t, t).
+    The noisy classifier C takes the noisy image directly, so no clean-image estimate is
+    needed and the denoiser needs no gradient. It steers toward the class GUESSED by C,
+    never toward the true label.
 
     Args:
         guessed_label: long tensor (B,), from `defense_init`.
@@ -104,8 +141,19 @@ def defense_predictor(guessed_label, w, denoiser, noisy_classifier):
 
     Returns:
         predict_eps: function (x_t (B, 64), t (B,) long) -> corrected noise (B, 64), detached.
+        With w = 0 it is the plain denoiser.
     """
-    raise NotImplementedError(GRADED_MESSAGE)
+    def predict_eps(xt, t):
+        if w == 0:
+            return denoiser(xt, t)
+        with torch.enable_grad():
+            xt = xt.detach().requires_grad_(True)
+            with torch.no_grad():
+                ep = denoiser(xt, t)
+            objective = log_prob_of(noisy_classifier(xt, t), guessed_label)
+            (gradient,) = torch.autograd.grad(objective, xt)
+            return (ep - w * extract(b, t) * gradient).detach()
+    return predict_eps
 
 
 # ---------------------------------------------------------------------------
@@ -114,9 +162,6 @@ def defense_predictor(guessed_label, w, denoiser, noisy_classifier):
 
 def diffusion_attack(x, target, start, w, victim, denoiser, seed=100):
     """Noise the images to `start`, then denoise with the guided predictor (notebook cell 22).
-
-    Calls the graded `attack_predictor`, so it raises NotImplementedError until
-    that function is pasted in.
 
     Args:
         x: clean images (B, 64). target: wrong targets (B,).
@@ -162,9 +207,6 @@ def defense_init(received, start, noisy_classifier, seed=199):
 
 def purify(received, start, w, denoiser, noisy_classifier):
     """Plain (w = 0) or guided purification (notebook cell 34).
-
-    Calls the graded `defense_predictor`, so it raises NotImplementedError until
-    that function is pasted in.
 
     Args:
         received: images (B, 64). start: noise level (int). w: guidance weight (float).

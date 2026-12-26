@@ -14,11 +14,11 @@ placeholder:             # NOT an attack: random +/-eta per pixel, for testing t
   match_rmse: 0.3
   seed: 0
   sweep: [0.05, 0.1, 0.2, 0.3, 0.4, 0.5]
-fgsm:                    # needs targeted_fgsm (Ajay's code) in src/attacks.py
-  eta: 0.3               # used unless --eta, --match-rmse or --match-diffusion is given
+fgsm:                    # targeted_fgsm in src/attacks.py
+  eta: 0.28              # frozen on dev (docs/FROZEN_SETTINGS.md); --match-diffusion re-derives it
   sweep: [0.05, 0.1, 0.2, 0.3, 0.4, 0.5]
-diffusion:               # needs attack_predictor (Ajay's code) in src/attacks.py
-  start: 20              # replace with the frozen notebook settings
-  w: 4
+diffusion:               # attack_predictor in src/attacks.py
+  start: 15              # frozen on dev (docs/FROZEN_SETTINGS.md, notebook cell 30)
+  w: 8
   seed: 100
   sweep: [0, 1, 2, 4, 8] # guidance weights at the same start

@@ -1,5 +1,6 @@
 {
   "attack": "placeholder",
+  "split": "dev",
   "placeholder_not_an_attack": true,
   "strength": 0.365,
   "strength_meaning": "eta",

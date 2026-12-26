@@ -1,0 +1,10 @@
+# Exploratory reliability study of the H4 superposition measures (experiments/measure_reliability.py).
+# Victim types and training recipe as in configs/victims.yaml; more seeds, two SAE sizes, two SAE seeds.
+widths: [32, 64, 128, 256, 512]
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+l1: {width: 64, weight: 0.03}
+train: {epochs: 100, batch: 64, lr: 0.001}
+sae_ks: [8, 16]
+sae_seeds: [0, 1]
+multiplier: 4
+min_freq: 0.01
