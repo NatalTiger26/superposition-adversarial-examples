@@ -1,5 +1,5 @@
 # Every target runs on a laptop CPU in minutes. Results go to results/, model files to checkpoints/ (gitignored).
-.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis cnn-features figures
+.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis cnn-features figures robustness
 
 sync:
 	uv sync
@@ -84,3 +84,7 @@ study-analysis:
 # Summary figures for the report and slides -> results/figures/dev/ (add --split holdout after make confirmatory)
 figures:
 	uv run python experiments/report_figures.py
+
+# Dev H1-H3 rerun with SAE seeds 0-2 and diffusion noise seeds 101-104 -> results/robustness/ (about 1 min)
+robustness:
+	uv run python experiments/robustness_checks.py

@@ -526,6 +526,16 @@ attacks, on dev), every H1 to H3 effect with its interval for the MLP and the CN
 per victim. `--split holdout` reads `results/confirmatory/` once the holdout run exists. Each effect in fig 2 has
 its own panel because the effects are on different scales (counts of features vs fractions of images).
 
+## experiments/robustness_checks.py (`make robustness`, dev only)
+
+Reruns the dev pipeline (diffusion attack, FGSM re-matched to its RMSE, `hypotheses.py`) once per variant, each
+with one seed changed: the SAE seed (1, 2; prereg's robustness check) or the diffusion starting-noise seed (101 to
+104). It writes a temporary config per variant into `results/robustness/<variant>/` and collects every decision
+in one table. On dev, every H1 to H3 decision is the same in all 7 variants.
+
+**Q: Why rerun FGSM for each noise seed?** The diffusion attack's RMSE changes a little with the noise, and the
+comparison is defined at matched RMSE, so FGSM's eta is re-matched each time.
+
 ## experiments/make_study_items.py and study/label.html (human study items)
 
 Reruns the frozen attacks on the **dev** batch and picks 50 diffusion and 30 FGSM joint successes and 40 clean

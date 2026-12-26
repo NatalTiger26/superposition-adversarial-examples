@@ -43,6 +43,9 @@ secondary, flagged as unreliable.
 | H3 diffusion: top-2 − random_active | +0.60 [0.53, 0.68] | supported |
 | H3 FGSM − diffusion | −0.04 [−0.14, 0.06] | no difference |
 
+Robustness (`results/robustness/`): every H1 to H3 decision above is unchanged with SAE seeds 1 and 2 and with
+diffusion noise seeds 101 to 104.
+
 Reading: FGSM changes about one more feature than the diffusion attack does at the same pixel budget (H1).
 There is no sign that the features each attack pushes up differ in how class-selective they are, or in how much
 they interfere with others (H2). Resetting just the top 2 changed features undoes the attack far better than

@@ -82,7 +82,8 @@ vulnerability, 25 models; `results/toy/`). This supports the premise where super
 On dev, FGSM switches about one more feature on or off than the diffusion attack (H1), but the features each
 attack pushes up are equally target-specific and equally entangled with the target's features (H2: no
 difference). Both attacks act through a handful of features: resetting the 2 most-changed ones undoes 77% (FGSM)
-and 92% (diffusion) of attacks, against 19% and 32% for 2 random active features (H3, `results/figures/dev/fig3_causal.png`).
+and 92% (diffusion) of attacks, against 19% and 32% for 2 random active features (H3, `results/figures/dev/fig3_causal.png`). Every H1 to H3
+decision is the same with SAE seeds 1 and 2 and with four other diffusion noise seeds (`results/robustness/`).
 
 **CNN replication (dev, exploratory).** On a small CNN with a convolutional SAE the same pattern holds: FGSM
 changes more (position, feature) values (+6.6 switched [5.1, 8.0]), H2 shows no difference, and resetting the top 2
