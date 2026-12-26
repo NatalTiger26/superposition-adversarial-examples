@@ -120,10 +120,37 @@ robustness to the diffusion attack from 0.11 to 0.76, although no diffusion exam
 SAE-free participation ratio per width moved the other way (0.075 → 0.098), so "less superposition" depends on
 the measure. H5 needs no holdout images and was run before the prereg was final, so it is reported as exploratory.
 
-### 3.5 Human study `[after the study]`
+### 3.5 Human study: do people still see the original digit?
 
-120 dev items (50 diffusion, 30 FGSM, 40 clean), labelled blind by N annotators. Accuracy on the original digit,
-rate of the target digit, Fleiss' κ per condition (`results/study/`).
+An attack only counts as adversarial if the image still shows the original digit. So far the SVM has judged that.
+Here we ask people. Three annotators each labelled the same 120 dev images (50 diffusion, 30 FGSM, 40 clean), in a
+shuffled order, choosing a digit or "unclear". The page did not say that some images were altered. All 80 attacked
+images are joint successes: the victim predicts the target and the SVM still predicts the original digit. The study
+is descriptive and exploratory, as stated in `prereg.md`.
+
+| Images | Original digit | Target digit | Unclear | Fleiss' κ |
+|---|---|---|---|---|
+| Clean (40) | 0.83 [0.73, 0.91] | – | 0.04 [0.01, 0.08] | 0.74 |
+| FGSM (30) | 0.62 [0.48, 0.77] | 0.07 [0.02, 0.12] | 0.11 [0.04, 0.20] | 0.60 |
+| Diffusion (50) | 0.52 [0.40, 0.64] | 0.20 [0.11, 0.30] | 0.06 [0.03, 0.10] | 0.63 |
+
+Values are shares of answers, with 95% bootstrap intervals over images (`results/study/`). Agreement over all
+images is κ = 0.66.
+
+- **People recognise the original digit less often in attacked images than in clean ones.** Clean images are not
+  read perfectly either (0.83), because 8×8 digits are hard to read, so 0.83 and not 1 is the fair reference.
+- **The SVM is a generous judge.** It accepted all 80 attacked images, but people gave the original digit in only
+  52% (diffusion) and 62% (FGSM) of answers. Joint success as measured with the SVM therefore probably overstates
+  how often an attack keeps the digit.
+- **Some diffusion images look like the target digit to people.** At least two of the three annotators chose the
+  target for 11 of 50 diffusion images and for none of the 30 FGSM images. For those 11, the edit seems to have
+  changed the digit itself, so the victim's answer is arguably not a mistake.
+- **We do not claim that either attack preserves the digit better.** The intervals for the original digit overlap.
+
+**Limits.** Three annotators from our own circle, few images per condition, and only attacks that had already passed
+the SVM, so these rates do not describe all attacks. The intervals resample images, not annotators. Two files we first received
+had not been produced by the labelling page; we rejected them before any analysis, and those two annotators then
+labelled the images on the page.
 
 ### 3.6 Defense (notebook Task 5)
 
