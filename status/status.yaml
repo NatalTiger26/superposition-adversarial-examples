@@ -16,7 +16,7 @@
 #           When the check passes, the task shows as done even if `state` was not updated.
 #   link    optional file to read for the task
 
-updated: "Sat 26 Dec, 13:00 IST"
+updated: "Sat 26 Dec, 23:18 IST"
 
 people:
   A: Ajay
@@ -113,9 +113,9 @@ tasks:
     title: Recruit 3-5 annotators (urgent)
     owner: S
     day: 2026-12-26
-    state: todo
+    state: done
     link: study/INVITE.md
-    note: Message drafted by CC in study/INVITE.md; attach study/label.html. Labels back by Sun 27.
+    note: Three annotators labelled all 120 images on 26 Dec.
   - id: s_hosting
     title: Plan labelling-app hosting
     owner: CC
@@ -230,9 +230,10 @@ tasks:
     title: Close human study (Fleiss' kappa)
     owner: S
     day: 2026-12-27
-    state: todo
+    state: done
     needs: [s_items, s_recruit]
-    note: Send study/label.html to the annotators; returned CSVs go in study/labels/, then make study-analysis.
+    link: results/study/README.md
+    note: Three annotators, 360 answers, Fleiss' kappa 0.66 overall. Report section 3.5 drafted by CC for Sarthak to rewrite.
   - id: s_fresh
     title: Fresh-clone reproduce, submission notebook
     owner: S
