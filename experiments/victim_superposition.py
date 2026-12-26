@@ -117,8 +117,8 @@ Rerun with `make victims`._
 
 Victims: 64 -> 96 -> width -> 10, trained on the notebook's training images with Adam and cross-entropy (our recipe;
 the notebook victim's recipe is not given), plus an L1 activation penalty on h2 at width 64. One TopK SAE per victim
-on h2 (dictionary 4x width, k = 8). Robustness to the two attacks is NOT measured here: that needs the attack
-functions and is the next step (H4).
+on h2 (dictionary 4x width, k = 8). Robustness to the two attacks is NOT measured here: that is done by
+`experiments/h4_robustness.py` (H4).
 
 - `superposition_score`: mean squared cosine between SAE decoder directions of features active on at least 1% of
   training images. Higher = frequent features share directions more.
