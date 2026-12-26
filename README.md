@@ -38,8 +38,10 @@ dev-batch numbers (200 images): see [`docs/DEV_RESULTS.md`](docs/DEV_RESULTS.md)
   with the target's features.
 - **H3 supported on dev.** Resetting the 2 most-changed features undoes 77% (FGSM) and 92% (diffusion) of attacks,
   against 19% and 32% for 2 random active features.
-- **H4 contradicted on dev.** This is driven entirely by the L1-penalty victims; among standard victims the trend
-  goes the predicted way but is tangled with width.
+- **H4 contradicted on dev** (on the SAE superposition score). This is driven entirely by the L1-penalty victims;
+  among standard victims the trend goes the predicted way but is tangled with width. For the holdout, the
+  pre-committed reliability rule picked the participation ratio per width instead (the score's within-type retest
+  was 0.46, below 0.5; `results/measure_reliability/`).
 - **H5 supported, already seen.** Adversarial training lowers the superposition score (0.080 to 0.062) and also
   makes victims robust to the diffusion attack, which they never trained on. A fresh-seed rerun is part of the
   confirmatory step.

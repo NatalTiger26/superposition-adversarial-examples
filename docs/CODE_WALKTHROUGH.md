@@ -526,8 +526,11 @@ top-wrong-class target (the true class is set to minus infinity before the argma
 attacks at the frozen settings (`frozen_attack_settings`: FGSM's dev-matched eta, the config's diffusion start, w
 and noise seed) and returns 1 minus targeted success. `slope_with_interval` is the OLS slope with a bootstrap over
 victims (1,000, seed 0). `regression` fits D = robustness_FGSM minus robustness_diffusion on the superposition
-measure (`--measure`, open choice 7), plus each attack alone, plus the secondary slope over the 25 standard
-victims only (suggested by the dev data, so reported but never the decision). The figure shows both fits.
+measure, plus each attack alone, plus the secondary slope over the 25 standard victims only (suggested by the dev
+data, so reported but never the decision). The figure shows both fits. The measure: on the holdout it comes from
+`configs/prereg_choices.yaml` (`h4_measure`, now `participation_ratio_per_width`), and the D slope on the secondary
+measure (`h4_secondary_measure`) is added as a "reported" row. On dev it stays `superposition_score` with no secondary
+row, so the dev slope on the new primary is not computed before the prereg is final. `--measure` overrides both.
 `--placeholder --limit 3` tests the pipeline.
 
 **Q: Why the difference D rather than two separate regressions?** H4 predicts an interaction: superposition matters
