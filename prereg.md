@@ -14,7 +14,7 @@
 - **Successful attack.** Targeted hit: the victim predicts the target. Joint success (hit and the SVM still sees the original digit) is reported as a secondary subset.
 - **Pairing.** H1 to H3 compare the two attacks **on the same images**: the primary analysis uses images that both attacks hit (paired per-image differences, `bootstrap_ci`). If fewer than 30 holdout images are hit by both attacks, the primary analysis instead uses each attack's own hit set (unpaired, `bootstrap_diff_ci`), and this is reported.
 - **Uncertainty.** 95% percentile bootstrap intervals, 1,000 resamples, seed 0: `bootstrap_ci` for one sample or paired differences, `bootstrap_diff_ci` for two independent groups (images or trained victims).
-- **Code.** The confirmatory readout is `make confirmatory`: `experiments/attack_features.py --split holdout` for both attacks, then `experiments/hypotheses.py --split holdout` (H1 to H3) and `experiments/h4_robustness.py --split holdout` (H4). Each refuses to touch the holdout until this file is final and committed (`src/prereg.py`).
+- **Code.** The confirmatory readout is `make confirmatory`: `experiments/attack_features.py --split holdout` for both attacks, then `experiments/hypotheses.py --split holdout` (H1 to H3), `experiments/h4_robustness.py --split holdout` (H4) and `experiments/h5_fresh.py` (H5 on fresh seeds). Each refuses to touch the holdout until this file is final and committed (`src/prereg.py`).
 - **Decision language.** For a predicted positive difference: *supported* if the interval lies above 0, *contradicted* if it lies below 0, *inconclusive* otherwise (and the reverse for predicted negative differences). Every hypothesis is reported whatever the outcome.
 
 ## Hypotheses
@@ -51,7 +51,7 @@
 - **Metrics:** `superposition_score` (primary) and `participation_ratio` per width (secondary) at h2.
 - **Test:** `bootstrap_diff_ci(adversarial, standard)` over seeds. All 10 values are also listed.
 - **Decision:** supported if the interval for the superposition-score difference lies below 0. With 5 seeds per group the interval is rough, and the result is described as such.
-- **Status (Proposed): already observed, so not confirmatory.** H5 uses no holdout images (its test is over training seeds), and it was run on 24 Dec, before this file was final: superposition score 0.080 (standard) vs 0.062 (FGSM-trained), difference −0.018 [−0.022, −0.014]; PGD −0.015 [−0.019, −0.011] (`results/victims/h5/`). It is reported as an exploratory result with that date. A fresh confirmatory version would need new training seeds (5 to 9 for both groups), which can be run after this commit (`--seeds` is not implemented yet).
+- **Status (Proposed): already observed, so not confirmatory.** H5 uses no holdout images (its test is over training seeds), and it was run on 24 Dec, before this file was final: superposition score 0.080 (standard) vs 0.062 (FGSM-trained), difference −0.018 [−0.022, −0.014]; PGD −0.015 [−0.019, −0.011] (`results/victims/h5/`). It is reported as an exploratory result with that date. **Confirmatory version (Proposed):** the same test on fresh training seeds 5 to 9 for both groups (`experiments/h5_fresh.py`, part of `make confirmatory`, refuses to run before this file is final). Decision as above.
 
 ## Quality gates (checked on the dev batch before confirmatory runs)
 

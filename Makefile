@@ -76,6 +76,7 @@ confirmatory:
 	uv run python experiments/attack_features.py --attack fgsm --split holdout
 	uv run python experiments/hypotheses.py --split holdout
 	uv run python experiments/h4_robustness.py --split holdout
+	uv run python experiments/h5_fresh.py
 
 # Human study: agreement and accuracy per condition (needs study/labels/ and study/key.csv)
 study-analysis:

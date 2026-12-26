@@ -28,3 +28,28 @@ def test_lower_score_is_supported():
 def test_equal_scores_are_inconclusive():
     summary = h5_analysis.compare(make_table(0.08), ["fgsm"]).set_index("measure")
     assert summary.loc["superposition_score", "decision"] == "inconclusive"
+
+
+def test_fresh_seeds_are_new_and_guarded():
+    from experiments import h5_fresh
+    from src.prereg import prereg_problems
+    assert set(h5_fresh.FRESH_SEEDS).isdisjoint(range(5))  # the seen run used seeds 0 to 4
+    if prereg_problems():
+        import subprocess
+        import sys
+        result = subprocess.run([sys.executable, str(h5_fresh.REPO_ROOT / "experiments" / "h5_fresh.py")],
+                                cwd=h5_fresh.REPO_ROOT, capture_output=True, text=True)
+        assert result.returncode == 1 and "Refusing" in result.stderr
+
+
+def test_train_group_writes_checkpoints_elsewhere(tmp_path, monkeypatch):
+    import yaml
+    from experiments import h5_fresh
+    from src import victims
+    from src.models import load_all
+    monkeypatch.setattr(victims, "CHECKPOINT_DIR", tmp_path)  # never overwrite the real checkpoints
+    config = yaml.safe_load(open(h5_fresh.REPO_ROOT / "configs" / "victims.yaml"))
+    config["train"]["epochs"] = 2
+    rows = h5_fresh.train_group("fgsm", load_all(), config, [5])
+    assert rows[0]["name"] == "adv_fgsm_w64_seed5" and (tmp_path / "adv_fgsm_w64_seed5.pt").exists()
+    assert 0 < rows[0]["superposition_score"] < 1
