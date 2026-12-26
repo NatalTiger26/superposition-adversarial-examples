@@ -14,7 +14,7 @@ the FGSM vs diffusion comparison is seen, even on dev.
 | 2 | SAE k | __K_REC__ | __K_REASON__ |
 | 3 | H2 features | keep "went up" (as written) | it targets the features pushed toward the target |
 | 4 | H3 k and control | keep k = 2 with `random_active` | larger k leaves `random_active` too few features to choose from |
-| 5 | L1 weight | keep 0.03 | __L1_REASON__ |
+| 5 | L1 weight | keep 0.03 | chosen on 23 Dec from accuracy and sparsity only; changing it now would be informed by the dev H4 result |
 | 6 | Minimum both-hit images | keep 30, with the unpaired fallback | it is already a sensible floor; check the hit rates on dev |
 | 7 | H4 superposition measure | __M_REC__ | __M_REASON__ |
 
@@ -45,7 +45,11 @@ code, so at k = 8 the random control would reset most of the same features, and 
 
 ## 5. L1 weight
 
-__L1_SECTION__
+Keep 0.03. It was chosen on 23 Dec (T5.1), before any attack existed, from clean accuracy and sparsity alone:
+zero h2 activations rise from 24% to 61% with no loss of accuracy. 0.1 also keeps accuracy and gives 79% zeros, so
+it is a legitimate stronger variant. But the dev H4 readout (24 Dec) showed that the 5 L1 victims decide the sign of
+the H4 slope. Changing the L1 weight after seeing that would be a choice made with the outcome in view, which is
+exactly what the prereg is meant to prevent. Added 26 Dec.
 
 ## 6. Minimum both-hit images
 

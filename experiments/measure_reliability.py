@@ -166,8 +166,9 @@ choice of measure stays blind to the H4 result. Training images and dev batch on
 
 {n_victims} victims ({len(config['seeds'])} seeds of each H4 victim type, same recipe as `configs/victims.yaml`), each with
 SAEs at k = {config['sae_ks']} and SAE seeds {config['sae_seeds']} (dictionary {config['multiplier']}x width).
-Run on the Plaksha HPC (CPU). The cluster's PyTorch build differs from the laptop's, so the numbers for seeds
-0 to 4 are close to, not identical with, `results/victims/`.
+Run on CPU, with the shards split across machines (the Plaksha HPC was unreachable, so the GPU laptop's CPU and
+the Mac ran them). PyTorch builds differ between machines, so the numbers for seeds 0 to 4 are close to, not
+identical with, `results/victims/`.
 
 How to read `summary.csv`:
 - `retest`: Spearman across victims between SAE seed 0 and seed 1 (1.0 for the SAE-free participation ratio).

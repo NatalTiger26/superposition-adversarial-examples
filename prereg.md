@@ -79,7 +79,7 @@ Choices made after 14:30 on 24 Dec (proposals 2, 5 and 7, and the H4 secondary a
 2. SAE k: 8 (pre-planned, passes the bars) or 16 (better quality, less sparse codes).
 3. H2 on features that went up (as written) or on all top-|dz| features. **Proposed: went up, as written.**
 4. H3 primary k = 2 with `random_active` (as written), or another k. **Proposed: k = 2, as written.**
-5. L1 weight 0.03 for the H4 variant, or 0.1 (stronger).
+5. L1 weight 0.03 for the H4 variant, or 0.1 (stronger). **Proposed: keep 0.03** (chosen on 23 Dec from accuracy and sparsity, before any attack; changing it after the dev H4 readout, where the L1 victims set the slope's sign, would be outcome-driven).
 6. The minimum of 30 both-hit images for the paired analysis. **Proposed: keep 30** (on dev, 140 of 200 images were hit by both, so about 170 of 240 holdout images are expected).
 7. **The superposition measure for H4 (important).** On the dev-batch measurements (`results/victims/superposition.csv`) the candidate measures disagree on the direction of the width effect. From width 32 to 512: the raw `superposition_score` falls (0.087 to 0.061); the score relative to the random-direction baseline 1/d (score × width) rises (2.8 to 31); frequent SAE features per dimension fall (3.5 to 0.3); the participation ratio rises slightly (4.7 to 5.3). The L1 variant is lower than the standard width-64 victims on the raw score and on score × width (0.038 vs 0.080; 2.4 vs 5.1), but higher on frequent features per dimension (2.6 vs 2.0). Pick one primary measure, with a reason, before looking at any robustness numbers. One option: run the H4 regression within width 64 only (standard vs L1, where all measures share the same d), and treat the width sweep as exploratory.
 

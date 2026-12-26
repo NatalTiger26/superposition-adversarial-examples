@@ -2,6 +2,94 @@
 
 Written by Claude Code during unattended runs. Newest run at the top.
 
+## Run: night of 25 to 26 Dec 2026
+
+### Summary
+
+_Written by Claude Code on Sat 26 Dec. Branch `prep/2026-12-24` (pushed, not merged). Everything below uses the
+200-image dev batch, training images or new training seeds. **The 240 holdout images were never used**, notebook
+cells 38 onward were never run, and the notebook's written answers were not touched._
+
+**Your next steps, in order (about 2 hours of your time, then one command):**
+1. **Review and commit `prereg.md`.** Every open choice now has a **Proposed** answer with its reason, and a new
+   section, "What was seen before this file was final", lists honestly what the dev runs showed and when. Change
+   what you disagree with. If you change the H1 metric, the H4 measure or the H4 secondary analysis, change
+   `configs/prereg_choices.yaml` to match: the holdout scripts refuse to run if the two disagree. Then delete the
+   two DRAFT lines and the word DRAFT in the title, commit and push. (`docs/PREREG_DECISIONS.md` has the long
+   reasoning.)
+2. **Confirm the frozen settings** (`docs/FROZEN_SETTINGS.md`: attack start 15, w 8; FGSM eta 0.28; defense t 30,
+   w 4), already in notebook cells 30 and 37.
+3. **`make confirmatory`** (a few minutes: H1 to H3 and H4 on the holdout, H5 on fresh seeds 5 to 9), then
+   `uv run python experiments/report_figures.py --split holdout`. Commit `results/confirmatory/` and
+   `results/figures/holdout/`.
+4. **Notebook:** run cells 38 to 44 (holdout) and write the answers in cells 11, 18, 23, 28, 35 and 45.
+   `docs/NOTEBOOK_ANSWER_NOTES.md` has the dev numbers and points each answer needs, but not the answers.
+5. **Sarthak:** send `study/label.html` to 3 to 5 annotators today (one file, works offline, see `study/README.md`),
+   and do the 24-image blind audit (cell 40) after the prereg commit. **Keep a private copy of `study/key.csv`**
+   (gitignored until the study closes).
+6. Fill "Reviewed by" in `docs/AI_USE.md` as you read each file, and decide when to merge `prep/2026-12-24`.
+
+The re-baselined plan is at the top of `docs/PLAN.md`, and the status page (`status/index.html`) matches it.
+
+**What was done overnight (15 commits, all tests pass: 92 passed, 3 skipped; a fresh clone gives 82 passed,
+9 skipped, because those 9 need checkpoints that `make all` creates):**
+
+| Area | What | Where |
+|---|---|---|
+| Human study | 120 items from dev (50 diffusion and 30 FGSM joint successes, 40 clean, each from a different image), shuffled, anonymised; a single offline labelling page with resume and CSV download. Rerunning the script cannot silently change published items (it compares pixels), and a tracked fingerprint checks the key. | `study/label.html`, `experiments/make_study_items.py` |
+| CNN replication | Both attacks and H1 to H3 on the CNN with a conv SAE (dev). Same pattern as the MLP. | `results/cnn/attack_features/` |
+| Robustness | The dev H1 to H3 readout rerun with SAE seeds 1, 2 and diffusion noise seeds 101 to 104: **every decision identical in all 7 variants**. | `results/robustness/` |
+| On-manifold check | At matched RMSE, diffusion images are closer to real digits than FGSM images. | `results/manifold/` |
+| Prereg | Proposed answers to all 7 choices; frozen values written in; H1 primary = `switched` (proposed); H4 standard-only slope as a labelled secondary analysis; H5 marked "already observed" with a fresh-seed confirmatory version. | `prereg.md`, `configs/prereg_choices.yaml` |
+| H5 on fresh seeds | Guarded script that trains 5 + 5 new width-64 victims (seeds 5 to 9) after the prereg commit. Part of `make confirmatory`. | `experiments/h5_fresh.py` |
+| Figures | 4 summary figures for dev; `--split holdout` for the confirmatory version. | `results/figures/dev/` |
+| Report and talk | Report draft with `[HOLDOUT]` slots (AI-drafted, rewrite in your words); 9-slide plan with likely examiner questions and answers. | `docs/REPORT_DRAFT.md`, `docs/PRESENTATION.md` |
+| Notebook help | The facts each written answer needs (numbers, not answers). | `docs/NOTEBOOK_ANSWER_NOTES.md` |
+| Feature browser | New "attack explorer" view: for each both-hit dev image, the 6 h2 features each attack changed most, linked to the feature cards. | `make site` |
+| Review | A code review of the overnight commits found 3 real problems, all fixed (below). | commit 05f63b0 |
+| Docs | README results section, review checklist, code walkthrough, AI_USE rows for every new file. | |
+
+**Headline dev numbers (exploratory, 95% bootstrap intervals):**
+
+| | MLP (140 both-hit images) | CNN (140 both-hit images) |
+|---|---|---|
+| H1 `switched`, FGSM − diffusion | +0.96 [0.57, 1.33] supported | +6.56 [5.11, 8.02] supported |
+| H1 L0 | +0.56 [0.31, 0.80] supported | +4.26 [3.21, 5.29] supported |
+| H2 selectivity (went up) | −0.004 [−0.071, 0.063] inconclusive | +0.025 [−0.038, 0.088] inconclusive |
+| H2 interference (went up) | +0.005 [−0.004, 0.014] inconclusive | +0.002 [−0.015, 0.018] inconclusive |
+| H3 FGSM, top-2 − random | +0.58 [0.50, 0.65] supported | +0.10 [0.06, 0.15] supported |
+| H3 diffusion, top-2 − random | +0.60 [0.53, 0.68] supported | +0.16 [0.10, 0.22] supported |
+
+- **H4 (30 victims):** slope of D on `superposition_score` +3.81 [0.55, 5.50], **contradicted**. It is driven by the
+  5 L1 victims. Over the 25 standard victims only, −3.09 [−3.59, −2.45], in the predicted direction but tied to width.
+  The standard-only slope is now a **labelled secondary analysis** in the prereg, marked as suggested by the dev
+  data. The holdout primary may well say "contradicted" again, and that is a fine result to report.
+- **H5:** FGSM training lowers `superposition_score` (−0.018 [−0.022, −0.014]) but raises the participation ratio
+  per width. Seen on 24 Dec, so the fresh-seed rerun is the proposed confirmatory test.
+- **On-manifold:** RMSE to the nearest training digit is 0.326 for diffusion images vs 0.350 for FGSM (clean
+  0.266); per-image difference +0.024 [0.020, 0.028].
+
+**Code review findings (fixed in 05f63b0):**
+1. The H1 primary metric and the H4 measure were hard-coded in the scripts. If you changed the prereg, the holdout
+   run would have used the old choice. Now they come from `configs/prereg_choices.yaml`, and the guard checks that
+   file against `prereg.md`.
+2. With `--split holdout`, the H5 figure would have shown the old seeds 0 to 4. It now reads the fresh-seed run.
+3. Losing `study/key.csv` and rerunning the script could have silently replaced the published images. Now it stops
+   if any image would change.
+
+**Not done, and why:**
+- **A dry run of `make confirmatory` with dev images in place of the holdout** (in a scratch copy with the guard
+  switched off) was blocked by the auto-mode safety check, and I did not work around it. Instead, I read the
+  holdout code paths and fixed what the review found. The first real run is yours. If a script fails, the
+  error names the problem, and each step writes its files only after it has finished computing. A failed step can
+be rerun after a fix: the prereg commit stays the evidence, so record the fix under "Deviations".
+- **MNIST:** no-go. It needs a network download (CLAUDE.md rule 10), and the CNN replication already covers the
+  scale-up. Kaggle was not used: everything here runs in minutes on a CPU.
+- **HPC:** still unreachable over SSH since 24 Dec 14:50 ("Error reading SSH protocol banner"). Its 20
+  reliability shards cannot be downloaded, so the study was rerun on the GPU laptop and the Mac.
+
+**Reliability study (choices 2 and 7):** running on the GPU laptop (shards 0 to 9) and the Mac (shards 10 to 19); results to follow in this report.
+
 ## Run: night of 22 to 23 Dec 2026
 
 ### Summary
