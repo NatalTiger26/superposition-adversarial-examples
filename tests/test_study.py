@@ -16,8 +16,28 @@ def write_items(path, n):
             writer.writerow([f"item_{i:03d}", f"images/item_{i:03d}.png"])
 
 
-def test_empty_item_set_is_allowed():
-    assert app.load_items(app.ITEMS_PATH) == []  # the tracked file has a header and no rows yet
+def test_empty_item_set_is_allowed(tmp_path):
+    write_items(tmp_path / "items.csv", 0)
+    assert app.load_items(tmp_path / "items.csv") == []
+
+
+def test_tracked_item_set_has_120_items_with_images():
+    items = app.load_items(app.ITEMS_PATH)
+    assert len(items) == 120
+    assert all(item["image"].exists() for item in items)
+
+
+def test_study_items_are_disjoint_and_counted():
+    import numpy as np
+    from experiments import make_study_items
+    rng = np.random.default_rng(0)
+    diffusion_ok = rng.random(200) < 0.55
+    fgsm_ok = rng.random(200) < 0.52
+    chosen = make_study_items.choose_items(diffusion_ok, fgsm_ok, rng)
+    assert {name: len(p) for name, p in chosen.items()} == make_study_items.COUNTS
+    everything = np.concatenate(list(chosen.values()))
+    assert len(set(everything)) == len(everything)  # no dev image used twice
+    assert diffusion_ok[chosen["diffusion"]].all() and fgsm_ok[chosen["fgsm"]].all()
 
 
 def test_queue_is_a_fixed_shuffle_per_annotator(tmp_path):

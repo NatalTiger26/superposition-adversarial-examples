@@ -1,23 +1,29 @@
-# Human study: blind labelling (skeleton)
+# Human study: blind labelling
 
-`study/app.py` shows annotators one 8×8 digit at a time and records the digit they see (0 to 9) or "unclear".
-It is a skeleton. **The item set is empty until the real attacks exist.**
+Annotators see one 8×8 digit at a time and record the digit they see (0 to 9) or "unclear". The question: do
+people still see the **original** digit in an adversarial example (where the victim sees the target)?
 
-## Files
+## The item set (built, dev images only)
+
+`uv run python experiments/make_study_items.py` reruns the frozen attacks on the dev batch and picks
+**50 diffusion and 30 FGSM joint successes and 40 clean images**, each from a different dev image, in a random order
+with neutral ids (`item_001` ...). It never uses the holdout.
 
 | File | What | Tracked? |
 |---|---|---|
 | `items.csv` | `item_id,image`: one row per image shown. Nothing else, so the app cannot leak the condition | yes |
-| `images/` | the 8×8 PNGs named in `items.csv` | your choice |
-| `key.csv` (to create) | `item_id,condition,original_label,target`: the answer key. The app never reads it. Do not show it to annotators | yes, after the study |
-| `labels/<annotator>.csv` | `time,annotator,item_id,label,seconds`, appended on every click | no (gitignored: classmates' answers stay local) |
+| `images/` | the 8×8 PNGs named in `items.csv` | yes |
+| `label.html` | **one offline page with all 120 images embedded**: send this file to annotators | yes |
+| `label_template.html` | the page before the images are filled in | yes |
+| `key.csv` | `item_id,condition,label,target,image_index`: the answer key. Never show it | no, until the study closes (the script regenerates the same key) |
+| `labels/<annotator>.csv` | `time,annotator,item_id,label,seconds` | no (classmates' answers stay local) |
 
-## Filling the item set (after the real attacks exist)
+## Collecting labels: the easy way (no server)
 
-Plan in `docs/PLAN.md`: about 50 diffusion, 30 FGSM and 40 clean dev images. For each image, save it with
-`plt.imsave(path, image.reshape(8, 8).numpy(), cmap="gray_r", vmin=-1, vmax=1)` and give it a neutral id such as
-`item_017`, so the id does not reveal the condition. Write `items.csv` and `key.csv` from the same loop.
-Draw the item ids in a random order so that the condition cannot be guessed from the number.
+Send `study/label.html` to each annotator (email, chat, USB). They open it in any browser, type their name, label,
+and press **Download my answers**, which saves `<name>.csv`. Progress survives a reload (it is kept in their browser).
+Put each returned file in `study/labels/`, then run `make study-analysis` (Fleiss' κ, accuracy, target rate per
+condition, with bootstrap intervals over items).
 
 ## Running
 
@@ -30,5 +36,4 @@ The app listens on this computer only (127.0.0.1). To collect labels from other 
 shared machine or temporarily use `launch(share=True)`, and tell annotators what is recorded (their name, their
 answers and the time per item). Gradio's usage analytics are switched off in `build_app`.
 
-Agreement (Fleiss' κ) and the accuracy of annotators against the original labels are computed after the study
-from `labels/` and `key.csv`. That analysis is not written yet.
+Both ways write the same CSV columns, so `make study-analysis` reads either.

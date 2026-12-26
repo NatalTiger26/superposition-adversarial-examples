@@ -16,7 +16,7 @@
 #           When the check passes, the task shows as done even if `state` was not updated.
 #   link    optional file to read for the task
 
-updated: "Fri 25 Dec, 03:45 IST"
+updated: "Sat 26 Dec, 06:40 IST"
 
 people:
   A: Ajay
@@ -117,10 +117,11 @@ tasks:
     note: For 25 to 27 Dec.
   - id: s_hosting
     title: Plan labelling-app hosting
-    owner: S
-    day: 2026-12-24
-    state: todo
+    owner: CC
+    day: 2026-12-26
+    state: done
     link: study/README.md
+    note: No hosting needed - study/label.html is a single offline page that downloads each annotator's CSV.
   - id: s_own
     title: Read and explain the 3 functions
     owner: S
@@ -178,12 +179,13 @@ tasks:
     needs: [prereg_final]
     note: The 24 images are holdout attacks (notebook cell 40), so they wait for the prereg commit.
   - id: s_items
-    title: Build item set, send link
-    owner: S
-    day: 2026-12-25
-    state: todo
-    needs: [realfeat, s_recruit, s_hosting]
+    title: Build item set (120 dev images)
+    owner: CC
+    day: 2026-12-26
+    state: done
+    needs: [realfeat]
     check: study_items
+    note: Done by CC overnight. Send study/label.html to annotators (offline page, no hosting needed); returned CSVs go in study/labels/.
   - id: s_cnn
     title: Both attacks on the CNN (dev)
     owner: S

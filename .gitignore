@@ -237,3 +237,6 @@ wandb/
 study/labels/
 # macOS
 .DS_Store
+# The study's answer key stays out of git until the study has closed (regenerate with
+# `uv run python experiments/make_study_items.py`, seed 0, which gives the same key).
+study/key.csv

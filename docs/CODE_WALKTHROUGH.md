@@ -501,6 +501,21 @@ measure (`--measure`, open choice 7), plus each attack alone. `--placeholder --l
 **Q: Why the difference D rather than two separate regressions?** H4 predicts an interaction: superposition matters
 for FGSM but not for diffusion. The slope of the difference is that interaction in one number.
 
+## experiments/make_study_items.py and study/label.html (human study items)
+
+Reruns the frozen attacks on the **dev** batch and picks 50 diffusion and 30 FGSM joint successes and 40 clean
+images, each from a different dev image (`choose_items`), shuffled, with neutral ids. Writes `study/items.csv`,
+`study/images/`, the answer key `study/key.csv` (gitignored until the study closes) and `study/label.html`.
+
+`label.html` is `label_template.html` with the 120 images embedded as data URIs: one file, no server. Each annotator
+gets a fixed shuffled order from their name, progress stays in their browser, and **Download my answers** saves the
+same CSV columns as the Gradio app.
+
+**Q: Why only joint successes?** The study asks whether people still see the original digit in an adversarial
+example. An attacked image that does not fool the victim, or that the SVM reads as the target, is not one.
+
+**Q: Why disjoint images?** If someone saw the clean 3 and then the attacked 3, the first would prime the second.
+
 ## experiments/human_study.py (`make study-analysis`)
 
 Reads `study/labels/*.csv` and the answer key `study/key.csv` (item_id, condition, label, target). `per_item` counts
