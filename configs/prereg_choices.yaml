@@ -2,4 +2,5 @@
 # src/prereg.py refuses a holdout run if they disagree (so a prereg edit cannot silently diverge from the code).
 h1_primary: switched                 # H1 primary breadth metric: switched or l0 (the other is secondary)
 h4_measure: superposition_score      # H4 superposition measure: a column of results/victims/superposition.csv
+h4_secondary_measure: participation_ratio_per_width   # reported alongside, never the decision
 h4_standard_only_secondary: true     # H4: also report the slope over the standard victims only (secondary)

@@ -84,8 +84,11 @@ def test_choice_mismatches_are_caught():
 - **Superposition (per victim):** `superposition_score(...)` (primary), and `participation_ratio` (secondary).
 ### H5. Training
 """
-    agree = {"h1_primary": "l0", "h4_measure": "superposition_score", "h4_standard_only_secondary": False}
+    agree = {"h1_primary": "l0", "h4_measure": "superposition_score",
+             "h4_secondary_measure": "participation_ratio_per_width", "h4_standard_only_secondary": False}
     assert choice_problems(text, agree) == []
     assert len(choice_problems(text, {**agree, "h1_primary": "switched"})) == 1
-    assert len(choice_problems(text, {**agree, "h4_measure": "participation_ratio_per_width"})) == 1
+    # Swapping the measures without editing the prereg breaks both the primary and the secondary match.
+    assert len(choice_problems(text, {**agree, "h4_measure": "participation_ratio_per_width",
+                                      "h4_secondary_measure": "superposition_score"})) == 2
     assert len(choice_problems(text, {**agree, "h4_standard_only_secondary": True})) == 1

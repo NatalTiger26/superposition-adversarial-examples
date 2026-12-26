@@ -124,8 +124,13 @@ def slope_with_interval(x, y):
     return float(slope), float(np.percentile(slopes, 2.5)), float(np.percentile(slopes, 97.5))
 
 
-def regression(table, measure):
-    """The H4 test and the two per-attack slopes.
+def regression(table, measure, secondary_measure=None):
+    """The H4 test and the two per-attack slopes, plus the D slope on the secondary measure if one is given.
+
+    Args:
+        table: one row per victim with D, both robustness columns, l1 and the measure columns.
+        measure: the primary superposition measure (column name).
+        secondary_measure: the prereg's secondary measure (column name), or None.
 
     Returns:
         DataFrame with one row per outcome: slope, interval and (for D) the decision.
@@ -146,6 +151,12 @@ def regression(table, measure):
         rows.append({"outcome": "D", "victims": "standard only (secondary)", "measure": measure,
                      "n_victims": len(standard), "slope": slope, "ci_low": low, "ci_high": high,
                      "decision": "reported (suggested by dev data)"})
+    # prereg.md H4: the secondary superposition measure is reported alongside, never used as the decision.
+    if secondary_measure and secondary_measure != measure:
+        slope, low, high = slope_with_interval(table[secondary_measure], table["D"])
+        rows.append({"outcome": "D", "victims": "all", "measure": f"{secondary_measure} (secondary)",
+                     "n_victims": len(table), "slope": slope, "ci_low": low, "ci_high": high,
+                     "decision": "reported (secondary measure)"})
     return pd.DataFrame(rows)
 
 
@@ -197,6 +208,7 @@ def main():
     setup_style()
 
     m = load_all()
+    secondary = load_choices()["h4_secondary_measure"]
     indices = m.holdout_idx if args.split == "holdout" else m.dev_idx
     measures = pd.read_csv(REPO_ROOT / "results" / "victims" / "superposition.csv").set_index("name")
     names = [victims.victim_name(width, seed, l1) for width, l1 in victim_settings(config) for seed in config["seeds"]]
@@ -208,6 +220,8 @@ def main():
             row = {"name": name, "width": width, "l1": l1, "n_images": len(x),
                    **attack_victim(model, m, x, target, settings, args.placeholder),
                    args.measure: measures.loc[name, args.measure]}
+            if secondary in measures.columns and secondary != args.measure:
+                row[secondary] = measures.loc[name, secondary]
             row["D"] = row["robustness_fgsm"] - row["robustness_diffusion"]
             rows.append(row)
             print(f"{name}: {len(x)} images, robustness FGSM {row['robustness_fgsm']:.3f}, "
@@ -217,7 +231,7 @@ def main():
                  f"(or --placeholder to test the pipeline).")
 
     table = pd.DataFrame(rows)
-    result = regression(table, args.measure)
+    result = regression(table, args.measure, secondary if secondary in table.columns else None)
     table.to_csv(out / "per_victim.csv", index=False)
     result.to_csv(out / "regression.csv", index=False)
     title = {"placeholder": "PLACEHOLDER (random noise, not an attack)", "dev": "H4 on the dev batch (exploratory)",

@@ -68,3 +68,14 @@ def test_holdout_refused_while_prereg_is_draft(tmp_path):
     result = subprocess.run([sys.executable, str(SCRIPT), "--split", "holdout", "--out", str(tmp_path)],
                             cwd=REPO_ROOT, capture_output=True, text=True)
     assert result.returncode == 1 and "Refusing to use the holdout" in result.stderr
+
+
+def test_secondary_measure_is_reported_not_decided():
+    x = np.linspace(0.05, 0.1, 30)
+    table = pd.DataFrame({"score": x, "pr": 1 - x, "robustness_fgsm": 1 - 5 * x, "robustness_diffusion": np.full(30, 0.2),
+                          "l1": [0.0] * 30})
+    table["D"] = table["robustness_fgsm"] - table["robustness_diffusion"]
+    result = h4_robustness.regression(table, "score", "pr")
+    row = result[result["measure"] == "pr (secondary)"].iloc[0]
+    assert row["slope"] > 0 and row["decision"] == "reported (secondary measure)"
+    assert result.loc[0, "measure"] == "score" and result.loc[0, "decision"] == "supported"

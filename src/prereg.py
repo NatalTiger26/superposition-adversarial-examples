@@ -17,7 +17,8 @@ CHOICES_PATH = Path("configs") / "prereg_choices.yaml"
 
 
 def load_choices(repo_root=REPO_ROOT):
-    """The analysis choices from configs/prereg_choices.yaml (dict: h1_primary, h4_measure, h4_standard_only_secondary)."""
+    """The analysis choices from configs/prereg_choices.yaml (dict: h1_primary, h4_measure, h4_secondary_measure,
+    h4_standard_only_secondary)."""
     return yaml.safe_load((Path(repo_root) / CHOICES_PATH).read_text())
 
 
@@ -49,10 +50,13 @@ def choice_problems(text, choices):
     # H4: the measure named before "(primary)" on the "Superposition (per victim)" line.
     h4 = section(text, "### H4", "### H5")
     lines = [line for line in h4.splitlines() if "**Superposition (per victim)" in line]
-    primary_part = lines[0].split("(primary)")[0] if lines else ""
-    base = "participation_ratio" if choices["h4_measure"].startswith("participation_ratio") else choices["h4_measure"]
-    if base not in primary_part:
-        problems.append(f"H4 primary measure in prereg.md does not match h4_measure = {choices['h4_measure']}")
+    primary_part, _, secondary_part = lines[0].partition("(primary)") if lines else ("", "", "")
+    for key, part, role in [("h4_measure", primary_part, "primary"),
+                            ("h4_secondary_measure", secondary_part, "secondary")]:
+        # The prereg names `participation_ratio` in prose ("divided by the width"), so match on that base name.
+        base = "participation_ratio" if choices[key].startswith("participation_ratio") else choices[key]
+        if base not in part:
+            problems.append(f"H4 {role} measure in prereg.md does not match {key} = {choices[key]}")
     if ("standard victims only" in h4) != bool(choices["h4_standard_only_secondary"]):
         problems.append("H4 standard-only secondary analysis: prereg.md and h4_standard_only_secondary disagree")
     return problems
