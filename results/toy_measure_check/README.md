@@ -4,16 +4,25 @@
 
 In the toy model (20 sparse features, 5 hidden dimensions, 5 seeds per sparsity) superposition is known:
 `features_per_dimension` rises with sparsity. Here is the participation ratio of the hidden activations per width,
-on each model's own inputs.
+the SAE superposition score (TopK, dictionary 20, k = 2) and the true score on the real feature directions,
+each on the model's own inputs (means over 5 seeds).
 
-|   sparsity |   features_per_dimension |   pr_per_width |
-|-----------:|-------------------------:|---------------:|
-|       0    |                    1.005 |          0.999 |
-|       0.7  |                    2.019 |          0.999 |
-|       0.9  |                    2.742 |          0.972 |
-|       0.97 |                    3.917 |          0.998 |
-|       0.99 |                    4.821 |          0.993 |
+|   sparsity |   features_per_dimension |   pr_per_width |   sae_score |   true_score |
+|-----------:|-------------------------:|---------------:|------------:|-------------:|
+|       0    |                    1.005 |          0.999 |       0.158 |        0     |
+|       0.7  |                    2.019 |          0.999 |       0.165 |        0.111 |
+|       0.9  |                    2.742 |          0.972 |       0.142 |        0.133 |
+|       0.97 |                    3.917 |          0.998 |       0.149 |        0.147 |
+|       0.99 |                    4.821 |          0.993 |       0.154 |        0.155 |
 
-Spearman correlation across the 25 models: **rho = -0.58** (p = 0.0025). Positive means higher
-`pr_per_width` goes with more superposition, the direction proposed for H4. Caveat: the toy hidden layer is linear
-(no ReLU) and has one layer, unlike the victim's h2.
+Spearman correlation with features per dimension across the 25 models (positive = higher value goes with more
+superposition):
+
+| measure      |   spearman_vs_features_per_dimension |
+|:-------------|-------------------------------------:|
+| pr_per_width |                                -0.58 |
+| sae_score    |                                -0.39 |
+| true_score   |                                 0.97 |
+
+Caveats: the toy hidden layer is linear and has 5 dimensions, unlike the victim's h2; the SAE's k and steps here
+are chosen for the toy, not copied from the victims.

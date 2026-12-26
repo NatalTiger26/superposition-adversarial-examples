@@ -121,8 +121,9 @@ be rerun after a fix: the prereg commit stays the evidence, so record the fix un
   exploratory in the report. All of this is in `docs/PREREG_DECISIONS.md` choice 7.
 - **New evidence (09:30), and my recommendation:** I checked the direction question in the toy model, where
   superposition is known and no robustness number is involved (`results/toy_measure_check/`). `pr_per_width` stays at
-  0.97 to 1.00 while true superposition rises from 1.0 to 4.8 features per dimension: it does not track superposition
-  at all there. So neither candidate is a good H4 measure. **I recommend running H4 as planned (the rule's measure)
+  0.97 to 1.00 while true superposition rises from 1.0 to 4.8 features per dimension, and the SAE score stays at
+  0.14 to 0.17. Only the score on the toy's true feature directions tracks it (Spearman 0.97). So neither practical
+  candidate is validated as an H4 measure. **I recommend running H4 as planned (the rule's measure)
   but reporting it as exploratory, stating both problems.** That is the honest framing, and it is also an easy
   answer to an examiner's question.
 - The same gate flags the width-64 victims in **H5** (score primary there). The participation ratio moves the other

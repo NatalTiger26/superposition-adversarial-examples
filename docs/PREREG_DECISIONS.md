@@ -106,18 +106,21 @@ agrees with the score that wider layers have less superposition. **Caveats Ajay 
    are relatively less robust to FGSM.
 3. The two measures disagree on the L1 victims and on adversarial training (H5): both lower the score but raise
    `pr_per_width`.
-4. **Toy-model check (26 Dec, `results/toy_measure_check/`, no robustness numbers): `pr_per_width` does not track
+4. **Toy-model check (26 Dec, `results/toy_measure_check/`, no robustness numbers): neither practical measure tracks
    known superposition.** In the 25 toy models, true superposition rises from 1.0 to 4.8 features per dimension with
-   sparsity, but `pr_per_width` of the hidden layer stays at 0.97 to 1.00 throughout (Spearman −0.58, the opposite
-   sign, over a tiny range). Once a layer has more features than dimensions, its activations fill every dimension
+   sparsity. The mean squared cosine of the toy's *real* feature directions tracks it (Spearman +0.97). But
+   `pr_per_width` of the hidden layer stays at 0.97 to 1.00 (Spearman −0.58, over a tiny range), and the SAE
+   superposition score (TopK, dictionary 4× width, k = 2) stays at 0.14 to 0.17 (Spearman −0.39): with 20 dictionary
+   directions in 5 dimensions they overlap about as much as random directions would (expected 0.2), whatever the true
+   structure. Once a layer has more features than dimensions, its activations fill every dimension
    whether or not features share them. In the victims the participation ratio is about 5 at every width, so
    `pr_per_width` there mostly measures how wide the layer is relative to what the task needs, not superposition.
    Caveat: the toy hidden layer is linear and the task differs.
 
 **Recommendation after the toy check.** The committed rule still selects `pr_per_width`, and the proposal keeps it so
 the rule is followed as written. But the evidence now says neither candidate is a good H4 measure: the score is
-unreliable within victim types and flagged by the dead-feature gate, and `pr_per_width` does not track superposition
-in the one setting where it is known. **The most honest option is to run H4 as planned with the rule's measure and
+unreliable within victim types and flagged by the dead-feature gate, and in the one setting where superposition is
+known, neither the score nor `pr_per_width` tracks it. **The most honest option is to run H4 as planned with the rule's measure and
 report it as exploratory (not confirmatory), stating both problems.** Ajay decides.
 
 A defensible alternative is to keep the rule's choice but label H4 exploratory in the report, because of caveat 1.
