@@ -26,7 +26,8 @@ cells 38 onward were never run, and the notebook's written answers were not touc
    `results/figures/holdout/`.
 4. **Notebook:** run cells 38 to 44 (holdout) and write the answers in cells 11, 18, 23, 28, 35 and 45.
    `docs/NOTEBOOK_ANSWER_NOTES.md` has the dev numbers and points each answer needs, but not the answers.
-5. **Sarthak:** send `study/label.html` to 3 to 5 annotators today (one file, works offline, see `study/README.md`),
+5. **Sarthak:** send `study/label.html` to 3 to 5 annotators today with the message drafted in `study/INVITE.md`
+   (one file, works offline, see `study/README.md`),
    and do the 24-image blind audit (cell 40) after the prereg commit. **Keep a private copy of `study/key.csv`**
    (gitignored until the study closes).
 6. Fill "Reviewed by" in `docs/AI_USE.md` as you read each file, and decide when to merge `prep/2026-12-24`.
@@ -91,8 +92,12 @@ The re-baselined plan is at the top of `docs/PLAN.md`, and the status page (`sta
   holdout code paths and fixed what the review found. The first real run is yours. If a script fails, the
   error names the problem, and each step writes its files only after it has finished computing. A failed step can
 be rerun after a fix: the prereg commit stays the evidence, so record the fix under "Deviations".
-- **MNIST:** no-go. It needs a network download (CLAUDE.md rule 10), and the CNN replication already covers the
-  scale-up. Kaggle was not used: everything here runs in minutes on a CPU.
+- **Kaggle GPUs: assessed, not used.** No job here benefits from a GPU: every model is a tiny MLP or CNN on 8×8
+  images, the slowest job (the 120-victim reliability study) took about 40 minutes on the Mac's CPU, and on the
+  laptop the GPU sat idle while its CPU was the bottleneck. The only GPU-sized idea, an MNIST scale-up, needs a
+  network data download (CLAUDE.md rule 10) and new code to explain three days before submission, and running on
+  Kaggle would mean uploading the private repo to an outside service. So: no-go, for those reasons.
+- **MNIST:** no-go (above). The CNN replication on digits already serves as the "second architecture" check.
 - **HPC:** still unreachable over SSH since 24 Dec 14:50 ("Error reading SSH protocol banner"). Its 20
   reliability shards cannot be downloaded, so the study was rerun on the GPU laptop and the Mac.
 

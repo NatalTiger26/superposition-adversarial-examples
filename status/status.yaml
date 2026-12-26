@@ -111,9 +111,10 @@ tasks:
   - id: s_recruit
     title: Recruit 3-5 annotators (urgent)
     owner: S
-    day: 2026-12-24
+    day: 2026-12-26
     state: todo
-    note: For 25 to 27 Dec.
+    link: study/INVITE.md
+    note: Message drafted by CC in study/INVITE.md; attach study/label.html. Labels back by Sun 27.
   - id: s_hosting
     title: Plan labelling-app hosting
     owner: CC
