@@ -19,7 +19,8 @@ cells 38 onward were never run, and the notebook's written answers were not touc
    reasoning.)
 2. **Confirm the frozen settings** (`docs/FROZEN_SETTINGS.md`: attack start 15, w 8; FGSM eta 0.28; defense t 30,
    w 4), already in notebook cells 30 and 37.
-3. **`make confirmatory`** (a few minutes: H1 to H3 and H4 on the holdout, H5 on fresh seeds 5 to 9), then
+3. **`make preflight`** (read-only; it should say only that the prereg is DRAFT until you commit it), then
+   **`make confirmatory`** (it runs the pre-flight check first; a few minutes: H1 to H3 and H4 on the holdout, H5 on fresh seeds 5 to 9), then
    `uv run python experiments/report_figures.py --split holdout`. Commit `results/confirmatory/` and
    `results/figures/holdout/`.
 4. **Notebook:** run cells 38 to 44 (holdout) and write the answers in cells 11, 18, 23, 28, 35 and 45.

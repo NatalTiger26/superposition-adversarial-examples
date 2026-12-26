@@ -492,6 +492,16 @@ before the results. An edited but uncommitted prereg has no such timestamp.
 the prereg is prose for people. The check only looks for the chosen name on the "primary" line of each section,
 which is simple to explain and catches the realistic mistake (editing one and not the other).
 
+## experiments/preflight.py (`make preflight`, first step of `make confirmatory`)
+
+Reads files only: no images, no training. `prereg_problems()` says whether the holdout is still blocked;
+`input_problems()` checks that the SAE checkpoints, the 30 H4 victims, their superposition measures and the dev
+FGSM run exist, and that the dev run's eta equals the frozen eta in `configs/features.yaml`. It exits with 1 on any
+problem, so `make confirmatory` stops before starting rather than halfway through.
+
+**Q: Why not just let the scripts fail?** The holdout should be used once. A run that stops after the first two
+steps leaves partial confirmatory files and an awkward story; checking first is cheaper.
+
 ## experiments/hypotheses.py (`make dev-analysis`, `make confirmatory`)
 
 Reads the FGSM and diffusion runs' `per_image.csv`, joins them on image index and applies the prereg rules.

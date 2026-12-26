@@ -1,5 +1,5 @@
 # Every target runs on a laptop CPU in minutes. Results go to results/, model files to checkpoints/ (gitignored).
-.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis cnn-features figures robustness manifold
+.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis cnn-features figures robustness manifold preflight
 
 sync:
 	uv sync
@@ -71,7 +71,11 @@ dev-analysis:
 	uv run python experiments/h4_robustness.py
 
 # CONFIRMATORY, Sat 26 only: every script refuses unless prereg.md is final and committed (src/prereg.py)
-confirmatory:
+# Read-only check that make confirmatory has every input and the prereg is final (touches no images)
+preflight:
+	uv run python experiments/preflight.py
+
+confirmatory: preflight
 	uv run python experiments/attack_features.py --attack diffusion --split holdout
 	uv run python experiments/attack_features.py --attack fgsm --split holdout
 	uv run python experiments/hypotheses.py --split holdout
