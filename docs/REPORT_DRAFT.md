@@ -42,7 +42,7 @@ noisy classifier and SVM judge (`src/models.py`, which reproduces the notebook e
 Of 440 eligible test images, 200 form the **dev batch** (every choice was made on it) and 240 the **holdout**
 (kept for the final tests; see the disclosure in Section 1).
 
-**Attacks** (notebook Tasks 2 to 4). Diffusion attack: noise to t = 15, then 20 DDIM steps with the victim-guided
+**Attacks** (notebook Tasks 2 to 4). Diffusion attack: noise to t = 15, then 15 DDIM steps (one per time index) with the victim-guided
 noise prediction ε − w·b_t·∇ log p(target | x̂₀), w = 8. FGSM: eta = 0.28, chosen so its RMSE matches the diffusion
 attack's (0.238 vs 0.237). Both target the victim's top wrong class. Settings were chosen on dev
 (`docs/FROZEN_SETTINGS.md`): the highest joint success among settings keeping label preservation ≥ 0.75.

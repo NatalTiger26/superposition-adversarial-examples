@@ -17,7 +17,7 @@ Each entry: file or function, date, what was AI-written, who reviewed it. "Copie
 | Project docs and plan (`docs/`, `CLAUDE.md`, `prereg.md` draft) | 2026-12-23 | Drafted with Claude | |
 | `src/diffusion.py` | 2026-12-23 | Copied from the notebook (schedule, `time_features`, `forward_noise`, `extract`, `gaussian_like`, `ddim`). AI-written: `ddim_differentiable` and the docstrings | |
 | `src/models.py` | 2026-12-23 | Notebook setup copied (data, split, `mlp`, SVM, eligible/dev/holdout, `get_batch`). AI-written: `find_code_cell`, `read_weights`, `load_network`, `load_data`, `NotebookSetup`, `load_all` | |
-| `src/attacks.py` | 2026-12-23 | AI-written: the stubs' docstrings (no implementations), `random_sign_perturbation` (placeholder, not an attack), `predict_v`, `predict_ref`. Copied from the notebook with networks as arguments: `diffusion_attack`, `defense_init`, `purify`, `evaluate_defense`, `attack_metrics` | |
+| `src/attacks.py` | 2026-12-23 | The three exercises, `targeted_pgd` and `log_prob_of` have their own row below. AI-written: `random_sign_perturbation` (placeholder, not an attack), `predict_v`, `predict_ref`. Copied from the notebook with networks as arguments: `diffusion_attack`, `defense_init`, `purify`, `evaluate_defense`, `attack_metrics` | |
 | `src/activations.py` | 2026-12-23 | AI-written: `layer_width`, `get_activations`, `run_from_layer`, `collect` | |
 | `src/sae.py` | 2026-12-23 | AI-written: `TopKSAE`, `train_sae`, `resample_dead`, `variance_explained`, `feature_frequency`, `dead_fraction`, `spliced_accuracy`, `save_sae`, `load_sae`, `checkpoint_path` | |
 | `src/metrics.py` | 2026-12-23 | AI-written: `gini`, `breadth`, `selectivity`, `top_changed`, `interference`, `causal_recovery`, `sae_fidelity`, `superposition_score`, `participation_ratio`, `bootstrap_ci`, `bootstrap_diff_ci` | |
@@ -59,6 +59,7 @@ Each entry: file or function, date, what was AI-written, who reviewed it. "Copie
 | `experiments/cnn_attack_features.py`, `tests/test_cnn_features.py`, `make cnn-features` | 2026-12-26 | AI-written (CNN replication of H1-H3 on dev) | |
 | `experiments/make_study_items.py`, `study/label_template.html` / `study/label.html` (offline labelling page), the study item set, study README and tests | 2026-12-26 | AI-written | |
 | `experiments/human_vs_features.py`, `tests/test_human_vs_features.py`, `make human-features`, `results/human_vs_features/` | 2026-12-27 | AI-written and AI-run (post hoc, dev only) | |
+| `docs/REHEARSAL.md` (reading order, line notes, mock questions), `docs/SUBMISSION_CHECKLIST.md` | 2026-12-27 | AI-written for the authors to prepare with | |
 | `docs/DEV_RESULTS.md` | 2026-12-24 | AI-written summary of the dev results | |
 | `experiments/h5_analysis.py`, `tests/test_h5.py`, `make adv-train` running PGD and H5 | 2026-12-24 | AI-written | |
 | `docs/REVIEW_CHECKLIST.md`, `docs/PLAN.md` (re-baselined) | 2026-12-24 | AI-written | |
