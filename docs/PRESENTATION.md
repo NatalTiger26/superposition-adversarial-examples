@@ -1,42 +1,55 @@
 # 10-minute presentation: plan, speaker notes and likely questions
 
-> Drafted by Claude Code on 26 Dec 2026 (disclosed in `docs/AI_USE.md`). Numbers are **dev** (exploratory) until
-> the holdout run; replace them with the holdout numbers before presenting. Figures: `results/figures/dev/` (rerun
-> `make figures` and `uv run python experiments/report_figures.py --split holdout` after `make confirmatory`).
+> Drafted by Claude Code on 26 Dec 2026 (disclosed in `docs/AI_USE.md`). Updated on 27 Dec with the
+> holdout results. H1 to H5 numbers are from the confirmatory run; everything marked dev is exploratory. Figures: `results/figures/holdout/`
+> and `results/figures/dev/`. Use the **dev** `fig1_examples.png`: the holdout one shows images from Sarthak's blind check.
 
-## Slides (about 1 minute each, 9 slides)
+## Slides (10 minutes in total, so under 1 minute each)
 
-A draft deck built from this plan (10 slides: H4 and H5 split, dev numbers, HOLDOUT tags, speaker notes; plus a backup slide on the
+A draft deck built from this plan (11 slides: H4 and H5 split, holdout numbers, a MNIST slide, speaker notes; plus backup slides on H3 in detail and on the
 superposition measures) is in Ajay's
 Claude account, private: https://claude.ai/artifact/VX6fbTnCbExE9KEFuKqCms. AI-drafted, disclosed in `docs/AI_USE.md`.
 
 | # | Slide | Show | Say (one or two sentences) | Who |
 |---|---|---|---|---|
 | 1 | Title + question | title, one-line question | "Two attacks that fool the same digit classifier by the same amount of pixel change. Do they work the same way inside the network?" | A |
-| 2 | The two attacks | `fig1_examples.png` | FGSM = one signed gradient step. Diffusion attack = guide a diffusion model's denoising with the victim's gradient, so the image stays closer to real digits. Same RMSE (0.24), same targets; the SVM still sees the original digit. | A |
+| 2 | The two attacks | `fig1_examples.png` (dev) | FGSM = one signed gradient step. Diffusion attack = guide a diffusion model's denoising with the victim's gradient, so the image stays closer to real digits. Same RMSE (0.24), same targets; the SVM still sees the original digit. | A |
 | 3 | Notebook results | sweep table, defense table (`docs/FROZEN_SETTINGS.md`) | Settings chosen on dev: start 15, w 8 → joint success 0.55; FGSM at matched RMSE 0.52. Defense: guided purification recovers 70%, but simply classifying the noisy image recovers 80%. | S |
 | 4 | Why superposition | `results/toy/figures/vulnerability_vs_superposition.png` | In the toy model, the sparser the features, the more of them share neurons, and an attack that never touches the target feature moves it 24× more (ρ = 0.98). | S |
 | 5 | How we look inside | diagram: image → victim h2 → SAE (256 features, 8 active) | A TopK SAE turns the 64 neurons into sparse features; it explains 95% of the variance on clean and ≥ 86% on attacked activations. dz = features(attacked) − features(clean). | A |
-| 6 | H1 to H3 | `fig2_hypotheses.png` (MLP rows) | FGSM changes about one more feature (H1); H2 is inconclusive and depends on which SAE was trained, so we claim nothing from it; both attacks act through ~2 features that matter causally (H3). H1 and H3 also hold on the CNN, across SAE / noise seeds and on a second computer. | A |
-| 7 | H3 detail | `fig3_causal.png` | Resetting the 2 most-changed features undoes 77% (FGSM) and 92% (diffusion) of attacks, vs 19% / 32% for 2 random active ones. | S |
-| 7b | What it means (new, 27 Dec) | `fig5_generality.png` | Same result for 20 SAEs and 10 more victims. But at equal hidden change FGSM no longer switches more features, and both attacks mostly use the same 2 features: resetting the other attack's features works almost as well. | A |
-| 8 | H4 and H5 | `results/h4/.../d_vs_superposition.png`, `fig4_h5.png` | H4 is exploratory (no validated measure of superposition). On dev it came out the opposite way, driven entirely by the L1 victims; how superposition is changed matters more than the score. Adversarial training lowers the score and transfers robustness to the diffusion attack (0.11 → 0.76). | A |
-| 9 | Takeaways + honesty | three bullets | At the same pixel change the diffusion attack pushes the hidden layer less far, but through mostly the same features. People often did not see the original digit (52% diffusion, 62% FGSM, 83% clean), so the SVM is a generous judge. Pre-registered, dev/holdout split, negative results reported. AI-written code disclosed (`docs/AI_USE.md`). | S |
+| 6 | H1 to H3 | `fig2_hypotheses.png` (MLP rows) | Holdout, 240 images: FGSM switches 1.2 more features (H1, supported). H2 is inconclusive and depends on which SAE was trained, so we claim nothing from it. Resetting the top 2 features beats random ones for both attacks (H3, supported). On dev, H1 and H3 also hold on the CNN, across SAE / noise seeds and on a second computer. | A |
+| Backup | H3 detail | `fig3_causal.png` | Holdout: resetting the 2 most-changed features undoes 71% (FGSM) and 91% (diffusion) of attacks, vs 24% / 38% for 2 random active ones. Dev was a little higher (77% / 92%). | S |
+| 7 | What it means (new, 27 Dec) | `fig5_generality.png` | Dev only. Same result for 20 SAEs and 10 more victims. But at equal hidden change FGSM no longer switches more features, and both attacks mostly use the same 2 features: resetting the other attack's features works almost as well. | A |
+| 7b | Does it carry over to MNIST? (dev) | `results/mnist/dev/predictions.png` | 5 new CNNs on 28×28 images. Concentration and shared features appear on all 5. H1 does not: FGSM switches about one feature fewer. One quality gate failed by 2 points (FGSM success 48%, gate 50%), so we did not run the final test. | S |
+| 8 | H4 and H5 | `results/h4/confirmatory/figures/d_vs_superposition.png`, `fig4_h5.png` | H4 is exploratory (no validated measure of superposition). Our two measures give opposite slopes on the same victims (−1.2 and +4.4), so we conclude nothing. H5 is supported on fresh seeds: adversarial training lowers the score (0.081 → 0.062) and transfers robustness to the diffusion attack (0.10 → 0.73), but the other measure rises. | A |
+| 9 | Takeaways + honesty | three bullets | Both attacks act through a few, mostly shared features, on the digits and on MNIST (dev). FGSM switches more features on the 8×8 digits, but not on MNIST. People often did not see the original digit (52% diffusion, 62% FGSM, 83% clean), so the SVM is a generous judge. Pre-registered, dev/holdout split, negative results reported. AI-written code disclosed (`docs/AI_USE.md`). | S |
 
 ## Questions we should be ready for (with short answers)
 
 ### About the checks added on 27 Dec (`results/generality/`)
 
 - **Is H1 just because FGSM moves the hidden layer further?** Yes, as far as we can tell. It moves h2 27% further at the same pixel
-  change. After rescaling to equal length the difference is about 0. H1 is true as pre-registered, but it is about size.
+  change. After rescaling to equal length the difference is about 0; a
+  regression leaves a small part (+0.09 to +0.21). H1 is true as pre-registered, but it is about size.
 - **Are the top 2 features special?** Not much beyond holding about half of the change. Moving the whole activation back by the same
-  distance towards clean undoes 71% (FGSM) and 94% (diffusion), against 75% and 94% for the 2 features. The random control moves less.
+  progress towards clean undoes 71% (FGSM) and 94% (diffusion), against 75% and 94% for the 2 features. The random control moves less.
 - **Do both attacks use the same features?** Mostly: 1.25 of the top 2 are shared, and resetting the other attack's features undoes 68% and
   90%. Much of this comes from the digit pair: another image with the same original and target digit gives 63% and 84%.
 - **Does it hold on another architecture?** On 5 CNNs, yes: H1 falls from +4.9 to +0.4 at equal hidden change, and the attacks share 4.0 of
   their top 8 values. The CNN attack is more spread out: resetting 8 of 2,048 values undoes 36% (FGSM) and 66% (diffusion).
-- **Did you choose these checks after seeing results?** The first set was fixed before the run. The equal-size and same-distance
+- **Did you choose these checks after seeing results?** The first set was fixed before the run. The equal-size and same-progress
   checks came later, and the results page marks them.
+
+### About MNIST and the H5 check (27 Dec, afternoon)
+
+- **Why was the final MNIST test not run?** We fixed quality gates in advance. FGSM fooled one of the 5 victims on 48% of dev images, below the 50% gate, and our rule was to stop. Lowering the gate
+  after seeing the results would have defeated its purpose.
+- **H1 reverses on MNIST. Is H1 wrong?** H1 is confirmed for the 8×8 victim and does not generalise. On MNIST the dev sweep chose stronger guidance for the diffusion attack, and FGSM no longer pushes the
+  hidden layer further (0.98 times, against 1.27). We changed the data, victim, denoiser and guidance together, so we cannot say which one matters.
+- **What does carry over?** Resetting 2 features undoes about 60% of attacks, against 7% to 19% for random ones, and the two attacks share features. Both on 5 of 5 victims.
+- **Is H5 caused by worse SAEs in one group?** That is not needed to explain it. With smaller dictionaries both groups pass the quality gates, and the score still falls by 0.017 [0.015, 0.018], close to the 0.018 with
+  the original size.
+- **Why keep MNIST images flat?** All attack and feature code takes flat images. The CNN and the U-Net reshape them inside, so nothing else had to change.
 
 ### About the notebook code
 
@@ -84,9 +97,15 @@ Claude account, private: https://claude.ai/artifact/VX6fbTnCbExE9KEFuKqCms. AI-d
   88% dead features, which our own quality gate flags. We say openly that the direction of the measure was written
   down late, and that in the toy model, where superposition is known, neither the participation ratio nor the SAE
   score tracks it (only the true feature directions do), so we report H4 as exploratory, decided before the holdout run.
-- **Why was H4 contradicted?** The L1 victims have the lowest superposition score and are the only ones more
-  robust to diffusion than FGSM. Among standard victims the trend goes the predicted way, but there it is tangled
-  with width. So the score alone does not capture what matters.
+- **H4's primary slope is negative, as predicted. Why don't you claim it?** The other measure gives the opposite sign on the same
+  victims. The 5 L1 victims are the only ones more robust to diffusion than to FGSM. They have a low score but a high participation
+  ratio, so they pull the two slopes in opposite directions. Among the standard victims the slope is −0.44, but there the measure
+  mostly follows width.
+- **Did the holdout agree with dev?** Yes for H1, H2, H3 and H5. H3 was smaller (FGSM 0.47 against 0.58) and H1 larger (1.19
+  against 0.96). H4 changed from "contradicted" to "supported" only because the primary measure changed, by a rule written before
+  the reliability results. Each measure gives the same sign on dev and holdout: the score goes against H4, the participation ratio with it.
+- **How often did you run the holdout?** Our analysis ran once, on 27 Dec, after the prereg was on GitHub. The accidental notebook run is a
+  separate question below.
 - **Did people still see the original digit?** Three annotators, 120 dev images: 83% of answers on clean images, 62% on
   FGSM, 52% on diffusion (`results/study/`). For 11 of 50 diffusion images most annotators saw the *target* digit, so
   those edits arguably changed the digit. All 80 attacked images had passed the SVM.
@@ -106,5 +125,6 @@ Claude account, private: https://claude.ai/artifact/VX6fbTnCbExE9KEFuKqCms. AI-d
 
 - [ ] Each person can explain `src/attacks.py` line by line without notes.
 - [ ] Each person can open `experiments/hypotheses.py` and say how a decision is made (`decide`, `compare`).
-- [ ] Holdout numbers replace dev numbers on slides 3, 6, 7, 8.
+- [x] Holdout numbers on slides 6, 7 and 8 (27 Dec).
+- [ ] Slide 3: add the notebook's holdout numbers after running cells 38 to 44.
 - [ ] Time a full run-through: under 10 minutes.

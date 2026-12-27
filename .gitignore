@@ -233,9 +233,15 @@ checkpoints/*
 # Exception: the two SAEs the prereg fixes (retraining elsewhere gives a different SAE)
 !checkpoints/sae_h1_k8_x4_seed0.pt
 !checkpoints/sae_h2_k8_x4_seed0.pt
+# The MNIST denoiser (2.3 MB, 15 minutes to train)
+!checkpoints/mnist/
+checkpoints/mnist/*
+!checkpoints/mnist/unet.pt
 results/**/raw/
 logs/
 wandb/
+# MNIST files (not ours to publish; the README says where to get them)
+data/
 # Human-study labels from classmates stay local
 study/labels/
 # macOS

@@ -1,7 +1,8 @@
 # Rehearsal guide
 
 > Written by Claude Code on 27 Dec 2026 (disclosed in `docs/AI_USE.md`). Use it next to the source files. The slide plan and
-> 20 or so other questions are in `docs/PRESENTATION.md`; nothing is repeated here. Numbers are from the dev batch.
+> 20 or so other questions are in `docs/PRESENTATION.md`; nothing is repeated here. Numbers are from the
+> dev batch unless they say holdout.
 
 ## 1. What to read, in what order
 
@@ -73,18 +74,30 @@ directly (it was trained on noisy images), and so the denoiser can stay under `n
 ### `experiments/hypotheses.py`
 
 1. `load_runs`: join the FGSM and diffusion tables on `image_index`, so each row is one image under both attacks.
-2. `run`: count images hit by both. With at least 30 (dev: 140), use paired differences; otherwise compare separate groups.
+2. `run`: count images hit by both. With at least 30 (dev: 140, holdout: 177), use paired differences; otherwise compare separate groups.
 3. `compare`: FGSM minus diffusion per image, drop missing values, then a bootstrap interval for the mean.
 4. `decide`: the whole interval on the predicted side means *supported*, on the other side *contradicted*, across 0
    *inconclusive*.
 5. `h2_overall`: both parts must be supported. One contradicted part makes H2 contradicted.
 6. H3 uses each attack's own hit images, because it asks whether *that* attack can be undone.
 
+### `src/mnist.py` and `experiments/mnist_study.py`
+
+1. `read_idx`: byte 3 of the file is the number of dimensions, then come the sizes as 4-byte big-endian integers, then the pixels.
+2. `load_images`: `/ 127.5 - 1` maps 0..255 to -1..1, the range the noise schedule expects.
+3. `make_mnist_cnn`: 28 → 14 → 7 through two poolings, so 32 × 7 × 7 = 1568 values enter the 128-unit layer we study.
+4. `TinyUNet.forward`: halve the resolution, process, go back up, and join the early features (`torch.cat`) so detail is not lost. The time embedding tells it how noisy the image is.
+5. `train_unet`: pick a random time, add that much noise, predict the noise, mean squared error. The returned weights are a running average.
+6. `study_victim`, M2: `change * size_diffusion / size_fgsm` keeps FGSM's direction and gives it the diffusion attack's length.
+7. `study_victim`, M4: "straight back" keeps only the part of the top-2 edit that points at the clean activation.
+8. `predictions_table`: an interval fully above 0 means supported. M4 needs the whole interval inside ±0.10.
+9. `final_test_problems`: refuses without a committed `prereg_mnist.md`, with changed code, with a failed gate, or after a first run.
+
 ## 3. Mock questions
 
 ### Ajay
 
-1. **What does "inconclusive" mean for H2? Did you show there is no difference?** No. The interval contains 0, so we could not
+1. **What does "inconclusive" mean for H2? Did you show there is no difference?** No. The interval contains 0 on dev and on the holdout, so we could not
    detect one. And H2 is fragile: on a Linux computer the same seed gives a slightly different SAE, and H2
    became partly supported or contradicted in 4 of 7 variants. So we claim nothing from it (`results/platform_check/`).
 2. **Why does the SAE read h2 and not h1?** On attacked images the h1 SAE explains only 0.70 to 0.75 of the variance, below our
@@ -92,20 +105,20 @@ directly (it was trained on noisy images), and so the denoiser can stay under `n
 3. **You keep the SAE's error term in H3. Why?** So the only change is the features we reset. Without it, we would also remove
    everything the SAE failed to reconstruct, and could not tell which one undid the attack.
 4. **Why is `random_active` a harder control than `random`?** Most of the 256 features are 0 in both images, so resetting random
-   ones does nothing (1% to 2% recovery). Active ones really change the activation (19% and 32%).
-5. **Resetting 2 features undoes 92% of diffusion attacks but 77% of FGSM. Is the diffusion attack simpler?** We cannot say. After
-   subtracting the control the two are the same: difference −0.04 [−0.14, 0.06].
+   ones does nothing (1% to 2% recovery on dev). Active ones really change the activation (dev 19% and 32%, holdout 24% and 38%).
+5. **On the holdout, resetting 2 features undoes 91% of diffusion attacks but 71% of FGSM. Is the diffusion attack simpler?** We cannot say. After
+   subtracting the control we could not detect a difference: −0.06 [−0.15, 0.04].
 6. **Why can the SAE seed matter?** The SAE starts from random directions, so its dictionary differs per seed. The H1 to H3
    decisions held for 3 seeds on the Mac (on Linux H1 and H3 held, H2 did not), but the size of H3 for FGSM ranged from
-   0.40 to 0.59 over 20 seeds, with a mean of 0.49. Our main run is near the top of that range.
+   0.39 to 0.59 over 20 seeds, with a mean of 0.49. Our main dev run (0.58) is near the top of that range; the holdout gave 0.47.
 7. **Why resample dead features?** A feature that never wins the TopK gets no gradient and can never recover. Resampling points it
    at something the SAE reconstructs badly.
 8. **How can a participation ratio near 5 come from 64 neurons?** The activations vary mostly along about 5 directions. With 10
    digit classes and an easy task, the layer does not need more.
 9. **Your victims reach 100% training accuracy. Are they overfitted?** They fit the training set fully but still get 99% to 100% on
    dev images. Dev images were chosen as ones the notebook victim gets right, so that number is a little generous.
-10. **Is a slope over 30 victims strong evidence?** No. There are only 6 victim types, and the 5 L1 victims decide the sign. This is
-    one reason H4 is exploratory.
+10. **Is a slope over 30 victims strong evidence?** No. There are only 6 victim types, and the 5 L1 victims weigh heavily. On the holdout
+    our two measures even give opposite signs (−1.24 and +4.44). This is why H4 is exploratory.
 11. **What stops you from running the holdout early?** `require_final_prereg()` stops the scripts while `prereg.md` says DRAFT, has
     uncommitted changes or disagrees with the config. It does not guard the notebook, which is how the accidental run happened.
 
@@ -125,16 +138,29 @@ directly (it was trained on noisy images), and so the denoiser can stay under `n
     the model gains by packing in more of them.
 18. **Why does the defense lose to simply classifying the noisy image?** The guided defense steers towards the noisy classifier's
     guess, so it is limited by that guess, and rebuilding the image adds errors. Recovery is 0.70 against 0.80.
-19. **Does the CNN result prove this is general?** No, and neither do the 10 extra MLP victims, which share the same digits. It is one more small network on the same digits, with one seed. H3 is also
+19. **Do the CNN results prove this is general?** No. MNIST shows it: H3 and the sharing carry over, H1 does not. The 8×8 CNN is not enough either, and neither do the 10 extra MLP victims, which share the same digits. It is one more small network on the same digits, with one seed. H3 is also
     weaker there (+0.10 and +0.16), partly because it resets 2 of 2,048 values.
-20. **What would you do next?** Use a superposition measure checked against known ground truth, a larger dataset, and an attack
-    that knows about the defense.
+20. **What would you do next?** Use a superposition measure checked against known ground truth, run the final MNIST test with gates that suit it (fixed before new
+    victims are trained), and try an attack that knows about the defense.
+
+### Either (the 27 Dec afternoon code)
+
+21. **Did the MNIST SAE see dev or test images?** No. It is trained on activations of the 50,000 training images.
+22. **Why k = 16 and 256 features on MNIST?** With 512 features and k = 8 more than half were dead. We tried the allowed variants, looking only at quality, and one passed on all victims.
+23. **Why extend the attack grid?** Its best point was the corner (start 40, w 16). We extended it once, looking only at attack success, and say so in `prereg_mnist.md`.
+24. **Why does the interval for M1 not cover "no difference between victims"?** It resamples images for one victim. That is why we also ask for 4 of 5 victims.
+25. **Is the U-Net your own?** No, it is the course's `TinyUNet`; we added the reshape for flat images and use our noise schedule.
+26. **FGSM on MNIST looks noisy. Why?** Every pixel moves by the same amount. The black background can only get brighter, so it turns speckled.
+27. **Why average the 3 SAE seeds in the H5 check?** The victims are the independent units. Counting every SAE would make the interval too narrow.
+28. **Would the final MNIST test have rescued H1?** Very unlikely: on dev it was contradicted for 4 of 5 victims.
 
 ## 4. Claims to avoid
 
-- "FGSM is a broader kind of attack." At equal hidden change it does not switch more features.
+- "FGSM is a broader kind of attack." At equal hidden change it switches about as many features.
+- "FGSM changes more features" without "on the 8×8 digits". On MNIST dev it changes fewer.
+- "We confirmed it on MNIST." Those are dev results, and the final test was not run.
 - "The two features are what makes the attack work." They hold about half of the change; other edits of equal progress do as well.
-
+- "H4 was supported." Only on one of two measures, and neither passed our toy-model check.
 - "Diffusion attacks stay on the manifold." We measured *closer* to real digits (0.326 vs 0.350, clean 0.266), not on it.
 - "Adversarial training reduces superposition." Our two measures disagree, and so do published papers.
 - "The attacks preserve the digit." The SVM says so; people often did not.

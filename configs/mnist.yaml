@@ -1,0 +1,14 @@
+# MNIST study (experiments/train_mnist.py, experiments/mnist_study.py)
+victim_seeds: [0, 1, 2, 3, 4]
+victim: {epochs: 5, batch: 128, lr: 0.001}
+unet: {base: 48, steps: 12000, batch: 64, lr: 0.0005, seed: 0}   # channels, steps, batch and lr of the course notebook
+judge: {n_train: 10000, C: 10}       # sklearn SVC on the first 10,000 training images, never used for gradients
+sae: {n_features: 256, k: 16, seed: 0}   # the only variant that passed the gates on all 5 victims (results/mnist/sae_choice.csv)
+images: {dev: 500, test: 1000, seed: 0}
+attack: {start: 40, w: 64, eta: [0.41, 0.405, 0.4, 0.4, 0.405]}   # start and w from the sweep; eta per victim, matched to the diffusion RMSE on dev
+noise_seed: 100                      # starting noise of the diffusion attack, as on the 8x8 digits
+eta_grid_step: 0.005
+# Dev only, victim 0. The best setting of the first grid was its corner (40, 16), so the grid was extended once.
+sweep:
+  - {start: [10, 15, 20, 30, 40], w: [2, 4, 8, 16]}
+  - {start: [40, 50, 60], w: [16, 32, 64]}

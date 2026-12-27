@@ -2,6 +2,107 @@
 
 Written by Claude Code during unattended runs. Newest run at the top.
 
+## MNIST study and H5 check: 27 Dec 2026, from 16:11
+
+_Written by Claude Code. Branch `feature/mnist-2026-12-27`, pushed once at `7acd729`. Later commits are local._
+
+**Short version.** On MNIST, H3 and the shared features carry over to 5 new CNNs, but H1 does not. These are dev results. **The final MNIST test was not run**, because one quality
+gate failed. H5 also holds when both groups' SAEs pass the quality gates.
+
+| Step | Status |
+|---|---|
+| 1 Setup | done; the GPU laptop did not answer, so this Mac's GPU was used |
+| 2 Models | done: 5 CNNs (98.6% to 98.9% on dev), U-Net (15 min), SAEs |
+| 3 Settings on dev | done: start 40, w 64. **Departure from the plan:** the best point of the planned grid was its corner, so the grid was extended once |
+| 4 Gates and predictions | done, but **victim 1 fails a gate**: FGSM success 48.0%, limit 50% |
+| 5 Reviews and push | done |
+| 6 Final MNIST test | **skipped**: the plan allows only SAE changes to pass a gate, and those cannot raise FGSM's success |
+| 7 H5 check | done |
+| 8 Documents and slides | done |
+| 9 Number check | done |
+
+**M1 to M5 on dev** (mean difference per victim, exploratory). Bold = supported.
+
+| | Victim 0 | 1 | 2 | 3 | 4 | Supported |
+|---|---|---|---|---|---|---|
+| M1 FGSM switches more | −0.41 | −1.51 | −1.46 | −0.49 | −1.30 | 0 of 5, contradicted for 4 |
+| M2 mostly size of push | +0.78 | −0.96 | −0.69 | −1.30 | −0.59 | 0 of 5 (needs M1) |
+| M3 top 2 − random, FGSM / diffusion | **+0.33 / +0.56** | **+0.39 / +0.54** | **+0.46 / +0.60** | **+0.35 / +0.54** | **+0.39 / +0.48** | 5 of 5 |
+| M4 top 2 − straight back, FGSM / diffusion | −0.12 / −0.00 | −0.10 / −0.05 | **−0.06 / −0.02** | −0.06 / −0.02 | −0.10 / −0.07 | 1 of 5 |
+| M5 same image − other image, FGSM / diffusion | **+0.44 / +0.34** | **+0.38 / +0.27** | **+0.44 / +0.40** | **+0.39 / +0.35** | **+0.42 / +0.30** | 5 of 5 |
+
+**H5 with equal-quality SAEs** (FGSM-trained − standard, 10 victims per group, exploratory).
+
+| Dictionary size | Score difference | Dead features (standard / FGSM-trained) |
+|---|---|---|
+| 1× | −0.0145 [−0.0161, −0.0131] | 0% / 0% |
+| **2× (main)** | **−0.0167 [−0.0184, −0.0152]** | 12% / 2% |
+| 4× (original) | −0.0182 [−0.0198, −0.0164] | 37% / 20%, fails the gate |
+
+**Reviews.** Every finding was checked first.
+- *Codex, code:* no bug that explains the M1 reversal. Fixed: a gates file with missing victims would have passed the guard; two imported scripts were not frozen; an interrupted
+  final run left no marker. Added: RMSE on the images both attacks hit (FGSM's is larger, 0.30 against 0.28). It noted that H5's groups are paired by seed; pairing barely changes the interval
+  ([−0.0184, −0.0151]), so we only say so. Not fixed: the guard cannot tell if checkpoints changed after the gates were computed.
+- *Antigravity, predictions:* the numbers and rules match the code. Fixed: unclear reason for the SAE choice, undefined words ("contradicted", "same progress"), and the H5 rule was not written out.
+- *Codex, report numbers:* one rounding error (+0.54 is +0.55), and several sentences that claimed too much. Both fixed.
+
+No dev number changed after the fixes, and rerunning the dev study and the H5 check gave identical values.
+
+**Ajay and Sarthak still have to:** see `docs/SUBMISSION_CHECKLIST.md`. The new files to be able to explain are `src/mnist.py`, `experiments/mnist_study.py`, `experiments/train_mnist.py`,
+`experiments/mnist_sae_choice.py`, `experiments/mnist_figure.py` and `experiments/h5_sae_quality.py`. `docs/REHEARSAL.md` has line notes and 8 new questions.
+
+## Holdout run and final documents: 27 Dec 2026, from 15:12
+
+_Written by Claude Code. The prereg and earlier work are on GitHub `main` (PR #5). Everything from the holdout run onwards is only on the
+local branch `local/2026-12-27-holdout`, for Ajay to review._
+
+**Results.** `make confirmatory` ran once, after the final `prereg.md` was on GitHub. No step failed and no setting changed.
+
+| | Holdout | Decision |
+|---|---|---|
+| H1 | +1.19 features [0.84, 1.53] | supported |
+| H2 | selectivity +0.020 [−0.045, 0.085], interference +0.000 [−0.009, 0.010] | inconclusive |
+| H3 | FGSM +0.47 [0.39, 0.54], diffusion +0.53 [0.46, 0.61] | supported |
+| H4 (exploratory) | −1.24 [−1.97, −0.66] on the participation ratio, +4.44 [1.39, 6.04] on the score | "supported" by the written rule, but the measures disagree: no conclusion |
+| H5 (seeds 20 to 24) | score −0.019 [−0.021, −0.017] | supported, for the score only |
+
+**Where the holdout and dev differ.** No H1, H2, H3 or H5 decision changed. H3 is smaller for both attacks and H1 is larger. H4 went from
+"contradicted" to "supported" because the primary measure changed, not because the images did: each measure gives the same sign on both.
+
+**Commits on the local branch**
+- `5a46e1d` holdout results, exactly as the scripts wrote them.
+- `9fe8e75` report, README, slide plan, rehearsal notes, checklist and status.
+- `6981f51` wording fixes after an independent review.
+- The last commit: this report, the corrected label on the old H5 page, and the reproduction text.
+
+**Independent review.** A separate agent reran `cnn_generality.py` on dev for all 5 CNNs. All 180 values matched, and it found no bug that
+changes a number. It checked about 200 numbers in the report. The tables were right, but several sentences were not, and are now fixed:
+- H3's control makes the same *progress* towards clean, not the same distance. At the same edit length, moving straight back does better than the 2 features.
+- H1's difference does not fully disappear: a regression leaves +0.21 [0.14, 0.28] on the 10 victims.
+- The two H5 groups' SAEs differ in dead features (38% and 20%), which could explain part of H5. This is now a stated limit.
+
+The defense numbers (70%, 41%, 80%) are recorded only in `docs/FROZEN_SETTINGS.md`, not in a results file. The agent did not check the cited papers.
+
+**Fresh clone.** `make reproduce-dev` took 19 min 42 s in a new clone of `5a46e1d`. Every number and figure matched, with 113 tests passed and 5 skipped.
+One label differed: the old H5 page lost its "EXPLORATORY" note once the prereg was final. Those seeds were seen earlier, so the script now always
+prints the note. The command does not rerun the reliability studies, the toy measure check or the human-study analyses.
+
+**Slides.** The online deck has the holdout numbers and a new slide on what H1 and H3 mean. It is still private. Slide 3 still needs the
+notebook's own holdout numbers.
+
+**Ajay still has to**
+1. Review this branch, then push and merge it.
+2. Write the notebook answers (cells 11, 18, 23, 28, 35, 45).
+3. After Sarthak's labels, run the notebook to the end and save it with outputs. Then update slide 3.
+4. Rewrite the report in your own words. Read the code and fill in "Reviewed by".
+5. Ask whether the course notebook may be public. Make the repo public on 29 Dec, after the last push, and submit.
+
+**Sarthak still has to**
+1. Label the 24 images (cell 42) **before** opening `results/confirmatory/`, `results/figures/holdout/fig1_examples.png` or cell 44.
+2. Run the tests on Windows, and read `docs/REHEARSAL.md` and the code.
+3. Say whether it is fine that a personal email address is visible in the commit history.
+4. Rewrite report section 3.5.
+
 ## Run: afternoon of 27 Dec 2026 (nothing committed, dev images only)
 
 **What was added**

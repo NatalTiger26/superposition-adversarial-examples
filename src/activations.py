@@ -45,7 +45,9 @@ def get_activations(victim, x, layer):
     Returns:
         activations (B, d_layer). Gradients flow back to x if x requires grad.
     """
-    assert x.ndim == 2 and x.shape[1] == victim[0].in_features, f"expected (B, 64) images, got {tuple(x.shape)}"
+    assert x.ndim == 2, f"expected flat images (B, pixels), got {tuple(x.shape)}"
+    if isinstance(victim[0], nn.Linear):  # the MNIST victim starts with a conv block instead
+        assert x.shape[1] == victim[0].in_features, f"expected {victim[0].in_features} pixels, got {x.shape[1]}"
     acts = victim[:LAYER_END[layer]](x)
     assert acts.shape == (len(x), layer_width(victim, layer))
     return acts

@@ -668,6 +668,27 @@ victim counts once. `generality_figure.py` draws `fig5_generality.png` from `cas
 The same three checks on the 5 CNNs. All 16 channel vectors of an image are laid out in one row, so an edit is again "add a vector".
 `value_edit` resets chosen (position, feature) values, and `run_cnn` does one CNN from attack to table.
 
+## experiments/h5_sae_quality.py
+
+Asks whether H5 depends on dead SAE features. `run_job` loads one of the 20 width-64 victims, trains an SAE with 1, 2 or 4 times
+the layer width and calls `measure` from `victim_superposition.py`. `summarise` averages the 3 SAE seeds per victim first, so the bootstrap is over
+victims, and marks the sizes where both groups pass the gates. The largest passing size (2 times) is the main comparison, a rule written before the run.
+
+## src/mnist.py, experiments/train_mnist.py, experiments/mnist_sae_choice.py
+
+`src/mnist.py` holds what differs on 28 x 28 images. `read_idx` reads MNIST's file format: a small header with the sizes, then one byte per pixel. `load_images`
+gives flat images in [-1, 1] and keeps three separate parts: 50,000 to train, 10,000 for dev, and the test file. `make_mnist_cnn` is a small CNN whose last
+hidden layer sits at the same index as in the MLP, so all feature code works on it unchanged. `TinyUNet` and `ResBlock` are the course's denoiser with a
+reshape at the start and end; `train_unet` is the usual "predict the added noise" loss, and returns a running average of the weights.
+`train_mnist.py` trains everything and keeps finished checkpoints. `mnist_sae_choice.py` picks the SAE size by quality alone.
+
+## experiments/mnist_study.py, experiments/mnist_figure.py
+
+`choose_images` samples images that all 5 victims and the SVM get right. `sweep` picks the attack settings on dev with the notebook's rule. `study_victim` does one
+victim: attack, activations, then the measures. M1 and M2 compare switched features before and after shrinking FGSM's hidden change to the diffusion
+attack's length. M3 and M4 use `causal_recovery` and `edit_results`; M5 uses `cross_results`. `predictions_table` turns the intervals into decisions.
+`final_test_problems` stops the final test if `prereg_mnist.md` or the code has uncommitted changes, or if the test has already run.
+
 ## experiments/effective_features.py
 
 `effective_features(z)` is exp(entropy) of each feature's share of the total activation. `train_l1_sae_codes` trains the paper's

@@ -1,7 +1,8 @@
 """Do the main findings of experiments/generality.py also hold on the CNN victims? (dev, exploratory)
 
 For the 5 CNNs of `make cnn`, each with its own conv SAE, at the last conv layer. The questions were taken over from
-generality.py unchanged and fixed before running:
+generality.py and fixed before running. One difference: all resets here use only the images both attacks hit, while
+generality.py uses each attack's own hit images for H3:
   - H1: features switched, FGSM minus diffusion, at equal pixel change and with FGSM's activation change rescaled to
     the diffusion attack's length;
   - H3: resetting the top k values against moving straight back with the same progress towards clean;
