@@ -19,10 +19,24 @@ Claude account, private: https://claude.ai/artifact/VX6fbTnCbExE9KEFuKqCms. AI-d
 | 5 | How we look inside | diagram: image → victim h2 → SAE (256 features, 8 active) | A TopK SAE turns the 64 neurons into sparse features; it explains 95% of the variance on clean and ≥ 86% on attacked activations. dz = features(attacked) − features(clean). | A |
 | 6 | H1 to H3 | `fig2_hypotheses.png` (MLP rows) | FGSM changes about one more feature (H1); H2 is inconclusive and depends on which SAE was trained, so we claim nothing from it; both attacks act through ~2 features that matter causally (H3). H1 and H3 also hold on the CNN, across SAE / noise seeds and on a second computer. | A |
 | 7 | H3 detail | `fig3_causal.png` | Resetting the 2 most-changed features undoes 77% (FGSM) and 92% (diffusion) of attacks, vs 19% / 32% for 2 random active ones. | S |
+| 7b | What it means (new, 27 Dec) | `fig5_generality.png` | Same result for 20 SAEs and 10 more victims. But at equal hidden change FGSM no longer switches more features, and both attacks mostly use the same 2 features: resetting the other attack's features works almost as well. | A |
 | 8 | H4 and H5 | `results/h4/.../d_vs_superposition.png`, `fig4_h5.png` | H4 is exploratory (no validated measure of superposition). On dev it came out the opposite way, driven entirely by the L1 victims; how superposition is changed matters more than the score. Adversarial training lowers the score and transfers robustness to the diffusion attack (0.11 → 0.76). | A |
-| 9 | Takeaways + honesty | three bullets | Natural adversarial examples change slightly fewer features, of the same kind. People often did not see the original digit (52% diffusion, 62% FGSM, 83% clean), so the SVM is a generous judge. Pre-registered, dev/holdout split, negative results reported. AI-written code disclosed (`docs/AI_USE.md`). | S |
+| 9 | Takeaways + honesty | three bullets | At the same pixel change the diffusion attack pushes the hidden layer less far, but through mostly the same features. People often did not see the original digit (52% diffusion, 62% FGSM, 83% clean), so the SVM is a generous judge. Pre-registered, dev/holdout split, negative results reported. AI-written code disclosed (`docs/AI_USE.md`). | S |
 
 ## Questions we should be ready for (with short answers)
+
+### About the checks added on 27 Dec (`results/generality/`)
+
+- **Is H1 just because FGSM moves the hidden layer further?** Yes, as far as we can tell. It moves h2 27% further at the same pixel
+  change. After rescaling to equal length the difference is about 0. H1 is true as pre-registered, but it is about size.
+- **Are the top 2 features special?** Not much beyond holding about half of the change. Moving the whole activation back by the same
+  distance towards clean undoes 71% (FGSM) and 94% (diffusion), against 75% and 94% for the 2 features. The random control moves less.
+- **Do both attacks use the same features?** Mostly: 1.25 of the top 2 are shared, and resetting the other attack's features undoes 68% and
+  90%. Much of this comes from the digit pair: another image with the same original and target digit gives 63% and 84%.
+- **Does it hold on another architecture?** On 5 CNNs, yes: H1 falls from +4.9 to +0.4 at equal hidden change, and the attacks share 4.0 of
+  their top 8 values. The CNN attack is more spread out: resetting 8 of 2,048 values undoes 36% (FGSM) and 66% (diffusion).
+- **Did you choose these checks after seeing results?** The first set was fixed before the run. The equal-size and same-distance
+  checks came later, and the results page marks them.
 
 ### About the notebook code
 

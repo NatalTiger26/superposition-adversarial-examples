@@ -650,6 +650,30 @@ unfinished. `root_blockers` follows the `needs` chain back to tasks someone can 
 them by who waits on whom. The page is deterministic. Today's column and late tasks are computed by JavaScript in
 the browser, so the file does not change every day. `--check` exits 1 if the file is stale or `status.yaml` is wrong.
 
+## experiments/generality.py
+
+Repeats H1 to H3 for 50 cases: the notebook victim with 20 SAE seeds, and 10 new victims (seeds 40 to 49) with 3 SAE seeds each.
+`run_case` does one case from attack to table: `make_attacks` matches FGSM's and PGD's eta to that victim's diffusion RMSE,
+`feature_metrics` (from `attack_features.py`) gives the H1 and H2 values, and `metrics.causal_recovery` gives H3.
+
+`edit_results` compares edits of the attacked activation. All are "add a vector to a_adv, run the rest of the victim, check the
+prediction": `feature_edit` (top 2 features back to clean), `projection` (only the part of that edit pointing at the clean
+activation), `shrink_edit` (straight back by the same length), noise, and `neuron_edit`. `cross_results` resets the features chosen
+from the *other* attack, or from another image (`pick_partner`). `difference_at_equal_size` is a straight-line fit whose
+intercept is the H1 difference when both attacks move the activation equally far. `summarise` averages the 3 SAE seeds first, so each
+victim counts once. `generality_figure.py` draws `fig5_generality.png` from `cases.csv`.
+
+## experiments/cnn_generality.py
+
+The same three checks on the 5 CNNs. All 16 channel vectors of an image are laid out in one row, so an edit is again "add a vector".
+`value_edit` resets chosen (position, feature) values, and `run_cnn` does one CNN from attack to table.
+
+## experiments/effective_features.py
+
+`effective_features(z)` is exp(entropy) of each feature's share of the total activation. `train_l1_sae_codes` trains the paper's
+kind of SAE (ReLU, tied weights, L1 penalty). `main` first correlates the measure with the known superposition of the 25 toy
+models, and measures the victims only if a variant reaches 0.9. None did, so the victim part has not been run.
+
 ---
 
 ## tests/

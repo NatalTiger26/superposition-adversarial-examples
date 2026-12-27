@@ -96,7 +96,8 @@ directly (it was trained on noisy images), and so the denoiser can stay under `n
 5. **Resetting 2 features undoes 92% of diffusion attacks but 77% of FGSM. Is the diffusion attack simpler?** We cannot say. After
    subtracting the control the two are the same: difference −0.04 [−0.14, 0.06].
 6. **Why can the SAE seed matter?** The SAE starts from random directions, so its dictionary differs per seed. The H1 to H3
-   decisions held for 3 seeds on the Mac (on Linux H1 and H3 held, H2 did not), but the size of H3 fell from about 0.58 to 0.39 for FGSM.
+   decisions held for 3 seeds on the Mac (on Linux H1 and H3 held, H2 did not), but the size of H3 for FGSM ranged from
+   0.40 to 0.59 over 20 seeds, with a mean of 0.49. Our main run is near the top of that range.
 7. **Why resample dead features?** A feature that never wins the TopK gets no gradient and can never recover. Resampling points it
    at something the SAE reconstructs badly.
 8. **How can a participation ratio near 5 come from 64 neurons?** The activations vary mostly along about 5 directions. With 10
@@ -124,12 +125,15 @@ directly (it was trained on noisy images), and so the denoiser can stay under `n
     the model gains by packing in more of them.
 18. **Why does the defense lose to simply classifying the noisy image?** The guided defense steers towards the noisy classifier's
     guess, so it is limited by that guess, and rebuilding the image adds errors. Recovery is 0.70 against 0.80.
-19. **Does the CNN result prove this is general?** No. It is one more small network on the same digits, with one seed. H3 is also
+19. **Does the CNN result prove this is general?** No, and neither do the 10 extra MLP victims, which share the same digits. It is one more small network on the same digits, with one seed. H3 is also
     weaker there (+0.10 and +0.16), partly because it resets 2 of 2,048 values.
 20. **What would you do next?** Use a superposition measure checked against known ground truth, a larger dataset, and an attack
     that knows about the defense.
 
-## 4. Three claims to avoid
+## 4. Claims to avoid
+
+- "FGSM is a broader kind of attack." At equal hidden change it does not switch more features.
+- "The two features are what makes the attack work." They hold about half of the change; other edits of equal progress do as well.
 
 - "Diffusion attacks stay on the manifold." We measured *closer* to real digits (0.326 vs 0.350, clean 0.266), not on it.
 - "Adversarial training reduces superposition." Our two measures disagree, and so do published papers.

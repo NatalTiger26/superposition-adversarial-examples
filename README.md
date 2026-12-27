@@ -33,12 +33,16 @@ The final test on the 240 holdout images runs after `prereg.md` is final (H4 sta
 dev-batch numbers (200 images): see [`docs/DEV_RESULTS.md`](docs/DEV_RESULTS.md) for intervals and caveats.
 
 - **H1 supported on dev.** At the same pixel change (RMSE 0.24), FGSM switches about one more SAE feature on or
-  off than the diffusion attack. This holds on a CNN victim too, and across SAE and noise seeds.
+  off than the diffusion attack. This holds on a CNN victim, for 20 SAE seeds and for 10 newly
+  trained victims. But FGSM also moves the hidden layer 27% further, and at equal hidden change the difference disappears.
 - **H2 inconclusive on dev.** We could not detect a difference in how target-specific the features each attack pushes
   up are, or in how much they overlap with the target's features. This one is fragile: on a second computer the retrained SAE
   differs and the H2 decision changes in 4 of 7 variants ([`results/platform_check/`](results/platform_check/README.md)).
 - **H3 supported on dev.** Resetting the 2 most-changed features undoes 77% (FGSM) and 92% (diffusion) of attacks,
-  against 19% and 32% for 2 random active features.
+  against 19% and 32% for 2 random active features. The two features hold about half of the attack's change; moving the
+  whole activation the same distance back towards clean works almost as well.
+- **Both attacks mostly use the same features (exploratory).** Resetting the other attack's 2 features works almost as well as
+  the attack's own. The attacks also share many features on 5 CNNs ([`results/generality/`](results/generality/README.md)).
 - **H4 contradicted on dev** (on the SAE superposition score). This is driven entirely by the L1-penalty victims;
   among standard victims the trend goes the predicted way but is tangled with width. For the holdout, the
   pre-committed reliability rule picked the participation ratio per width instead (the score's within-type retest
@@ -79,6 +83,8 @@ make dev-analysis    # H1-H3 and H4 on dev (exploratory)
 make adv-train       # H5: adversarial training (FGSM, PGD) and its analysis
 make cnn cnn-features robustness figures site
 make reproduce-dev   # from a fresh clone: every dev result (no holdout), then the tests (~15 min on the Mac; H2 can differ elsewhere, see results/platform_check/)
+make generality      # exploratory: 20 SAE seeds, 10 more victims, PGD and stricter controls (~3 min)
+make effective-features  # exploratory: a third superposition measure, checked in the toy model
 make human-features  # exploratory: do attacks that also fool people look different inside?
 make summary         # one page with every dev decision -> results/summary/dev.md
 make preflight       # read-only: is everything make confirmatory needs in place? (also run by it)

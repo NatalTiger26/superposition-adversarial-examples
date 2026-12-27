@@ -209,6 +209,12 @@ tasks:
     day: 2026-12-27
     state: done
     note: Human-label vs feature comparison (no clear difference), Mac vs Linux check (H2 depends on the trained SAE), number check, rehearsal guide, submission checklist. H5 seed problem found, fix waits on Ajay. See docs/MORNING_REPORT.md.
+  - id: cc_generality
+    title: More SAEs, more victims, stricter controls (dev)
+    owner: CC
+    day: 2026-12-27
+    state: done
+    note: H1 and H3 hold in all 50 cases, but H1 vanishes at equal hidden change and H3 shows concentration only. Both attacks share most of their top features; same pattern on 5 CNNs. A third superposition measure missed its toy-model bar. results/generality/, results/effective_features/.
   - id: holdout
     title: Confirmatory holdout runs H1-H5
     owner: A

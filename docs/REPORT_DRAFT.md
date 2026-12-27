@@ -107,6 +107,25 @@ analysis on a second computer, where rounding differences lead to a different SA
 held in all 7 variants, but H2 did not: it was inconclusive in 3, partly supported in 2 and contradicted in 2
 (`results/platform_check/`). We therefore draw no conclusion from H2: its intervals cover the choice of images, not of SAE.
 
+**Other SAEs, other victims (dev, exploratory, run after the prereg was final).** We repeated H1 to H3 with 20 SAE seeds on the
+same victim and on 10 newly trained victims (`results/generality/`, `results/figures/dev/fig5_generality.png`). H1 and H3 were
+supported in every case. H2 averaged close to zero. The FGSM effect for H3 in the main run (+0.58) is at the top of the range over SAE
+seeds; +0.49 is more typical. Three further checks change how we read these results:
+
+- **H1 reflects a larger push.** At equal pixel change FGSM moves the hidden activation 27% further than the diffusion attack.
+  When FGSM's change is rescaled to the same length, the H1 difference disappears (−0.10 over 20 SAEs, +0.02 over 10 victims). PGD
+  behaves like FGSM. So FGSM is not shown to be a broader *kind* of attack.
+- **H3 shows concentration, not special features.** The top 2 features hold about half of the attack's change. Moving the whole
+  activation back towards clean by the same distance undoes almost as many attacks (on 10 victims 71% against 75% for FGSM, 94% against 94% for
+  diffusion).
+- **The two attacks mostly use the same features.** Of the 2 most-changed features, 1.25 are shared on average. Resetting the
+  *other* attack's 2 features undoes 68% of FGSM and 90% of diffusion attacks, against 74% and 93% with the attack's own (10 victims).
+  Using another image with the same original and target digit still works for 63% and 84%, so the features depend mainly on
+  which digit is turned into which.
+
+On 5 CNNs these three checks give the same picture: the H1 difference falls from +4.9 to +0.4 at equal hidden change, resetting the top 8 values does no better than
+an equal step straight back, and the attacks share 4.0 of their top 8 values (`results/generality/`).
+
 **CNN replication (dev, exploratory).** On a small CNN with a convolutional SAE the same pattern holds: FGSM
 changes more (position, feature) values (+6.6 switched [5.1, 8.0]), H2 is inconclusive, and resetting the top 2
 of 2,048 values beats 2 random ones for both attacks (`results/cnn/attack_features/`).
@@ -179,10 +198,11 @@ the noisy image directly recovers 80%, so purification helps only when an image 
 
 ## 4. Discussion
 
-`[Rewrite after the holdout.]` On dev, the two attacks differ in **how much** of the victim's representation they
-disturb but not in **what kind** of features they push. Both work through a few features that matter causally.
-So we find no sign that "natural" adversarial examples exploit superposition less: they change slightly fewer features,
-of the same kind. The human study adds a caution: some of them are not adversarial at all, because the edit changed the
+`[Rewrite after the holdout.]` On dev, the two attacks differ in **how far** they push the victim's hidden layer, but we found no
+difference in **which** features they push. FGSM switches more features at the same pixel change, and that difference disappears once
+the hidden change is equally large. Both attacks are concentrated in a few features, mostly the same ones, set mainly by which digit is
+turned into which. So we find no sign that "natural" adversarial examples work through a different mechanism inside this network. This says
+nothing direct about superposition itself, which we could not measure reliably. The human study adds a caution: some of them are not adversarial at all, because the edit changed the
 digit people see. The
 controlled-superposition experiment (H4) is dominated by how superposition was varied: an L1 penalty changes
 robustness very differently from changing width, and the superposition score does not separate those effects.
@@ -195,8 +215,10 @@ the participation ratio per width stays near 1 (−0.58) (`results/toy_measure_c
 trained on the same victim rank victims of the same type only weakly alike (Spearman 0.46 over 120 victims), and
 20 of the 30 H4 victims' SAEs have more than 20% dead features. H4 is therefore reported as exploratory, a decision made
 before the holdout run. A better test of H4 would need a superposition measure validated against known ground
-truth first; the entropy-based feature count of Bereska et al. (2025), which they validate in toy models, is a natural
-candidate.
+truth first. We tried the entropy-based feature count of Bereska et al. (2025) on our 25 toy models. With their type of SAE it tracks the
+truth better than our measures (median Spearman 0.81 over 5 SAE seeds) but misses the 0.9 bar we set in advance, and with our TopK SAE it fails
+(−0.30), so we did not apply it to the victims (`results/effective_features/`). Their toy models differ from ours, so this is not a
+failed replication.
 
 **Limitations.** One tiny victim on 8×8 digits (plus a small CNN); a TopK SAE is only one view of the features
 (h1 failed the fidelity bar on attacked images); the superposition measures disagree with each other and neither

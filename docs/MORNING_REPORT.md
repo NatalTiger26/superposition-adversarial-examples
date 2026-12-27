@@ -2,6 +2,27 @@
 
 Written by Claude Code during unattended runs. Newest run at the top.
 
+## Run: afternoon of 27 Dec 2026 (nothing committed, dev images only)
+
+**What was added**
+- `experiments/generality.py`: H1 to H3 on 20 SAE seeds and 10 new victims, PGD, stricter controls, and whether both attacks use the
+  same features. Results and limits: `results/generality/README.md`. Figure: `results/figures/dev/fig5_generality.png`.
+- `experiments/cnn_generality.py`: the main checks again on 5 CNNs, with the same outcome.
+- `experiments/effective_features.py`: a third superposition measure. It missed the bar set in advance, so the victims were not
+  measured (`results/effective_features/README.md`).
+
+**What it changes**
+- H1 and H3 hold in all 50 cases, and H2 averages about zero.
+- H1 disappears when both attacks change the hidden layer equally much, so it is about size, not kind.
+- H3 shows that the attack sits in a few features. It does not show that those features are special beyond that.
+- Both attacks mostly use the same features. The project proposal asked this, and nothing had measured it directly.
+
+**What went wrong on the way.** My first reading of H3 was too strong. A separate review of the code found that its control moved the
+activation less far. The fair control was added and the text corrected. The review also found that one SAE seed was too few for the toy check.
+
+**Not done.** No holdout run, no push, no commit. The pre-registered tests are unchanged, and the holdout will still judge H1 and H3 by
+their original rules, so report these limits next to those decisions.
+
 ## Run: morning of 27 Dec 2026
 
 _Written by Claude Code. Branch `local/2026-12-27`, local only: nothing was pushed. Dev batch only: no holdout script or

@@ -62,6 +62,10 @@ There is no sign that the features each attack pushes up differ in how class-sel
 they interfere with others (H2). Resetting just the top 2 changed features undoes the attack far better than
 resetting 2 random active features, for both attacks equally (H3).
 
+**Added 27 Dec (`results/generality/`):** H1 and H3 hold for 20 SAE seeds and 10 further victims. H1 disappears once both attacks
+change the hidden activation equally much. H3 is nearly matched by moving the whole activation back towards clean by the same
+distance. The two attacks share 1.25 of their top 2 features. The same three patterns appear on 5 CNNs.
+
 ## H4: superposition vs relative robustness (30 victims, dev images)
 
 D = robustness to FGSM − robustness to the diffusion attack, regressed on `superposition_score`.
