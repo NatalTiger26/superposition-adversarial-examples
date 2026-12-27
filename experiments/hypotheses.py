@@ -131,6 +131,7 @@ def run(joined, layer="h2"):
     rows = []
 
     def add(hypothesis, test, predicted, result):
+        """Append one test's row (result: dict from `compare` or `own_hit_set`)."""
         rows.append({"hypothesis": hypothesis, "test": test, "predicted": predicted, **result})
 
     for metric, role in [(H1_PRIMARY, "primary"), (H1_SECONDARY, "secondary")]:

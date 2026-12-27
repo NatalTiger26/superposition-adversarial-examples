@@ -11,18 +11,19 @@ uv sync
 uv run pytest -q
 ```
 
-- [ ] Expected: `61 passed`. (With no SAE checkpoints, e.g. on a fresh clone before `make sae`: `60 passed, 1 skipped`.)
+- [ ] Expected (27 Dec): about 104 passed and 3 skipped. On a fresh clone about 10 are skipped, because they need checkpoints
+      from `make sae`, `make victims` and `make cnn`.
 
 ## 2. Check the hard rules (5 min)
 
 | Check | Command | Expected |
 |---|---|---|
 | Notebook exercises implemented and disclosed | `grep -n "raise NotImplementedError" src/attacks.py` | no lines; `docs/AI_USE.md` lists them as AI-written |
-| Notebook TODOs untouched | open `notebook/project_notebook.ipynb`, cells 13, 20, 32 | still the original TODOs |
-| Every commit is yours | `git log --format='%an <%ae> / %cn' \| sort \| uniq -c` | only Ajay Sharma, noreply address |
+| Notebook exercises filled in | open `notebook/project_notebook.ipynb`, cells 13, 20, 32 | implemented by Claude Code on 24 Dec, same logic as `src/attacks.py` |
+| Every commit is by one of you | `git log --format='%an <%ae>' \| sort \| uniq -c` | only Ajay and Sarthak |
 | No AI trailers | `git log --format=%B \| grep -ciE 'co-authored\|claude'` | `0` |
 | `reference/` not committed | `git ls-files reference \| wc -l` | `0` |
-| Holdout not used | `grep -rn holdout --include='*.py' src experiments site study` | only `src/models.py` (defines the split) and lines saying "holdout not used" |
+| Holdout guarded | `grep -rn require_final_prereg experiments` | called in `attack_features.py`, `h4_robustness.py` and `h5_fresh.py` before any holdout or fresh-seed work |
 
 - [ ] All six pass.
 
@@ -61,7 +62,7 @@ Compare each with the headline numbers in the Summary of `docs/MORNING_REPORT.md
 
 ## 7. Decisions only you can make
 
-These are in `prereg.md` under "Choices" (7 items, each with a **Proposed** answer and its reason). The most
-important one is the **superposition measure for H4**. Read the "What was seen before this file was final" section,
+These are in `prereg.md` under "Choices" (7 items, all settled by Ajay on 27 Dec). The most
+important one is the **superposition measure for H4**, now reported as exploratory. Read the "What was seen before this file was final" section,
 change anything you disagree with, remove the DRAFT lines and commit before any holdout run. Also confirm the frozen
 attack and defense settings (`docs/FROZEN_SETTINGS.md`).

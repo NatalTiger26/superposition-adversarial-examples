@@ -15,7 +15,7 @@ with neutral ids (`item_001` ...). It never uses the holdout.
 | `images/` | the 8×8 PNGs named in `items.csv` | yes |
 | `label.html` | **one offline page with all 120 images embedded**: send this file to annotators | yes |
 | `label_template.html` | the page before the images are filled in | yes |
-| `key.csv` | `item_id,condition,label,target,image_index`: the answer key. Never show it | no, until the study closes. **Keep a private copy.** If lost, rerunning the script recreates it only if all images come out identical (`key.sha256`, tracked, checks it) |
+| `key.csv` | `item_id,condition,label,target,image_index`: the answer key. Never show it to an annotator | yes, since labelling closed (27 Dec). If lost, rerunning the script recreates it only if all images come out identical (`key.sha256`, tracked, checks it) |
 | `labels/<annotator>.csv` | `time,annotator,item_id,label,seconds` | no (classmates' answers stay local) |
 
 ## Collecting labels: the easy way (no server)

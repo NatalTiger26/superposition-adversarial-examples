@@ -113,6 +113,7 @@ def attack_predictor(target, w, victim, denoiser):
         With w = 0 it is the plain denoiser.
     """
     def predict_eps(xt, t):
+        """Noise prediction (B, 64) for x_t (B, 64) at times t (B,), corrected toward the target."""
         if w == 0:
             return denoiser(xt, t)
         with torch.enable_grad():  # ddim runs under no_grad, so turn gradients back on here
@@ -144,6 +145,7 @@ def defense_predictor(guessed_label, w, denoiser, noisy_classifier):
         With w = 0 it is the plain denoiser.
     """
     def predict_eps(xt, t):
+        """Noise prediction (B, 64) for x_t (B, 64) at times t (B,), corrected toward the guessed label."""
         if w == 0:
             return denoiser(xt, t)
         with torch.enable_grad():
@@ -236,6 +238,7 @@ def evaluate_defense(adv, clean, y, target, start, w, m):
 
     # A low-success attack may leave an empty subset. Its recovery fraction is undefined.
     def subset_accuracy(pred):
+        """Accuracy (float) of predictions pred (B,) on the joint successes only."""
         return accuracy(pred[valid], y[valid]) if valid.any().item() else np.nan
 
     plain, guess = purify(adv, start, 0, m.denoiser, m.noisy_classifier)

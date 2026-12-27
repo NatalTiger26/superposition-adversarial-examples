@@ -1,5 +1,5 @@
 # Every target runs on a laptop CPU in minutes. Results go to results/, model files to checkpoints/ (gitignored).
-.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis cnn-features figures robustness manifold preflight reproduce-dev study-items summary toy-measure
+.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis cnn-features figures robustness manifold preflight reproduce-dev study-items summary toy-measure human-features generality effective-features
 
 sync:
 	uv sync
@@ -57,7 +57,7 @@ reproduce: sync all test
 
 # From a fresh clone: every DEV-batch result (no holdout), then the tests. About 20 minutes on a laptop CPU.
 # Afterwards `git status` should show no changed result files.
-reproduce-dev: sync all real-features adv-train dev-analysis cnn cnn-features robustness manifold figures study-items summary test
+reproduce-dev: sync all real-features adv-train dev-analysis cnn cnn-features robustness manifold figures generality effective-features study-items summary test
 
 # Rebuild the human-study items; stops if the published images would change (keeps study/key.csv valid)
 study-items:
@@ -99,6 +99,11 @@ summary:
 study-analysis:
 	uv run python experiments/human_study.py
 
+# Do attacks that keep the digit for people change different features? Joins existing dev tables; needs
+# study/key.csv -> results/human_vs_features/
+human-features:
+	uv run python experiments/human_vs_features.py
+
 # Summary figures for the report and slides -> results/figures/dev/ (add --split holdout after make confirmatory)
 figures:
 	uv run python experiments/report_figures.py
@@ -110,6 +115,16 @@ robustness:
 # Are diffusion images closer to real digits than FGSM's? Two proxies on dev -> results/manifold/
 manifold:
 	uv run python experiments/manifold_check.py
+
+# H1 to H3 with 20 SAE seeds and 10 new victims, plus stricter controls (dev) -> results/generality/, fig5
+generality:
+	uv run python experiments/generality.py
+	uv run python experiments/generality_figure.py
+	uv run python experiments/cnn_generality.py
+
+# An entropy-based superposition measure, checked in the toy model first -> results/effective_features/
+effective-features:
+	uv run python experiments/effective_features.py
 
 # Does pr_per_width track known superposition? Toy-model check (no robustness numbers) -> results/toy_measure_check/
 toy-measure:

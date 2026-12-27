@@ -16,7 +16,7 @@
 #           When the check passes, the task shows as done even if `state` was not updated.
 #   link    optional file to read for the task
 
-updated: "Sat 26 Dec, 23:18 IST"
+updated: "Sun 27 Dec"
 
 people:
   A: Ajay
@@ -56,11 +56,11 @@ tasks:
     state: done
     note: PR 2. Edit status/status.yaml; `make hooks` once per clone.
   - id: billing
-    title: Fix GitHub billing so CI can run
+    title: Get CI running (free Actions minutes used up)
     owner: A
     day: 2026-12-24
     state: todo
-    note: Actions refused to start (failed payment or spending limit). Settings > Billing and plans. Until then the tests and the commit hook do the checking locally.
+    note: Not a failed payment - the December allowance of free Actions minutes is used up and the budget is $0. It should reset around 1 Jan. The submission does not need CI; until then run the tests and the status check locally.
   - id: review
     title: Review checklist, sections 1-4
     owner: A
@@ -143,7 +143,7 @@ tasks:
     title: Settle 7 open choices, commit prereg
     owner: A
     day: 2026-12-25
-    state: todo
+    state: done
     needs: [saecheck]
     check: prereg_final
     link: prereg.md
@@ -203,6 +203,18 @@ tasks:
     day: 2026-12-26
     state: done
     note: Study items + offline labelling page, CNN H1-H3 (dev), robustness across seeds, manifold check, figures, report draft, presentation plan, answer facts, attack explorer, fresh-seed H5 script, proposed prereg. See docs/MORNING_REPORT.md.
+  - id: cc_overnight3
+    title: Overnight run 3 (consistency, platform check, prep files)
+    owner: CC
+    day: 2026-12-27
+    state: done
+    note: Human-label vs feature comparison (no clear difference), Mac vs Linux check (H2 depends on the trained SAE), number check, rehearsal guide, submission checklist. H5 seed problem found, fix waits on Ajay. See docs/MORNING_REPORT.md.
+  - id: cc_generality
+    title: More SAEs, more victims, stricter controls (dev)
+    owner: CC
+    day: 2026-12-27
+    state: done
+    note: H1 and H3 hold in all 50 cases, but H1 vanishes at equal hidden change and H3 shows concentration only. Both attacks share most of their top features; same pattern on 5 CNNs. A third superposition measure missed its toy-model bar. results/generality/, results/effective_features/.
   - id: holdout
     title: Confirmatory holdout runs H1-H5
     owner: A
@@ -259,10 +271,10 @@ tasks:
 
 # Open decisions, all in prereg.md "Choices" (each has a Proposed answer). Set state: settled when decided.
 decisions:
-  - {title: "Superposition measure for H4 (rule picks pr_per_width, stable on a replication: score retest 0.458, then 0.448; in the toy neither measure tracks known superposition, so CC recommends reporting H4 as exploratory)", owner: A, due: 2026-12-26, state: open, key: true}
-  - {title: "SAE k: 8 or 16 (proposed: 8)", owner: A, due: 2026-12-26, state: open}
-  - {title: "Breadth metric: L0 or switched (proposed: switched)", owner: A, due: 2026-12-26, state: open}
-  - {title: "H2: features that went up, or all top features (proposed: went up)", owner: A, due: 2026-12-26, state: open}
-  - {title: "H3: k = 2 with random_active (proposed: keep)", owner: A, due: 2026-12-26, state: open}
-  - {title: "L1 weight: 0.03 or 0.1 (proposed: 0.03)", owner: A, due: 2026-12-26, state: open}
-  - {title: "Paired analysis: minimum 30 both-hit images (proposed: keep)", owner: A, due: 2026-12-26, state: open}
+  - {title: "Superposition measure for H4 (rule picks pr_per_width, stable on a replication: score retest 0.458, then 0.448; in the toy neither measure tracks known superposition, decided: pr_per_width, H4 reported as exploratory)", owner: A, due: 2026-12-26, state: settled, key: true}
+  - {title: "SAE k: 8 or 16 (decided: 8)", owner: A, due: 2026-12-26, state: settled}
+  - {title: "Breadth metric: L0 or switched (decided: switched)", owner: A, due: 2026-12-26, state: settled}
+  - {title: "H2: features that went up, or all top features (decided: went up)", owner: A, due: 2026-12-26, state: settled}
+  - {title: "H3: k = 2 with random_active (decided: keep)", owner: A, due: 2026-12-26, state: settled}
+  - {title: "L1 weight: 0.03 or 0.1 (decided: 0.03)", owner: A, due: 2026-12-26, state: settled}
+  - {title: "Paired analysis: minimum 30 both-hit images (decided: keep)", owner: A, due: 2026-12-26, state: settled}

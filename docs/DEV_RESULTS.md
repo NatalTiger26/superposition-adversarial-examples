@@ -1,7 +1,7 @@
 # Dev-batch results (exploratory), Thu 24 Dec 2026
 
-Run by Claude Code on the 200-image dev batch with the proposed frozen settings (`docs/FROZEN_SETTINGS.md`).
-**None of this is confirmatory.** The holdout has not been used. All intervals are 95% percentile bootstrap
+Run by Claude Code on the 200-image dev batch with the frozen settings (`docs/FROZEN_SETTINGS.md`).
+**None of this is confirmatory.** No holdout result is used here. All intervals are 95% percentile bootstrap
 (1,000 resamples, seed 0). Sources: `results/attack_features/hypotheses.md`, `results/h4/dev/`, `results/victims/h5/`.
 
 **A caution about order.** `docs/PREREG_DECISIONS.md` asked for choices 1, 3 and 4 to be settled before the dev
@@ -54,12 +54,17 @@ secondary, flagged as unreliable.
 | H3 FGSM − diffusion | −0.04 [−0.14, 0.06] | no difference |
 
 Robustness (`results/robustness/`): every H1 to H3 decision above is unchanged with SAE seeds 1 and 2 and with
-diffusion noise seeds 101 to 104.
+diffusion noise seeds 101 to 104. On a second computer (Linux) the H1 and H3 decisions also hold in all 7 variants, but H2
+changes in 4 of 7, because the retrained SAE differs (`results/platform_check/`). Treat H2 as unsettled.
 
 Reading: FGSM changes about one more feature than the diffusion attack does at the same pixel budget (H1).
 There is no sign that the features each attack pushes up differ in how class-selective they are, or in how much
 they interfere with others (H2). Resetting just the top 2 changed features undoes the attack far better than
 resetting 2 random active features, for both attacks equally (H3).
+
+**Added 27 Dec (`results/generality/`):** H1 and H3 hold for 20 SAE seeds and 10 further victims. H1 disappears once both attacks
+change the hidden activation equally much. H3 is nearly matched by moving the whole activation back towards clean by the same
+distance. The two attacks share 1.25 of their top 2 features. The same three patterns appear on 5 CNNs.
 
 ## H4: superposition vs relative robustness (30 victims, dev images)
 
@@ -92,7 +97,8 @@ to leave H4 as it is. The holdout readout may well say "contradicted" again.
 
 **Which measure H4 will use (26 Dec).** The reliability study (`results/measure_reliability/`, 120 victims, no
 robustness numbers) gave the score a within-type retest of 0.46 at k = 8, below the 0.5 bar of the rule committed
-on 24 Dec, so the proposed H4 primary is `participation_ratio_per_width`, with the score secondary. 20 of the 30
+on 24 Dec, so the H4 primary is `participation_ratio_per_width`, with the score secondary (settled by Ajay on 27 Dec, with H4
+reported as exploratory). 20 of the 30
 victims also fail the prereg's dead-feature gate (> 20% dead SAE features), which flags their score. The dev table
 above uses the score; the dev slope on `pr_per_width` was not computed. See `docs/PREREG_DECISIONS.md` choice 7 for
 the direction convention and its caveat.

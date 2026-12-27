@@ -11,7 +11,7 @@ Supported if the interval lies below 0. The slope of each attack's robustness on
 reported too.
 
     uv run python experiments/h4_robustness.py                       # dev batch: exploratory
-    uv run python experiments/h4_robustness.py --split holdout       # confirmatory (needs final prereg.md)
+    uv run python experiments/h4_robustness.py --split holdout       # holdout: also exploratory (prereg.md H4 status); needs final prereg.md
     uv run python experiments/h4_robustness.py --placeholder --limit 3   # pipeline test, NOT an attack
 
 The superposition measure (prereg open choice 7) is --measure, default superposition_score;
@@ -239,7 +239,7 @@ def main():
     table.to_csv(out / "per_victim.csv", index=False)
     result.to_csv(out / "regression.csv", index=False)
     title = {"placeholder": "PLACEHOLDER (random noise, not an attack)", "dev": "H4 on the dev batch (exploratory)",
-             "confirmatory": "H4 on the holdout (confirmatory)"}[kind]
+             "confirmatory": "H4 on the holdout (exploratory, see prereg.md H4)"}[kind]
     plot(table, args.measure, result.loc[0, "slope"], title, out / "figures" / "d_vs_superposition.png")
     banner = "> **PLACEHOLDER RESULTS, NOT FINDINGS.**\n\n" if args.placeholder else ""
     (out / "README.md").write_text(f"""# {title}

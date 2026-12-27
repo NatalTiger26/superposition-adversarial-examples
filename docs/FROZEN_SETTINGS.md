@@ -2,7 +2,7 @@
 
 Chosen on Thu 24 Dec 2026 by Claude Code from the notebook's Task 4 and Task 5 sweeps on the 200-image dev batch,
 following the notebook's own rule (cell 29): drop settings with poor original-label preservation, then take high joint
-success. **Ajay: confirm or change these before the prereg commit.** The holdout has not been used.
+success. **Ajay: confirm or change these before the prereg commit.** No holdout result was used to choose them.
 
 | Setting | Value | Where |
 |---|---|---|
