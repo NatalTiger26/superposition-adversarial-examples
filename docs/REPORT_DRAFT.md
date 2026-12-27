@@ -6,6 +6,15 @@
 > `docs/AI_USE.md`). Holdout results come from the single run on 27 Dec, after the final `prereg.md` was on GitHub. Numbers marked
 > dev were used to make choices and are exploratory. Check every claim against the cited results file.
 
+## Abstract
+
+We compare two targeted attacks on a small digit classifier: FGSM, which adds a signed gradient step to the pixels, and an attack that steers a diffusion model with the
+classifier's gradient. Both change the pixels by the same amount. A sparse autoencoder shows which internal features each attack changes. On 240 holdout images, tested once after the
+hypotheses were fixed, FGSM switches 1.2 more features than the diffusion attack, and resetting the 2 most-changed features undoes 71% of FGSM and 91% of diffusion attacks, against 24% and
+38% for random active features. Exploratory checks suggest that both attacks act through a few, mostly shared features. That holds on 5 MNIST networks too, but there FGSM switches fewer
+features, so the first result is not general. Adversarial training lowers our superposition score. We cannot say whether the attacks exploit superposition: our two measures
+of it disagree, and neither tracks known superposition in a toy model.
+
 ## 1. Question
 
 The assigned notebook builds two targeted attacks on a small digit classifier (the *victim*, an MLP on 8×8
@@ -251,8 +260,13 @@ images, and the gate was 50%. Our rule was to stop in that case. Everything belo
 
 - **H1 does not carry over on these dev images.** On MNIST FGSM switches about one feature *fewer*. The dev sweep chose much stronger guidance for the diffusion attack here (w = 64 against 8), and FGSM
   no longer pushes the hidden layer further (0.98 times the diffusion attack's push, against 1.27 on the 8 × 8 digits). So the direction of H1 was not
-  the same in our two setups. We changed the dataset, victim, denoiser and guidance together, so we cannot say which one matters. On the images both attacks hit, FGSM's RMSE is the larger one
+  the same in our two setups. On the images both attacks hit, FGSM's RMSE is the larger one
   (0.30 against 0.28), so a smaller FGSM change is not the reason.
+- **Stronger guidance is part of the reason, but not all of it.** The two setups differ in dataset, victim, denoiser, start step and guidance. We varied only the guidance and matched FGSM's pixel change
+  again each time (`results/guidance_strength/`, reading rule fixed before the run). As guidance gets stronger, the H1 difference falls in both setups: from +1.42 at w = 4 to +0.90 at w = 64 on the digits (10 victims), and
+  from −0.05 at w = 8 to −1.03 at w = 64 on MNIST (5 victims). On the digits FGSM switches more features at every strength we tried. On MNIST it never clearly does: at w = 8, the digits' setting, the difference is
+  −0.05 [−0.58, 0.41]. So H1 on the digits does not hinge on the guidance setting, and something else in the MNIST setup removes it. *Limits:* a stronger attack also changes more pixels and hits other
+  images. Over all images, not only those both attacks hit, the MNIST difference at w = 8 is +0.99 [0.52, 1.47], so there the sign does depend on the guidance.
 - **The size of the push is only part of the story.** At equal hidden change the average difference shrinks from −1.03 to −0.24, but it varies between victims (−0.59 to +0.40).
 - **H3 carries over (dev).** Resetting the top 2 features undoes 57% of FGSM and 61% of diffusion attacks, against 19% and 7% for 2 random active ones. As on the digits,
   moving straight back by the same progress undoes about as many (66% and 64%). We could show that the two are within 0.10 of each other for only 1 of 5 victims; the other 4 are inconclusive.
@@ -273,7 +287,8 @@ is turned into the same target. We did not test these two explanations on the ho
 
 MNIST (dev only) shows which parts to trust. Concentration in a few features and sharing between the attacks appear on all 5 new victims. H1 does not: there the
 diffusion attack switches more features. So "FGSM changes more features" is a confirmed result for our digits setup, not a general property of the two attacks. The
-simplest reading is that both attacks act through a few, largely shared features, and that how many features switch differs between setups.
+simplest reading is that both attacks act through a few, largely shared features, and that how many features switch differs between setups. Stronger guidance lowers the H1 difference in both setups,
+but does not explain the reversal alone (Section 3.7).
 
 **Do they exploit superposition?** We cannot say. Our two measures of superposition disagree about H4 on the same victims, and neither tracks
 superposition where it is known. Adversarial training lowers the SAE score reliably (H5) and transfers to an attack that was never trained on, but it raises
@@ -317,7 +332,7 @@ listed in `prereg.md`, with dates).
 
 `make reproduce-dev` rebuilds the main dev results from a fresh clone in about 20 minutes on a laptop CPU. On 27 Dec every number it rebuilt matched the
 committed one on the same Mac. On a Linux computer retrained SAEs differ and H2 decisions change (`results/platform_check/`). The command does not rerun the
-measure reliability studies, the toy measure check or the human-study analyses, which have their own scripts, or the MNIST study (`make mnist-train mnist`, about 25 minutes on a Mac GPU, needs the MNIST files). `make confirmatory` runs the holdout analysis. All AI-written code and text
+measure reliability studies, the toy measure check or the human-study analyses, which have their own scripts, or the MNIST study (`make mnist-train mnist guidance`, about 35 minutes on a Mac with its GPU, needs the MNIST files). `make confirmatory` runs the holdout analysis. All AI-written code and text
 is listed in `docs/AI_USE.md`, including the notebook's three implementation exercises, written by Claude Code at
 the authors' request; the notebook's written answers are the authors' own.
 

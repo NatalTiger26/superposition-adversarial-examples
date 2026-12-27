@@ -1,5 +1,5 @@
 # Every target runs on a laptop CPU in minutes. Results go to results/, model files to checkpoints/ (gitignored).
-.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis cnn-features figures robustness manifold preflight reproduce-dev study-items summary toy-measure human-features generality effective-features h5-quality mnist-train mnist mnist-test
+.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis cnn-features figures robustness manifold preflight reproduce-dev study-items summary toy-measure human-features generality effective-features h5-quality mnist-train mnist mnist-test guidance
 
 sync:
 	uv sync
@@ -142,6 +142,10 @@ mnist-train:
 mnist:
 	uv run python experiments/mnist_study.py --split dev
 	uv run python experiments/mnist_figure.py --split dev
+
+# Why does H1 reverse on MNIST? Same comparison at several guidance strengths, on dev images, about 10 min
+guidance:
+	uv run python experiments/guidance_strength.py
 
 # The final test. Refuses to run twice or before prereg_mnist.md is committed.
 mnist-test:

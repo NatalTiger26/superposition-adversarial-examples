@@ -152,7 +152,9 @@ directly (it was trained on noisy images), and so the denoiser can stay under `n
 25. **Is the U-Net your own?** No, it is the course's `TinyUNet`; we added the reshape for flat images and use our noise schedule.
 26. **FGSM on MNIST looks noisy. Why?** Every pixel moves by the same amount. The black background can only get brighter, so it turns speckled.
 27. **Why average the 3 SAE seeds in the H5 check?** The victims are the independent units. Counting every SAE would make the interval too narrow.
-28. **Would the final MNIST test have rescued H1?** Very unlikely: on dev it was contradicted for 4 of 5 victims.
+28. **Why does H1 reverse on MNIST?** Partly because the diffusion attack uses stronger guidance there. We varied only w: the H1 difference falls in both setups, but on the digits it stays positive
+    (+0.90 at w = 64), and on MNIST it is about zero at w = 8. The rest comes from something else that differs, and we have not separated those.
+29. **Would the final MNIST test have rescued H1?** Very unlikely: on dev it was contradicted for 4 of 5 victims.
 
 ## 4. Claims to avoid
 

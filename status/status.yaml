@@ -179,7 +179,7 @@ tasks:
     day: 2026-12-25
     state: todo
     needs: [prereg_final]
-    note: The 24 images are holdout attacks (notebook cell 40), so they wait for the prereg commit.
+    note: Ready to label. The 24 images are saved in notebook cell 41 (run on 27 Dec, cells 0 to 41 only). Put the labels in cell 42, before anyone runs or opens cell 44.
   - id: s_items
     title: Build item set (120 dev images)
     owner: CC
@@ -222,7 +222,7 @@ tasks:
     state: done
     needs: [prereg_final, l2, h4h5]
     link: results/summary/holdout.md
-    note: Run once on 27 Dec after the prereg was on GitHub. H1, H3 and H5 supported, H2 inconclusive, H4 exploratory (its two measures disagree). Notebook cells 38+ are still to run.
+    note: Run once on 27 Dec after the prereg was on GitHub. H1, H3 and H5 supported, H2 inconclusive, H4 exploratory (its two measures disagree). Notebook cells 39 to 41 were run on 27 Dec with the same frozen settings; cells 42 and 44 wait for the blind labels.
   - id: s_cnn_rep
     title: CNN replication H1-H3
     owner: S
@@ -248,6 +248,14 @@ tasks:
     needs: [holdout]
     link: results/mnist/dev/README.md
     note: H3 and shared features carry over to 5 MNIST CNNs, H1 does not. The final MNIST test was not run, because one quality gate failed (FGSM success 48.0 percent, gate 50).
+  - id: guidance
+    title: Why H1 reverses on MNIST (dev)
+    owner: CC
+    day: 2026-12-27
+    state: done
+    needs: [mnist]
+    link: results/guidance_strength/README.md
+    note: Stronger diffusion guidance lowers the H1 difference in both setups, but does not explain the reversal alone.
   - id: s_study
     title: Close human study (Fleiss' kappa)
     owner: S

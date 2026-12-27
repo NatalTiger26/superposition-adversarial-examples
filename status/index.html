@@ -76,11 +76,11 @@
 <div class="stats">
   <div class="tile"><div class="label">Next milestone</div><div class="big" id="next-label">…</div>
     <div class="sub" id="next-when"></div></div>
-  <div class="tile"><div class="label">Tasks done</div><div class="big">24<small> / 34</small></div>
+  <div class="tile"><div class="label">Tasks done</div><div class="big">25<small> / 35</small></div>
     <div class="bar"><i style="width:71%"></i></div></div>
   <div class="tile"><div class="label">Waiting on someone else</div><div class="big">1</div>
     <div class="sub">tasks held up by another person</div></div>
-  <div class="tile people"><div class="label">By person</div><div class="person"><span>Ajay</span><div class="bar"><i style="width:33%"></i></div><b>3/9</b></div><div class="person"><span>Sarthak</span><div class="bar"><i style="width:33%"></i></div><b>3/9</b></div><div class="person"><span>Claude Code</span><div class="bar"><i style="width:100%"></i></div><b>18/18</b></div></div>
+  <div class="tile people"><div class="label">By person</div><div class="person"><span>Ajay</span><div class="bar"><i style="width:33%"></i></div><b>3/9</b></div><div class="person"><span>Sarthak</span><div class="bar"><i style="width:33%"></i></div><b>3/9</b></div><div class="person"><span>Claude Code</span><div class="bar"><i style="width:100%"></i></div><b>19/19</b></div></div>
 </div>
 <script>const MILESTONES = [{"label": "Prereg final", "when": "2026-12-26T14:00"}, {"label": "Holdout runs", "when": "2026-12-26T18:00"}, {"label": "Feature freeze", "when": "2026-12-27T12:00"}, {"label": "Submission", "when": "2026-12-29T23:59"}];</script>
 
@@ -104,7 +104,7 @@ Slipped from Fri 12:00. prereg.md now has proposed answers to every choice and a
 See prereg.md"><span class="ico" aria-label="done">✓</span>Settle 7 open choices, commit prereg</div></div><div class="cell" data-day="2026-12-26"><div class="chip st-done" data-day="2026-12-26" data-state="done" title="Confirmatory holdout runs H1-H5 (done)
 Owner: Ajay
 Needs: Settle 7 open choices, commit prereg; L2 dev metrics + H3 ablation; H4 attacks on 30 victims, H5 adv. training (dev)
-Run once on 27 Dec after the prereg was on GitHub. H1, H3 and H5 supported, H2 inconclusive, H4 exploratory (its two measures disagree). Notebook cells 38+ are still to run.
+Run once on 27 Dec after the prereg was on GitHub. H1, H3 and H5 supported, H2 inconclusive, H4 exploratory (its two measures disagree). Notebook cells 39 to 41 were run on 27 Dec with the same frozen settings; cells 42 and 44 wait for the blind labels.
 See results/summary/holdout.md"><span class="ico" aria-label="done">✓</span>Confirmatory holdout runs H1-H5</div></div><div class="cell" data-day="2026-12-27"><div class="chip st-done" data-day="2026-12-27" data-state="done" title="Bootstrap CIs, final figures, report draft (done)
 Owner: Ajay
 Needs: Confirmatory holdout runs H1-H5
@@ -116,7 +116,7 @@ Owner: Sarthak
 Needs: Write the 3 notebook functions"><span class="ico" aria-label="to do">○</span>Read and explain the 3 functions</div></div><div class="cell" data-day="2026-12-25"><div class="chip st-todo" data-day="2026-12-25" data-state="todo" title="24-image holdout audit, labelled blind (to do)
 Owner: Sarthak
 Needs: Settle 7 open choices, commit prereg
-The 24 images are holdout attacks (notebook cell 40), so they wait for the prereg commit."><span class="ico" aria-label="to do">○</span>24-image holdout audit, labelled blind</div></div><div class="cell" data-day="2026-12-26"><div class="chip st-done" data-day="2026-12-26" data-state="done" title="Recruit 3-5 annotators (urgent) (done)
+Ready to label. The 24 images are saved in notebook cell 41 (run on 27 Dec, cells 0 to 41 only). Put the labels in cell 42, before anyone runs or opens cell 44."><span class="ico" aria-label="to do">○</span>24-image holdout audit, labelled blind</div></div><div class="cell" data-day="2026-12-26"><div class="chip st-done" data-day="2026-12-26" data-state="done" title="Recruit 3-5 annotators (urgent) (done)
 Owner: Sarthak
 Three annotators labelled all 120 images on 26 Dec.
 See study/INVITE.md"><span class="ico" aria-label="done">✓</span>Recruit 3-5 annotators (urgent)</div><div class="chip st-todo" data-day="2026-12-26" data-state="todo" title="CNN replication H1-H3 (to do)
@@ -173,7 +173,11 @@ H1 and H3 hold in all 50 cases, but H1 vanishes at equal hidden change and H3 sh
 Owner: Claude Code
 Needs: Confirmatory holdout runs H1-H5
 H3 and shared features carry over to 5 MNIST CNNs, H1 does not. The final MNIST test was not run, because one quality gate failed (FGSM success 48.0 percent, gate 50).
-See results/mnist/dev/README.md"><span class="ico" aria-label="done">✓</span>MNIST study (dev) and H5 check with equal SAE quality</div></div><div class="cell" data-day="2026-12-28"></div><div class="cell" data-day="2026-12-29"></div><div class="rowhead">Ajay + Sarthak</div><div class="cell" data-day="2026-12-23"></div><div class="cell" data-day="2026-12-24"></div><div class="cell" data-day="2026-12-25"></div><div class="cell" data-day="2026-12-26"></div><div class="cell" data-day="2026-12-27"></div><div class="cell" data-day="2026-12-28"><div class="chip st-todo" data-day="2026-12-28" data-state="todo" title="Report, slides, mock questions (to do)
+See results/mnist/dev/README.md"><span class="ico" aria-label="done">✓</span>MNIST study (dev) and H5 check with equal SAE quality</div><div class="chip st-done" data-day="2026-12-27" data-state="done" title="Why H1 reverses on MNIST (dev) (done)
+Owner: Claude Code
+Needs: MNIST study (dev) and H5 check with equal SAE quality
+Stronger diffusion guidance lowers the H1 difference in both setups, but does not explain the reversal alone.
+See results/guidance_strength/README.md"><span class="ico" aria-label="done">✓</span>Why H1 reverses on MNIST (dev)</div></div><div class="cell" data-day="2026-12-28"></div><div class="cell" data-day="2026-12-29"></div><div class="rowhead">Ajay + Sarthak</div><div class="cell" data-day="2026-12-23"></div><div class="cell" data-day="2026-12-24"></div><div class="cell" data-day="2026-12-25"></div><div class="cell" data-day="2026-12-26"></div><div class="cell" data-day="2026-12-27"></div><div class="cell" data-day="2026-12-28"><div class="chip st-todo" data-day="2026-12-28" data-state="todo" title="Report, slides, mock questions (to do)
 Owner: Ajay + Sarthak
 Needs: Bootstrap CIs, final figures, report draft; Close human study (Fleiss&#x27; kappa)
 Drafts by CC - docs/REPORT_DRAFT.md, docs/PRESENTATION.md (slide plan, likely questions, link to an 11-slide draft deck with the holdout numbers), docs/NOTEBOOK_ANSWER_NOTES.md."><span class="ico" aria-label="to do">○</span>Report, slides, mock questions</div></div><div class="cell" data-day="2026-12-29"><div class="chip st-waiting" data-day="2026-12-29" data-state="waiting" title="Final reproduce and submit (waiting)
@@ -188,7 +192,7 @@ Needs: Report, slides, mock questions; Fresh-clone reproduce, submission noteboo
   <span>Hover a task for details. A red outline means its day has passed.</span>
 </div>
 <div class="two">
-  <section><h2>Checked in the repo</h2><ul class="checks"><li><span class="ok">✓</span><b>Notebook exercise functions written</b><span>3 of 3 written in the notebook</span></li><li><span class="ok">✓</span><b>Exercise functions in src/attacks.py</b><span>3 of 3 written in src/attacks.py</span></li><li><span class="ok">✓</span><b>Real attack-feature results exist</b><span>results for diffusion, fgsm</span></li><li><span class="ok">✓</span><b>SAE still good on attacked images</b><span>h2 on attacked images: fgsm 0.863, diffusion 0.891 (bar 0.85)</span></li><li><span class="ok">✓</span><b>prereg.md is final</b><span>final</span></li><li><span class="ok">✓</span><b>Labelling item set exists</b><span>120 items</span></li><li><span class="no">○</span><b>Every AI-written file has a reviewer</b><span>56 of 56 rows without a reviewer</span></li></ul>
+  <section><h2>Checked in the repo</h2><ul class="checks"><li><span class="ok">✓</span><b>Notebook exercise functions written</b><span>3 of 3 written in the notebook</span></li><li><span class="ok">✓</span><b>Exercise functions in src/attacks.py</b><span>3 of 3 written in src/attacks.py</span></li><li><span class="ok">✓</span><b>Real attack-feature results exist</b><span>results for diffusion, fgsm</span></li><li><span class="ok">✓</span><b>SAE still good on attacked images</b><span>h2 on attacked images: fgsm 0.863, diffusion 0.891 (bar 0.85)</span></li><li><span class="ok">✓</span><b>prereg.md is final</b><span>final</span></li><li><span class="ok">✓</span><b>Labelling item set exists</b><span>120 items</span></li><li><span class="no">○</span><b>Every AI-written file has a reviewer</b><span>58 of 58 rows without a reviewer</span></li></ul>
     <p class="muted" style="margin-top:6px">Worked out from the code and files themselves, not typed in.</p></section>
   <section><h2>Open decisions (prereg.md)</h2><ul class="decisions"><li class="settled"><b>Superposition measure for H4 (rule picks pr_per_width, stable on a replication: score retest 0.458, then 0.448; in the toy neither measure tracks known superposition, decided: pr_per_width, H4 reported as exploratory)</b><span>Ajay · due Sat 26 Dec · settled</span></li><li class="settled"><b>SAE k: 8 or 16 (decided: 8)</b><span>Ajay · due Sat 26 Dec · settled</span></li><li class="settled"><b>Breadth metric: L0 or switched (decided: switched)</b><span>Ajay · due Sat 26 Dec · settled</span></li><li class="settled"><b>H2: features that went up, or all top features (decided: went up)</b><span>Ajay · due Sat 26 Dec · settled</span></li><li class="settled"><b>H3: k = 2 with random_active (decided: keep)</b><span>Ajay · due Sat 26 Dec · settled</span></li><li class="settled"><b>L1 weight: 0.03 or 0.1 (decided: 0.03)</b><span>Ajay · due Sat 26 Dec · settled</span></li><li class="settled"><b>Paired analysis: minimum 30 both-hit images (decided: keep)</b><span>Ajay · due Sat 26 Dec · settled</span></li></ul></section>
 </div>

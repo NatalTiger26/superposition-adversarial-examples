@@ -45,7 +45,9 @@ Claude account, private: https://claude.ai/artifact/VX6fbTnCbExE9KEFuKqCms. AI-d
 - **Why was the final MNIST test not run?** We fixed quality gates in advance. FGSM fooled one of the 5 victims on 48% of dev images, below the 50% gate, and our rule was to stop. Lowering the gate
   after seeing the results would have defeated its purpose.
 - **H1 reverses on MNIST. Is H1 wrong?** H1 is confirmed for the 8×8 victim and does not generalise. On MNIST the dev sweep chose stronger guidance for the diffusion attack, and FGSM no longer pushes the
-  hidden layer further (0.98 times, against 1.27). We changed the data, victim, denoiser and guidance together, so we cannot say which one matters.
+  hidden layer further (0.98 times, against 1.27). We then varied only the guidance: stronger guidance lowers the H1 difference in both
+  setups, but on the digits FGSM still switches more features at w = 64 (+0.90), and on MNIST there is no clear difference at w = 8 (−0.05 [−0.58, 0.41]). So guidance is part of the reason,
+  not all of it. The rest could be the data, the network, the denoiser or the start step.
 - **What does carry over?** Resetting 2 features undoes about 60% of attacks, against 7% to 19% for random ones, and the two attacks share features. Both on 5 of 5 victims.
 - **Is H5 caused by worse SAEs in one group?** That is not needed to explain it. With smaller dictionaries both groups pass the quality gates, and the score still falls by 0.017 [0.015, 0.018], close to the 0.018 with
   the original size.

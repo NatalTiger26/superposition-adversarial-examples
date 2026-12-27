@@ -2,6 +2,23 @@
 
 Written by Claude Code during unattended runs. Newest run at the top.
 
+## Why H1 reverses on MNIST: 27 Dec 2026, from 17:12
+
+_Written by Claude Code. Local branch `feature/h1-reversal-2026-12-27`, not pushed. Dev images only; the digits holdout and the MNIST test images were not used._
+
+- **Question.** MNIST uses much stronger diffusion guidance than the digits (w = 64 against 8). Is that why FGSM switches fewer features there?
+- **Answer: partly.** Only w was changed, with FGSM's pixel change matched each time (`experiments/guidance_strength.py`, `make guidance`, 10 min). The reading rule was written before the run.
+
+| H1 difference (FGSM − diffusion) | w = 4 | 8 | 16 | 32 | 64 |
+|---|---|---|---|---|---|
+| 8×8 digits, 10 victims | +1.42 | +1.47 | +1.35 | +1.15 | +0.90 |
+| MNIST, 5 victims | not run | −0.05 | −0.05 | −0.28 | −1.03 |
+
+- H1 on the digits does not depend on our guidance setting. On MNIST something other than guidance removes it; we have not separated the data, network, denoiser and start step.
+- Counting all images instead of those both attacks hit, MNIST at w = 8 gives +0.99, so there the sign does follow the guidance.
+- The w = 64 values equal the committed M1 values, so the new script measures the same thing.
+- **Also changed:** the report has an abstract; stale lines in the README and the checklist are fixed; the MNIST slide says this.
+
 ## MNIST study and H5 check: 27 Dec 2026, from 16:11
 
 _Written by Claude Code. Branch `feature/mnist-2026-12-27`, pushed once at `7acd729`. Later commits are local._

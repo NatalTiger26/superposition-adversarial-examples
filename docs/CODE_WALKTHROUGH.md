@@ -689,6 +689,11 @@ victim: attack, activations, then the measures. M1 and M2 compare switched featu
 attack's length. M3 and M4 use `causal_recovery` and `edit_results`; M5 uses `cross_results`. `predictions_table` turns the intervals into decisions.
 `final_test_problems` stops the final test if `prereg_mnist.md` or the code has uncommitted changes, or if the test has already run.
 
+## experiments/guidance_strength.py
+
+Asks if stronger guidance is why H1 reverses on MNIST. `compare` takes one diffusion attack, matches FGSM's eta to its pixel change and counts switched features for both. `run_digits` and
+`run_mnist` repeat that for several w. `summarise` gives intervals over victims, and `conclusion` applies the rule written in the docstring before the run.
+
 ## experiments/effective_features.py
 
 `effective_features(z)` is exp(entropy) of each feature's share of the total activation. `train_l1_sae_codes` trains the paper's
