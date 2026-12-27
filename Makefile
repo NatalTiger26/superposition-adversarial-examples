@@ -99,7 +99,7 @@ summary:
 study-analysis:
 	uv run python experiments/human_study.py
 
-# Do attacks that keep the digit for people change different features? Joins existing dev tables; needs the private
+# Do attacks that keep the digit for people change different features? Joins existing dev tables; needs
 # study/key.csv -> results/human_vs_features/
 human-features:
 	uv run python experiments/human_vs_features.py

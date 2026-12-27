@@ -60,6 +60,15 @@ human study. One mismatch, fixed: the number of DDIM steps. The prereg says "mea
 
 On Linux 101 tests passed and 1 failed: the status page shows two SAE quality numbers, which differ there in the third decimal.
 
+### Decided later on 27 Dec, at Ajay's request
+
+- H5 uses seeds 20 to 24 (`local/h5-new-seeds` is merged into `local/2026-12-27`).
+- `prereg.md` is final and committed locally. The two SAE files it fixes are now tracked in `checkpoints/`.
+- `study/key.csv` is published, because labelling is closed.
+- The repo becomes public on 29 Dec so that the instructors can open it.
+
+This replaces decisions 1 to 3 and steps 1 to 3 below, except for the push.
+
 ### Decisions for you
 
 1. H5 seeds 20 to 24 (recommended) or 5 to 9 with the overlap disclosed.

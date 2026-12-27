@@ -6,7 +6,7 @@ the original digit ("kept") changed the victim's h2 SAE features differently fro
 
 It runs no attack and trains nothing: it joins tables that already exist.
   results/study/per_item.csv                              human answers per study item
-  study/key.csv                                           which dev image each item is (private, not in git)
+  study/key.csv                                           which dev image each item is (published when labelling closed)
   results/attack_features/{fgsm,diffusion}/per_image.csv  the h2 feature metrics per dev image
 
 For each attack separately: mean over kept images minus mean over lost images, with a 95% bootstrap interval, for the
@@ -76,7 +76,7 @@ def main():
     """Join the tables, compare the groups for both attacks and write the outputs."""
     key_path = REPO_ROOT / "study" / "key.csv"
     if not key_path.exists():
-        sys.exit("Missing study/key.csv (the private answer key of the human study, not in git).")
+        sys.exit("Missing study/key.csv (the answer key of the human study).")
     key = pd.read_csv(key_path)
     all_items = pd.read_csv(REPO_ROOT / "results" / "study" / "per_item.csv")
 

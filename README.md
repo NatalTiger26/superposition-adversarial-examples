@@ -79,7 +79,7 @@ make dev-analysis    # H1-H3 and H4 on dev (exploratory)
 make adv-train       # H5: adversarial training (FGSM, PGD) and its analysis
 make cnn cnn-features robustness figures site
 make reproduce-dev   # from a fresh clone: every dev result (no holdout), then the tests (~15 min on the Mac; H2 can differ elsewhere, see results/platform_check/)
-make human-features  # exploratory; needs the private study/key.csv
+make human-features  # exploratory: do attacks that also fool people look different inside?
 make summary         # one page with every dev decision -> results/summary/dev.md
 make preflight       # read-only: is everything make confirmatory needs in place? (also run by it)
 make confirmatory    # the holdout readout; refuses until prereg.md is final and committed

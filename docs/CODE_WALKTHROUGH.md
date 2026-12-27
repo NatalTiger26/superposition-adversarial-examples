@@ -593,7 +593,7 @@ reported too.
 
 Reruns the frozen attacks on the **dev** batch and picks 50 diffusion and 30 FGSM joint successes and 40 clean
 images, each from a different dev image (`choose_items`), shuffled, with neutral ids. Writes `study/items.csv`,
-`study/images/`, the answer key `study/key.csv` (gitignored until the study closes) and `study/label.html`.
+`study/images/`, the answer key `study/key.csv` (kept out of git until labelling closed on 27 Dec) and `study/label.html`.
 
 `label.html` is `label_template.html` with the 120 images embedded as data URIs: one file, no server. Each annotator
 gets a fixed shuffled order from their name, progress stays in their browser, and **Download my answers** saves the

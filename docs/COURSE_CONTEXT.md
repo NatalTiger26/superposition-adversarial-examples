@@ -34,4 +34,4 @@ The notebook has six tasks:
 
 On 21 Dec 2026 we emailed Prof. Hassani and Gaurav proposing the superposition extension and asking whether a repository link can accompany the notebook. Record the reply here when it arrives.
 
-- Approval status: _pending_
+- Approval status: _no reply recorded_ (the email asked about the project's content, not about a later deadline)
