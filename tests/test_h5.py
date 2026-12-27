@@ -33,7 +33,8 @@ def test_equal_scores_are_inconclusive():
 def test_fresh_seeds_are_new_and_guarded():
     from experiments import h5_fresh
     from src.prereg import prereg_problems
-    assert set(h5_fresh.FRESH_SEEDS).isdisjoint(range(5))  # the seen run used seeds 0 to 4
+    # The seen H5 run used seeds 0 to 4; the reliability study measured standard victims with seeds 0 to 19.
+    assert set(h5_fresh.FRESH_SEEDS).isdisjoint(range(20))
     if prereg_problems():
         import subprocess
         import sys

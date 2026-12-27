@@ -573,7 +573,7 @@ comparison is defined at matched RMSE, so FGSM's eta is re-matched each time.
 ## experiments/h5_fresh.py (part of `make confirmatory`)
 
 The first H5 run (seeds 0 to 4) was seen before the prereg was final, so it cannot confirm anything. This script
-trains 5 standard and 5 FGSM-trained width-64 victims on **fresh seeds 5 to 9**, measures them with the same
+trains 5 standard and 5 FGSM-trained width-64 victims on **fresh seeds 20 to 24**, measures them with the same
 `measure`, and applies the same test (`compare` from `h5_analysis.py`). It calls `require_final_prereg()` first, so
 nobody can see the result before the prereg commit. No holdout images are involved.
 

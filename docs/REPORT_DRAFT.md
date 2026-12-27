@@ -130,7 +130,7 @@ robustness to the diffusion attack from 0.11 to 0.76, although no diffusion exam
 SAE-free participation ratio per width moved the other way (0.075 → 0.098), so "less superposition" depends on
 the measure. The literature shows the same split: Gorton and Lewis (2025) report less superposition after adversarial
 training, Bereska et al. (2025) report cases with more effective features. This first run needs no holdout images and was
-seen before the prereg was final, so it is exploratory. The confirmatory run uses fresh seeds 5 to 9: `[HOLDOUT: H5 fresh
+seen before the prereg was final, so it is exploratory. The confirmatory run uses fresh seeds 20 to 24: `[HOLDOUT: H5 fresh
 seeds]`.
 
 ### 3.5 Human study: do people still see the original digit?
