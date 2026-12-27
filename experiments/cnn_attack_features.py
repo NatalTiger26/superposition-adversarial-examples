@@ -82,6 +82,7 @@ def cnn_causal_recovery(cnn, sae, x_adv, x_clean, k, seed=0):
     original = cnn(x_clean).argmax(dim=1)
 
     def recovered(indices):
+        """Bool (B,): does the prediction return to `original` when values `indices` (B, k) are reset?"""
         z_fixed = z_adv.clone()
         z_fixed.scatter_(1, indices, z_clean.gather(1, indices))
         vectors = sae.decode(z_fixed.reshape(len(x_adv) * POSITIONS, -1)) + error

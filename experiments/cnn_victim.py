@@ -51,6 +51,7 @@ def conv_sae_quality(cnn, sae, x, y):
 
 
 def main():
+    """Train the CNN (5 seeds) and its conv SAE, then write accuracies and SAE quality to results/cnn/."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", default=str(REPO_ROOT / "configs" / "cnn.yaml"))
     parser.add_argument("--out", default=str(REPO_ROOT / "results" / "cnn"))
