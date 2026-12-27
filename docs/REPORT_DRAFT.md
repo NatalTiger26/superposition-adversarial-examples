@@ -10,8 +10,8 @@
 
 The assigned notebook builds two targeted attacks on a small digit classifier (the *victim*, an MLP on 8×8
 digits). Targeted FGSM takes one signed gradient step in pixel space. The diffusion attack instead steers the
-reverse process of a small diffusion model with the victim's gradient, so the edited image stays close to images
-the diffusion model has learned. At the same pixel change the diffusion images look more like digits.
+reverse process of a small diffusion model with the victim's gradient, which should keep the edited image closer to
+images the diffusion model has learned. We measure how far that is true (Sections 2 and 3.5).
 
 One explanation of adversarial examples is **superposition**: a network represents more features than it has
 neurons, so feature directions overlap, and a small input change aimed at one feature also moves others
@@ -24,14 +24,23 @@ neurons, so feature directions overlap, and a small input change aimed at one fe
 - **H4 (control).** Victims with less superposition are relatively more robust to FGSM than to the diffusion attack.
 - **H5 (training).** Adversarial training lowers superposition.
 
-The hypotheses, metrics, tests and decision rules were written in `prereg.md` before the holdout was used.
+**Related work.** Gorton and Lewis (2025) propose superposition as a major cause of adversarial examples and report that
+adversarial training controls it in toy models and ResNet18. Stevinson et al. (2025) show that interference between
+superposed features is enough to create vulnerability in synthetic settings. The evidence is not one-sided: Bereska et
+al. (2025) count "effective features" from SAE activations and find that adversarial training can *increase* them while
+improving robustness, and Das et al. (2026) argue that two published measures disagree partly because of activation scale.
+We add a comparison between a pixel-gradient attack and a diffusion-guided attack at matched size.
+
+The hypotheses, metrics, tests and decision rules were written in `prereg.md` before any holdout result was seen. The
+notebook's holdout cells were executed once by accident before that file was final; the output was reported deleted
+unread, and `prereg.md` discloses it.
 
 ## 2. Method
 
 **Data and models.** scikit-learn digits, the notebook's split, its pretrained victim (64→96→64→10), denoiser,
 noisy classifier and SVM judge (`src/models.py`, which reproduces the notebook exactly; `tests/test_models.py`).
 Of 440 eligible test images, 200 form the **dev batch** (every choice was made on it) and 240 the **holdout**
-(used once).
+(kept for the final tests; see the disclosure in Section 1).
 
 **Attacks** (notebook Tasks 2 to 4). Diffusion attack: noise to t = 15, then 20 DDIM steps with the victim-guided
 noise prediction ε − w·b_t·∇ log p(target | x̂₀), w = 8. FGSM: eta = 0.28, chosen so its RMSE matches the diffusion
@@ -43,7 +52,7 @@ attack's (0.238 vs 0.237). Both target the victim's top wrong class. Settings we
 | Diffusion | 0.237 | 0.77 | 0.55 |
 | FGSM | 0.238 | 0.785 | 0.52 |
 
-At this matched RMSE the diffusion images are measurably closer to real digits: RMSE to the nearest training digit
+At this matched RMSE the diffusion images are somewhat closer to real digits, though not on par with clean ones: RMSE to the nearest training digit
 0.326 vs 0.350 for FGSM (clean 0.266), and the denoiser predicts their noise almost as well as for clean digits
 (error 0.355 vs 0.403 for FGSM, clean 0.352; this second proxy favours the diffusion attack by construction)
 (`results/manifold/`).
@@ -92,7 +101,8 @@ On dev, FGSM switches about one more feature on or off than the diffusion attack
 attack pushes up are equally target-specific and equally entangled with the target's features (H2: no
 difference). Both attacks act through a handful of features: resetting the 2 most-changed ones undoes 77% (FGSM)
 and 92% (diffusion) of attacks, against 19% and 32% for 2 random active features (H3, `results/figures/dev/fig3_causal.png`). Every H1 to H3
-decision is the same with SAE seeds 1 and 2 and with four other diffusion noise seeds (`results/robustness/`).
+decision is the same with SAE seeds 1 and 2 and with four other diffusion noise seeds (`results/robustness/`). The size of
+the H3 effect does depend on the SAE seed (FGSM +0.39 to +0.58, diffusion +0.45 to +0.60).
 
 **CNN replication (dev, exploratory).** On a small CNN with a convolutional SAE the same pattern holds: FGSM
 changes more (position, feature) values (+6.6 switched [5.1, 8.0]), H2 shows no difference, and resetting the top 2
@@ -118,7 +128,10 @@ FGSM adversarial training (5 seeds) lowered the superposition score from 0.080 t
 [−0.022, −0.014]; PGD −0.015 [−0.019, −0.011]) and raised robustness to FGSM from 0.26 to 0.78. It also raised
 robustness to the diffusion attack from 0.11 to 0.76, although no diffusion example was seen in training. The
 SAE-free participation ratio per width moved the other way (0.075 → 0.098), so "less superposition" depends on
-the measure. H5 needs no holdout images and was run before the prereg was final, so it is reported as exploratory.
+the measure. The literature shows the same split: Gorton and Lewis (2025) report less superposition after adversarial
+training, Bereska et al. (2025) report cases with more effective features. This first run needs no holdout images and was
+seen before the prereg was final, so it is exploratory. The confirmatory run uses fresh seeds 5 to 9: `[HOLDOUT: H5 fresh
+seeds]`.
 
 ### 3.5 Human study: do people still see the original digit?
 
@@ -146,6 +159,10 @@ images is κ = 0.66.
   target for 11 of 50 diffusion images and for none of the 30 FGSM images. For those 11, the edit seems to have
   changed the digit itself, so the victim's answer is arguably not a mistake.
 - **We do not claim that either attack preserves the digit better.** The intervals for the original digit overlap.
+- **Images that keep the digit for people do not look different inside the network.** We split the attacked images by
+  whether most annotators still gave the original digit (19 of 30 FGSM, 27 of 50 diffusion) and compared the features
+  switched, the selectivity and interference of features that went up, and RMSE. All eight intervals contain 0
+  (`results/human_vs_features/`). This check is post hoc, and with groups this small only large differences would show.
 
 **Limits.** Three annotators from our own circle, few images per condition, and only attacks that had already passed
 the SVM, so these rates do not describe all attacks. The intervals resample images, not annotators. Two files we first received
@@ -161,7 +178,9 @@ the noisy image directly recovers 80%, so purification helps only when an image 
 
 `[Rewrite after the holdout.]` On dev, the two attacks differ in **how much** of the victim's representation they
 disturb but not in **what kind** of features they push. Both work through a few features that matter causally.
-So "natural" adversarial examples are not obviously exploiting superposition less; they are more targeted. The
+So we find no sign that "natural" adversarial examples exploit superposition less: they change slightly fewer features,
+of the same kind. The human study adds a caution: some of them are not adversarial at all, because the edit changed the
+digit people see. The
 controlled-superposition experiment (H4) is dominated by how superposition was varied: an L1 penalty changes
 robustness very differently from changing width, and the superposition score does not separate those effects.
 
@@ -171,9 +190,10 @@ feature directions tracks superposition (Spearman 0.97), but neither measure we 
 the SAE superposition score stays at 0.14 to 0.17 (Spearman −0.39), close to what random directions would give, and
 the participation ratio per width stays near 1 (−0.58) (`results/toy_measure_check/`). On the real victims, two SAEs
 trained on the same victim rank victims of the same type only weakly alike (Spearman 0.46 over 120 victims), and
-20 of the 30 H4 victims' SAEs have more than 20% dead features. `[If Ajay keeps the recommendation: H4 is therefore
-reported as exploratory.]` A better test of H4 would need a superposition measure validated against known ground
-truth first.
+20 of the 30 H4 victims' SAEs have more than 20% dead features. H4 is therefore reported as exploratory, a decision made
+before the holdout run. A better test of H4 would need a superposition measure validated against known ground
+truth first; the entropy-based feature count of Bereska et al. (2025), which they validate in toy models, is a natural
+candidate.
 
 **Limitations.** One tiny victim on 8×8 digits (plus a small CNN); a TopK SAE is only one view of the features
 (h1 failed the fidelity bar on attacked images); the superposition measures disagree with each other and neither
@@ -191,6 +211,13 @@ the authors' request; the notebook's written answers are the authors' own.
 ## References
 
 - Elhage, N. et al. (2022). Toy Models of Superposition. Transformer Circuits Thread.
+- Gorton, L., Lewis, O. (2025). Adversarial Examples Are Not Bugs, They Are Superposition. arXiv:2508.17456.
+- Stevinson, E., Prieto, L., Barsbey, M., Birdal, T. (2025). Adversarial Attacks Leverage Interference Between Features
+  in Superposition. arXiv:2510.11709 (ICML 2026).
+- Bereska, L., Tzifa-Kratira, Z., Samavi, R., Gavves, E. (2025). Superposition as Lossy Compression: Measure with Sparse
+  Autoencoders and Connect to Adversarial Vulnerability. TMLR. arXiv:2512.13568.
+- Das, I., Chaudhari, A., Edara, U., Spisar, M. (2026). Superposition and Adversarial Robustness Under Controlled Scale.
+  arXiv:2612.00222.
 - Goodfellow, I., Shlens, J., Szegedy, C. (2015). Explaining and Harnessing Adversarial Examples. ICLR.
 - Dhariwal, P., Nichol, A. (2021). Diffusion Models Beat GANs on Image Synthesis (classifier guidance). NeurIPS.
 - Song, J., Meng, C., Ermon, S. (2021). Denoising Diffusion Implicit Models. ICLR.

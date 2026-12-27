@@ -11,7 +11,7 @@ Neural networks often represent more features than they have neurons. This is ca
 The assigned course notebook gives two very different attacks on the same digit classifier:
 
 - **FGSM**, which adds noise-like changes that leave the space of real digits (off-manifold)
-- **Diffusion guidance**, which redraws the digit while staying on that space (on-manifold)
+- **Diffusion guidance**, which redraws the digit and is meant to stay close to that space (on-manifold)
 
 We open up the classifier with sparse autoencoders and ask whether both attacks work through superposition or only FGSM does. We test this causally with feature ablations, check it in a toy model where superposition is known exactly, and retrain victims with controlled amounts of superposition.
 
@@ -29,7 +29,7 @@ Full definitions and decision rules: [`prereg.md`](prereg.md). Full design with 
 
 ## Results so far (dev batch, exploratory)
 
-The confirmatory test on the 240 holdout images runs once, after `prereg.md` is final. Until then, these are
+The final test on the 240 holdout images runs after `prereg.md` is final (H4 stays exploratory even then). Until then, these are
 dev-batch numbers (200 images): see [`docs/DEV_RESULTS.md`](docs/DEV_RESULTS.md) for intervals and caveats.
 
 - **H1 supported on dev.** At the same pixel change (RMSE 0.24), FGSM switches about one more SAE feature on or
@@ -45,6 +45,9 @@ dev-batch numbers (200 images): see [`docs/DEV_RESULTS.md`](docs/DEV_RESULTS.md)
 - **H5 supported, already seen.** Adversarial training lowers the superposition score (0.080 to 0.062) and also
   makes victims robust to the diffusion attack, which they never trained on. A fresh-seed rerun is part of the
   confirmatory step.
+- **Human study (120 dev images, 3 annotators).** People gave the original digit in 83% of answers for clean images, 62%
+  for FGSM and 52% for diffusion, although the SVM accepted every attacked image. For 11 of 50 diffusion images most
+  people saw the target digit ([`results/study/`](results/study/README.md)).
 - **Toy model.** Sparser features mean more superposition and 24 times more interference vulnerability (ρ = 0.98).
 
 Summary figures: [`results/figures/dev/`](results/figures/dev/). Report draft:
@@ -75,6 +78,7 @@ make dev-analysis    # H1-H3 and H4 on dev (exploratory)
 make adv-train       # H5: adversarial training (FGSM, PGD) and its analysis
 make cnn cnn-features robustness figures site
 make reproduce-dev   # from a fresh clone: every dev result (no holdout), then the tests (~15 min)
+make human-features  # exploratory; needs the private study/key.csv
 make summary         # one page with every dev decision -> results/summary/dev.md
 make preflight       # read-only: is everything make confirmatory needs in place? (also run by it)
 make confirmatory    # the holdout readout; refuses until prereg.md is final and committed

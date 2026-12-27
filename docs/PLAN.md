@@ -1,6 +1,23 @@
-# Plan (re-baselined Sat 26 Dec 2026, morning)
+# Plan (re-baselined Sun 27 Dec 2026, morning)
 
-## Sat 26 to Tue 29 (current)
+## Sun 27 to Tue 29 (current)
+
+The human study is closed, all seven prereg choices are settled, and the holdout has still not been run. Everything
+below the first line waits on it. No new experiments after noon today.
+
+- **Sun 27, A (in order):** read and commit `prereg.md` as final; `make confirmatory`, then
+  `uv run python experiments/report_figures.py --split holdout`; run notebook cells 38 to 44; start the written answers.
+- **Sun 27, S:** the 24-image blind check (notebook cells 40 to 42) once the prereg is final, without opening
+  `results/confirmatory/*/per_image.csv` first; rewrite report section 3.5.
+- **Mon 28:** finish the written answers; fill the `[HOLDOUT]` slots; rewrite the report; put final numbers on the slides;
+  rehearse with `docs/REHEARSAL.md`.
+- **Tue 29:** `docs/SUBMISSION_CHECKLIST.md`, then submit.
+
+---
+
+# Earlier plan (re-baselined Sat 26 Dec 2026, morning)
+
+## Sat 26 to Tue 29 (superseded)
 
 The prereg slipped past Fri noon, so the holdout moves to Sat afternoon. Feature freeze (Sun 27 noon) and submission
 (Tue 29) stay fixed. **MNIST: no-go** (it would need a network download, CLAUDE.md rule 10, and the CNN on digits

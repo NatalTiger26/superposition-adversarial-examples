@@ -13,14 +13,14 @@ Claude account, private: https://claude.ai/artifact/VX6fbTnCbExE9KEFuKqCms. AI-d
 | # | Slide | Show | Say (one or two sentences) | Who |
 |---|---|---|---|---|
 | 1 | Title + question | title, one-line question | "Two attacks that fool the same digit classifier by the same amount of pixel change. Do they work the same way inside the network?" | A |
-| 2 | The two attacks | `fig1_examples.png` | FGSM = one signed gradient step. Diffusion attack = guide a diffusion model's denoising with the victim's gradient, so the image stays digit-like. Same RMSE (0.24), same targets; the SVM still sees the original digit. | A |
+| 2 | The two attacks | `fig1_examples.png` | FGSM = one signed gradient step. Diffusion attack = guide a diffusion model's denoising with the victim's gradient, so the image stays closer to real digits. Same RMSE (0.24), same targets; the SVM still sees the original digit. | A |
 | 3 | Notebook results | sweep table, defense table (`docs/FROZEN_SETTINGS.md`) | Settings chosen on dev: start 15, w 8 → joint success 0.55; FGSM at matched RMSE 0.52. Defense: guided purification recovers 70%, but simply classifying the noisy image recovers 80%. | S |
 | 4 | Why superposition | `results/toy/figures/vulnerability_vs_superposition.png` | In the toy model, the sparser the features, the more of them share neurons, and an attack that never touches the target feature moves it 24× more (ρ = 0.98). | S |
 | 5 | How we look inside | diagram: image → victim h2 → SAE (256 features, 8 active) | A TopK SAE turns the 64 neurons into sparse features; it explains 95% of the variance on clean and ≥ 86% on attacked activations. dz = features(attacked) − features(clean). | A |
 | 6 | H1 to H3 | `fig2_hypotheses.png` (MLP rows) | FGSM changes about one more feature (H1); the features each attack pushes up are equally target-specific and entangled (H2: no difference); both attacks act through ~2 features that matter causally (H3). Same on the CNN, and across SAE / noise seeds. | A |
 | 7 | H3 detail | `fig3_causal.png` | Resetting the 2 most-changed features undoes 77% (FGSM) and 92% (diffusion) of attacks, vs 19% / 32% for 2 random active ones. | S |
-| 8 | H4 and H5 | `results/h4/.../d_vs_superposition.png`, `fig4_h5.png` | H4 came out the opposite way, driven entirely by the L1 victims; how superposition is changed matters more than the score. Adversarial training lowers the score and transfers robustness to the diffusion attack (0.11 → 0.76). | A |
-| 9 | Takeaways + honesty | three bullets | Natural adversarial examples are more targeted, not different in kind. Pre-registered, dev/holdout split, negative results reported. AI-written code disclosed (`docs/AI_USE.md`). | S |
+| 8 | H4 and H5 | `results/h4/.../d_vs_superposition.png`, `fig4_h5.png` | H4 is exploratory (no validated measure of superposition). On dev it came out the opposite way, driven entirely by the L1 victims; how superposition is changed matters more than the score. Adversarial training lowers the score and transfers robustness to the diffusion attack (0.11 → 0.76). | A |
+| 9 | Takeaways + honesty | three bullets | Natural adversarial examples change slightly fewer features, of the same kind. People often did not see the original digit (52% diffusion, 62% FGSM, 83% clean), so the SVM is a generous judge. Pre-registered, dev/holdout split, negative results reported. AI-written code disclosed (`docs/AI_USE.md`). | S |
 
 ## Questions we should be ready for (with short answers)
 
@@ -69,10 +69,19 @@ Claude account, private: https://claude.ai/artifact/VX6fbTnCbExE9KEFuKqCms. AI-d
   came out 0.46 over 120 victims, so the rule picked the SAE-free measure. Also, SAEs on wide victims had up to
   88% dead features, which our own quality gate flags. We say openly that the direction of the measure was written
   down late, and that in the toy model, where superposition is known, neither the participation ratio nor the SAE
-  score tracks it (only the true feature directions do), so we treat H4 as exploratory (if Ajay agrees).
+  score tracks it (only the true feature directions do), so we report H4 as exploratory, decided before the holdout run.
 - **Why was H4 contradicted?** The L1 victims have the lowest superposition score and are the only ones more
   robust to diffusion than FGSM. Among standard victims the trend goes the predicted way, but there it is tangled
   with width. So the score alone does not capture what matters.
+- **Did people still see the original digit?** Three annotators, 120 dev images: 83% of answers on clean images, 62% on
+  FGSM, 52% on diffusion (`results/study/`). For 11 of 50 diffusion images most annotators saw the *target* digit, so
+  those edits arguably changed the digit. All 80 attacked images had passed the SVM.
+- **Do the images that also fool people look different inside?** Not measurably (`results/human_vs_features/`): all
+  eight intervals contain 0, but the groups are small.
+- **Does the literature agree that adversarial training lowers superposition?** It is split. Gorton and Lewis (2025)
+  say yes; Bereska et al. (2025) find it can raise the number of effective features. Our two measures also disagree.
+- **Was the holdout touched before the prereg was final?** Its notebook cells were executed once by accident by an AI
+  session that reported deleting the output unread. `prereg.md` discloses it. No setting changed because of it.
 - **What did you fix in advance and what did you see first?** `prereg.md` lists both, with dates.
 - **How did you choose the attack settings?** On dev only, by the notebook's own rule (cell 29): drop settings with
   label preservation below 0.75, then maximise joint success; FGSM's eta matched to the diffusion RMSE.

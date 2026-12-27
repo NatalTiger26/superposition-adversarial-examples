@@ -1,5 +1,8 @@
 # Prereg open choices: evidence and recommendations
 
+> **Settled on 27 Dec 2026.** Ajay accepted every recommendation in the table, chose to report H4 as exploratory, and kept H5
+> with fresh seeds as its confirmatory run. The text below is the record of the reasoning, unchanged.
+
 For Ajay, to settle the seven open choices in `prereg.md` before committing it (due Fri 25 Dec, 12:00).
 Written by Claude Code on Thu 24 Dec. **These are recommendations. Ajay decides.** All evidence is from the
 training images and the dev batch. None of it uses the real attacks' effect on features, or any robustness number,
