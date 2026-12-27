@@ -16,7 +16,7 @@ Two studies at layer h2: the notebook victim with 20 SAE seeds, and 10 newly tra
 | H1 features switched | +0.96 | +1.18 (0.86 to 1.66) | 20 / 20 | +1.45 (1.27 to 1.61) | 30 / 30 |
 | H2 selectivity (predicted −) | −0.004 | −0.006 (−0.054 to 0.057) | 0 / 20 | −0.024 (−0.057 to 0.015) | 7 / 30 |
 | H2 interference (predicted +) | +0.005 | −0.002 (−0.014 to 0.012) | 1 / 20 | +0.001 (−0.004 to 0.007) | 1 / 30 |
-| H3 FGSM, top 2 − random active | +0.58 | +0.49 (0.40 to 0.59) | 20 / 20 | +0.53 (0.49 to 0.58) | 30 / 30 |
+| H3 FGSM, top 2 − random active | +0.58 | +0.49 (0.39 to 0.59) | 20 / 20 | +0.53 (0.49 to 0.58) | 30 / 30 |
 | H3 diffusion, top 2 − random active | +0.60 | +0.56 (0.45 to 0.62) | 20 / 20 | +0.58 (0.55 to 0.62) | 30 / 30 |
 
 H1 and H3 hold everywhere. H2 is close to zero on average, so the changed H2 decisions on the Linux computer
@@ -86,7 +86,10 @@ positions (2,048 per image).
 | ... resetting the other attack's top 8, same image | 31%, 55% |
 | ... the other attack's top 8, another image with the same digits | 20%, 29% |
 
-The pattern is the same: H1 is mostly about size, the chosen values are no better than equal progress straight back, and the attacks
+The own, straight-back and other-attack rows use the images both attacks hit (133 to 155 per CNN). The last row uses only those that have a partner
+(117 to 142). After rescaling, H1 is still slightly positive in 4 of 5 CNNs.
+
+The pattern is similar: H1 is mostly about size, the chosen values are no better than equal progress straight back, and the attacks
 share many of their most-changed values. On the CNN the sharing is more specific to the image, and the attack is spread over more
 values: resetting only 2 undoes 13% (FGSM) and 11% (diffusion).
 

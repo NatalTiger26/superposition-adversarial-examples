@@ -28,14 +28,15 @@ Claude account, private: https://claude.ai/artifact/VX6fbTnCbExE9KEFuKqCms. AI-d
 ### About the checks added on 27 Dec (`results/generality/`)
 
 - **Is H1 just because FGSM moves the hidden layer further?** Yes, as far as we can tell. It moves h2 27% further at the same pixel
-  change. After rescaling to equal length the difference is about 0. H1 is true as pre-registered, but it is about size.
+  change. After rescaling to equal length the difference is about 0; a
+  regression leaves a small part (+0.09 to +0.21). H1 is true as pre-registered, but it is about size.
 - **Are the top 2 features special?** Not much beyond holding about half of the change. Moving the whole activation back by the same
-  distance towards clean undoes 71% (FGSM) and 94% (diffusion), against 75% and 94% for the 2 features. The random control moves less.
+  progress towards clean undoes 71% (FGSM) and 94% (diffusion), against 75% and 94% for the 2 features. The random control moves less.
 - **Do both attacks use the same features?** Mostly: 1.25 of the top 2 are shared, and resetting the other attack's features undoes 68% and
   90%. Much of this comes from the digit pair: another image with the same original and target digit gives 63% and 84%.
 - **Does it hold on another architecture?** On 5 CNNs, yes: H1 falls from +4.9 to +0.4 at equal hidden change, and the attacks share 4.0 of
   their top 8 values. The CNN attack is more spread out: resetting 8 of 2,048 values undoes 36% (FGSM) and 66% (diffusion).
-- **Did you choose these checks after seeing results?** The first set was fixed before the run. The equal-size and same-distance
+- **Did you choose these checks after seeing results?** The first set was fixed before the run. The equal-size and same-progress
   checks came later, and the results page marks them.
 
 ### About the notebook code
@@ -89,8 +90,8 @@ Claude account, private: https://claude.ai/artifact/VX6fbTnCbExE9KEFuKqCms. AI-d
   ratio, so they pull the two slopes in opposite directions. Among the standard victims the slope is −0.44, but there the measure
   mostly follows width.
 - **Did the holdout agree with dev?** Yes for H1, H2, H3 and H5. H3 was smaller (FGSM 0.47 against 0.58) and H1 larger (1.19
-  against 0.96). H4 changed from "contradicted" to "supported" because the primary measure changed by a rule written before its
-  results. On the same measure, both runs go against H4.
+  against 0.96). H4 changed from "contradicted" to "supported" only because the primary measure changed, by a rule written before
+  the reliability results. Each measure gives the same sign on dev and holdout: the score goes against H4, the participation ratio with it.
 - **How often did you run the holdout?** Our analysis ran once, on 27 Dec, after the prereg was on GitHub. The accidental notebook run is a
   separate question below.
 - **Did people still see the original digit?** Three annotators, 120 dev images: 83% of answers on clean images, 62% on

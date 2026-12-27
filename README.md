@@ -44,11 +44,11 @@ The final test ran once on 27 Dec, on 240 holdout images, after the final `prere
 How to read these (the checks below are on dev images and exploratory, [`results/generality/`](results/generality/README.md)):
 
 - **H1 is about size, not kind.** FGSM moves the hidden layer 27% further at the same pixel change (RMSE 0.24). At equal hidden change the
-  difference disappears. H1 and H3 were supported for all 20 SAE seeds and all 10 newly trained victims.
+  difference mostly disappears. H1 and H3 were supported for all 20 SAE seeds and all 10 newly trained victims.
 - **H2 depends on the SAE.** On a second computer the retrained SAE differs and the dev decision changes in 4 of 7 variants
   ([`results/platform_check/`](results/platform_check/README.md)), so we claim nothing from it.
 - **H3 shows concentration, not special features.** On the holdout, resetting the 2 most-changed features undoes 71% (FGSM) and 91%
-  (diffusion) of attacks, against 24% and 38% for 2 random active features. On dev, moving the whole activation the same distance back
+  (diffusion) of attacks, against 24% and 38% for 2 random active features. On dev, moving the whole activation back by the same progress
   towards clean works almost as well.
 - **Both attacks mostly use the same features.** Resetting the other attack's 2 features works almost as well as the attack's own. The
   attacks also share many features on 5 CNNs.

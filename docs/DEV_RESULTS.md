@@ -63,9 +63,9 @@ There is no sign that the features each attack pushes up differ in how class-sel
 they interfere with others (H2). Resetting just the top 2 changed features undoes the attack far better than
 resetting 2 random active features, for both attacks equally (H3).
 
-**Added 27 Dec (`results/generality/`):** H1 and H3 hold for 20 SAE seeds and 10 further victims. H1 disappears once both attacks
-change the hidden activation equally much. H3 is nearly matched by moving the whole activation back towards clean by the same
-distance. The two attacks share 1.25 of their top 2 features. The same three patterns appear on 5 CNNs.
+**Added 27 Dec (`results/generality/`):** H1 and H3 hold for 20 SAE seeds and 10 further victims. H1 mostly disappears once both attacks
+change the hidden activation equally much. H3 is nearly matched by moving the whole activation back by the same progress towards
+clean. The two attacks share 1.25 of their top 2 features. The patterns are similar on 5 CNNs.
 
 ## H4: superposition vs relative robustness (30 victims, dev images)
 
@@ -101,7 +101,7 @@ robustness numbers) gave the score a within-type retest of 0.46 at k = 8, below 
 on 24 Dec, so the H4 primary is `participation_ratio_per_width`, with the score secondary (settled by Ajay on 27 Dec, with H4
 reported as exploratory). 20 of the 30
 victims also fail the prereg's dead-feature gate (> 20% dead SAE features), which flags their score. The dev table
-above uses the score; the dev slope on `pr_per_width` was not computed. See `docs/PREREG_DECISIONS.md` choice 7 for
+above uses the score; the dev slope on `pr_per_width` was only computed after the holdout run (−1.31 for all victims, −0.59 for the standard ones). See `docs/PREREG_DECISIONS.md` choice 7 for
 the direction convention and its caveat.
 
 ## H5: adversarial training (width 64, 5 seeds per group)

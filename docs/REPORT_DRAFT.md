@@ -58,7 +58,7 @@ At this matched RMSE the diffusion images are somewhat closer to real digits, th
 (`results/manifold/`).
 
 **Features.** A TopK sparse autoencoder (k = 8, 256 features) on the victim's second hidden layer (h2), trained
-on the training images. On dev it explains 0.954 of the variance of clean activations and 0.89 / 0.86 of
+on the training images. On dev it explains 0.95 of the variance of clean activations and 0.89 / 0.86 of
 attacked ones (diffusion / FGSM), above our 0.85 bar. For each image, dz = z(attacked) − z(clean).
 
 **Metrics.** Breadth: features switched on or off (primary), and features with |dz| > 0.1. Kind: mean target
@@ -70,7 +70,7 @@ H1 to H3 compare the two attacks on the images both hit (paired).
 **Victims with controlled superposition (H4, H5).** 30 retrained MLPs: h2 width 32 to 512 and an L1 penalty
 variant at width 64, 5 seeds each. Superposition score: mean squared cosine between the decoder directions of
 frequent SAE features. Participation ratio per width: the effective number of directions the h2 activations use,
-divided by the width (no SAE). A reliability study of 120 further victims (`results/measure_reliability/`) found
+divided by the width (no SAE). A reliability study of 120 victims, 20 seeds of each type (`results/measure_reliability/`) found
 that two SAEs trained on the same victim rank victims of the same type only weakly alike (Spearman 0.46), below the
 bar we committed to in advance (0.5), so the pre-registered H4 measure is the participation ratio per width, with
 the score secondary. Robustness: 1 − targeted success of the frozen attacks.
@@ -107,33 +107,36 @@ The holdout run used 240 images that no choice was made on, and both attacks hit
   how much they overlap with the target's features. This holds for our fixed SAE only.
 - **H3 is supported.** Resetting the 2 most-changed features undoes 71% of FGSM and 91% of diffusion attacks, against 24% and 38% for
   2 random active features (`results/figures/holdout/fig3_causal.png`). The effect does not clearly differ between the attacks (−0.06
-  [−0.15, 0.04]). *Limit:* on dev, an equal step of the whole activation back towards clean does almost as well (see below).
+  [−0.15, 0.04]). *Limit:* on dev, moving the whole activation back does almost as well at equal progress towards clean (see below).
 
 **How stable is this? (dev, exploratory)** Every H1 to H3
 decision is the same with SAE seeds 1 and 2 and with four other diffusion noise seeds (`results/robustness/`). The size of
-the H3 effect does depend on the SAE seed (FGSM +0.39 to +0.58, diffusion +0.45 to +0.61). We also repeated the dev
+the H3 effect does depend on the SAE seed (20 seeds: FGSM +0.39 to +0.59, diffusion +0.45 to +0.62). We also repeated the dev
 analysis on a second computer, where rounding differences lead to a different SAE for the same seed. The H1 and H3 decisions
 held in all 7 variants, but H2 did not: it was inconclusive in 3, partly supported in 2 and contradicted in 2
 (`results/platform_check/`). We therefore draw no conclusion from H2: its intervals cover the choice of images, not of SAE.
 
 **Other SAEs, other victims (dev, exploratory, run after the prereg was final).** We repeated H1 to H3 with 20 SAE seeds on the
 same victim and on 10 newly trained victims (`results/generality/`, `results/figures/dev/fig5_generality.png`). H1 and H3 were
-supported in every case. H2 averaged close to zero. The FGSM effect for H3 in the main run (+0.58) is at the top of the range over SAE
+supported in every case. H2 stayed small: the selectivity difference averaged −0.006 over the SAE seeds and −0.024 [−0.037, −0.012] over the 10 victims. The
+second is in the predicted direction, but it was supported in only 7 of 30 cases. The FGSM effect for H3 in the main run (+0.58) is at the top of the range over SAE
 seeds; +0.49 is more typical. Three further checks change how we read these results:
 
 - **H1 reflects a larger push.** At equal pixel change FGSM moves the hidden activation 27% further than the diffusion attack.
-  When FGSM's change is rescaled to the same length, the H1 difference disappears (−0.10 over 20 SAEs, +0.02 over 10 victims). PGD
+  When FGSM's change is rescaled to the same length, the H1 difference disappears (−0.10 over 20 SAEs, +0.02 over 10 victims). A
+  regression that controls for the size of the change leaves a small difference (+0.09 and +0.21 [0.14, 0.28]). PGD
   behaves like FGSM. So FGSM is not shown to be a broader *kind* of attack.
 - **H3 shows concentration, not special features.** The top 2 features hold about half of the attack's change. Moving the whole
-  activation back towards clean by the same distance undoes almost as many attacks (on 10 victims 71% against 75% for FGSM, 94% against 94% for
-  diffusion).
-- **The two attacks mostly use the same features.** Of the 2 most-changed features, 1.25 are shared on average. Resetting the
+  activation back until it has made the same progress towards clean undoes almost as many attacks (on 10 victims 71% against 75% for FGSM, 94%
+  against 94% for diffusion). With an edit of the same length, moving straight back undoes more than the 2 features do (85% and 99%).
+- **The two attacks mostly use the same features.** Of the 2 most-changed features, 1.25 are shared on average on the main victim and 1.37 on the 10 others. Resetting the
   *other* attack's 2 features undoes 68% of FGSM and 90% of diffusion attacks, against 74% and 93% with the attack's own (10 victims).
-  Using another image with the same original and target digit still works for 63% and 84%, so the features depend mainly on
-  which digit is turned into which.
+  Using another image with the same original and target digit still works for 63% and 84%, so much of the sharing
+  comes from which digit is turned into which. On the main victim the image matters more: 44% and 71%, against 58% and 87% for the same image.
 
-On 5 CNNs these three checks give the same picture: the H1 difference falls from +4.9 to +0.4 at equal hidden change, resetting the top 8 values does no better than
-an equal step straight back, and the attacks share 4.0 of their top 8 values (`results/generality/`).
+On 5 CNNs the picture is similar: the H1 difference falls from +4.9 to +0.4 at equal hidden change, resetting the top 8 values does no better than
+equal progress straight back, and the attacks share 4.0 of their top 8 values. There the sharing depends more on the image: the other attack's top 8
+values undo 31% and 55% on the same image, but 20% and 29% on another image with the same digits (`results/generality/`).
 
 **CNN replication (dev, exploratory).** On a small CNN with a convolutional SAE the same pattern holds: FGSM
 changes more (position, feature) values (+6.6 switched [5.1, 8.0]), H2 is inconclusive, and resetting the top 2
@@ -157,7 +160,9 @@ attack (0.43) than to FGSM (0.35), and they have the lowest superposition score 
 (0.126). Among the standard victims both measures mostly follow the width: the participation ratio per width falls from 0.147 to 0.010 between
 width 32 and width 512, so that slope cannot separate superposition from width (`results/h4/confirmatory/`).
 
-On dev, the slope on the score was also opposite to H4 (+3.8 [0.55, 5.50]), and among the 25 standard victims it was negative (−3.1).
+On dev, the slope on the score was also opposite to H4 (+3.8 [0.55, 5.50]), and among the 25 standard victims it was negative (−3.1). After the
+holdout run we also computed the dev slope on the participation ratio per width: −1.31 for all victims and −0.59 for the standard ones (from
+`results/h4/dev/per_victim.csv` and `results/victims/superposition.csv`). So each measure gives the same sign on dev and holdout.
 
 ### 3.4 H5: adversarial training
 
@@ -171,8 +176,8 @@ exploratory.
 
 **The confirmatory run on fresh seeds 20 to 24 repeats it: H5 is supported.** The score fell from 0.081 to 0.062 (−0.019 [−0.021, −0.017]), the
 participation ratio per width again rose (0.073 → 0.100), and robustness on dev images rose from 0.28 to 0.77 against FGSM and from 0.10 to 0.73
-against the diffusion attack (`results/confirmatory/h5/`). *Limits:* there are 5 seeds per group, and the SAEs of the standard width-64 victims have about 38% dead
-features (seeds 0 to 4, `results/victims/superposition.csv`), above our 20% gate. The score did not track known superposition in the toy model, so this shows that the *score* falls, not that
+against the diffusion attack (`results/confirmatory/h5/`). *Limits:* there are 5 seeds per group, and the two groups' SAEs differ in quality. On seeds 0 to 4 the standard victims' SAEs have
+38% dead features, above our 20% gate, and the FGSM-trained ones 20% (`results/victims/`). That difference could explain part of the change in the score. The score did not track known superposition in the toy model, so this shows that the *score* falls, not that
 superposition does.
 
 ### 3.5 Human study: do people still see the original digit?
@@ -219,10 +224,10 @@ the noisy image directly recovers 80%, so purification helps only when an image 
 ## 4. Discussion
 
 **Do natural adversarial examples work differently inside the network?** On this victim, mostly not. The holdout confirms that FGSM switches
-more features at the same pixel change (H1) and that both attacks are concentrated in a few features (H3). It shows no difference in the kind of
+more features at the same pixel change (H1) and that both attacks are concentrated in a few features (H3). We could not detect a difference in the kind of
 features they push (H2). The exploratory checks suggest why: FGSM moves the hidden layer about 27% further at the same pixel change, and
-at equal hidden change the H1 difference disappears. The two attacks also share most of their top features, set mainly by which digit is turned
-into which. The simplest reading is one mechanism, pushed harder by FGSM. We did not test these two explanations on the holdout.
+at equal hidden change most or all of the H1 difference disappears. The two attacks also share most of their top features, largely because the same digit
+is turned into the same target. The simplest reading is one mechanism, pushed harder by FGSM. We did not test these two explanations on the holdout.
 
 **Do they exploit superposition?** We cannot say. Our two measures of superposition disagree about H4 on the same victims, and neither tracks
 superposition where it is known. Adversarial training lowers the SAE score reliably (H5) and transfers to an attack that was never trained on, but it raises
@@ -238,13 +243,14 @@ diffusion images looked like the target digit.
 - H1 is larger (1.19 against 0.96), close to the dev average over 20 SAE seeds (1.18).
 - H2 selectivity changed sign (+0.020 against −0.004), with both intervals containing 0.
 - H4 reads "supported" on the holdout and "contradicted" on dev, but with different primary measures: the measure was changed by a rule fixed
-  before its reliability results were known. On the same measure, the score, both slopes are opposite to H4 (+4.4 and +3.8).
+  after the dev H4 result but before the reliability results were known. The images are not the reason: on the score both slopes are positive (+3.8 on
+  dev, +4.4 on the holdout), and on the participation ratio both are negative (−1.3 and −1.2).
 - Attack success is similar: targeted 0.79 and 0.80 on the holdout against 0.785 and 0.77 on dev (FGSM, diffusion), and joint 0.51 and 0.55 against 0.52 and 0.55.
 
 **Measuring superposition is the weak link.** We checked our two measures where the answer is known. In the toy
 model (20 features in 5 dimensions, true superposition 1.0 to 4.8 features per dimension), the overlap of the true
 feature directions tracks superposition (Spearman 0.97), but neither measure we can compute on a real network does:
-the SAE superposition score stays at 0.14 to 0.17 (Spearman −0.39), close to what random directions would give, and
+the SAE superposition score stays at 0.14 to 0.17 (Spearman −0.39), a little below the 0.20 that random directions would give, and
 the participation ratio per width stays near 1 (−0.58) (`results/toy_measure_check/`). On the real victims, two SAEs
 trained on the same victim rank victims of the same type only weakly alike (Spearman 0.46 over 120 victims), and
 20 of the 30 H4 victims' SAEs have more than 20% dead features. H4 is therefore reported as exploratory, a decision made

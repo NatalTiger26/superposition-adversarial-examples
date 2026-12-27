@@ -98,7 +98,7 @@ directly (it was trained on noisy images), and so the denoiser can stay under `n
    subtracting the control we could not detect a difference: −0.06 [−0.15, 0.04].
 6. **Why can the SAE seed matter?** The SAE starts from random directions, so its dictionary differs per seed. The H1 to H3
    decisions held for 3 seeds on the Mac (on Linux H1 and H3 held, H2 did not), but the size of H3 for FGSM ranged from
-   0.40 to 0.59 over 20 seeds, with a mean of 0.49. Our main dev run (0.58) is near the top of that range; the holdout gave 0.47.
+   0.39 to 0.59 over 20 seeds, with a mean of 0.49. Our main dev run (0.58) is near the top of that range; the holdout gave 0.47.
 7. **Why resample dead features?** A feature that never wins the TopK gets no gradient and can never recover. Resampling points it
    at something the SAE reconstructs badly.
 8. **How can a participation ratio near 5 come from 64 neurons?** The activations vary mostly along about 5 directions. With 10
@@ -133,7 +133,7 @@ directly (it was trained on noisy images), and so the denoiser can stay under `n
 
 ## 4. Claims to avoid
 
-- "FGSM is a broader kind of attack." At equal hidden change it does not switch more features.
+- "FGSM is a broader kind of attack." At equal hidden change it switches about as many features.
 - "The two features are what makes the attack work." They hold about half of the change; other edits of equal progress do as well.
 - "H4 was supported." Only on one of two measures, and neither passed our toy-model check.
 - "Diffusion attacks stay on the manifold." We measured *closer* to real digits (0.326 vs 0.350, clean 0.266), not on it.
