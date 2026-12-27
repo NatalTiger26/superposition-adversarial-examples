@@ -6,7 +6,7 @@
 
 ## Slides (10 minutes in total, so under 1 minute each)
 
-A draft deck built from this plan (11 slides: H4 and H5 split, holdout numbers, speaker notes; plus a backup slide on the
+A draft deck built from this plan (11 slides: H4 and H5 split, holdout numbers, a MNIST slide, speaker notes; plus backup slides on H3 in detail and on the
 superposition measures) is in Ajay's
 Claude account, private: https://claude.ai/artifact/VX6fbTnCbExE9KEFuKqCms. AI-drafted, disclosed in `docs/AI_USE.md`.
 
@@ -18,10 +18,11 @@ Claude account, private: https://claude.ai/artifact/VX6fbTnCbExE9KEFuKqCms. AI-d
 | 4 | Why superposition | `results/toy/figures/vulnerability_vs_superposition.png` | In the toy model, the sparser the features, the more of them share neurons, and an attack that never touches the target feature moves it 24× more (ρ = 0.98). | S |
 | 5 | How we look inside | diagram: image → victim h2 → SAE (256 features, 8 active) | A TopK SAE turns the 64 neurons into sparse features; it explains 95% of the variance on clean and ≥ 86% on attacked activations. dz = features(attacked) − features(clean). | A |
 | 6 | H1 to H3 | `fig2_hypotheses.png` (MLP rows) | Holdout, 240 images: FGSM switches 1.2 more features (H1, supported). H2 is inconclusive and depends on which SAE was trained, so we claim nothing from it. Resetting the top 2 features beats random ones for both attacks (H3, supported). On dev, H1 and H3 also hold on the CNN, across SAE / noise seeds and on a second computer. | A |
-| 7 | H3 detail | `fig3_causal.png` | Holdout: resetting the 2 most-changed features undoes 71% (FGSM) and 91% (diffusion) of attacks, vs 24% / 38% for 2 random active ones. Dev was a little higher (77% / 92%). | S |
-| 7b | What it means (new, 27 Dec) | `fig5_generality.png` | Dev only. Same result for 20 SAEs and 10 more victims. But at equal hidden change FGSM no longer switches more features, and both attacks mostly use the same 2 features: resetting the other attack's features works almost as well. | A |
+| Backup | H3 detail | `fig3_causal.png` | Holdout: resetting the 2 most-changed features undoes 71% (FGSM) and 91% (diffusion) of attacks, vs 24% / 38% for 2 random active ones. Dev was a little higher (77% / 92%). | S |
+| 7 | What it means (new, 27 Dec) | `fig5_generality.png` | Dev only. Same result for 20 SAEs and 10 more victims. But at equal hidden change FGSM no longer switches more features, and both attacks mostly use the same 2 features: resetting the other attack's features works almost as well. | A |
+| 7b | Does it carry over to MNIST? (dev) | `results/mnist/dev/predictions.png` | 5 new CNNs on 28×28 images. Concentration and shared features appear on all 5. H1 does not: FGSM switches about one feature fewer. One quality gate failed by 2 points (FGSM success 48%, gate 50%), so we did not run the final test. | S |
 | 8 | H4 and H5 | `results/h4/confirmatory/figures/d_vs_superposition.png`, `fig4_h5.png` | H4 is exploratory (no validated measure of superposition). Our two measures give opposite slopes on the same victims (−1.2 and +4.4), so we conclude nothing. H5 is supported on fresh seeds: adversarial training lowers the score (0.081 → 0.062) and transfers robustness to the diffusion attack (0.10 → 0.73), but the other measure rises. | A |
-| 9 | Takeaways + honesty | three bullets | At the same pixel change the diffusion attack pushes the hidden layer less far, but through mostly the same features. People often did not see the original digit (52% diffusion, 62% FGSM, 83% clean), so the SVM is a generous judge. Pre-registered, dev/holdout split, negative results reported. AI-written code disclosed (`docs/AI_USE.md`). | S |
+| 9 | Takeaways + honesty | three bullets | Both attacks act through a few, mostly shared features, on the digits and on MNIST (dev). FGSM switches more features on the 8×8 digits, but not on MNIST. People often did not see the original digit (52% diffusion, 62% FGSM, 83% clean), so the SVM is a generous judge. Pre-registered, dev/holdout split, negative results reported. AI-written code disclosed (`docs/AI_USE.md`). | S |
 
 ## Questions we should be ready for (with short answers)
 
@@ -38,6 +39,17 @@ Claude account, private: https://claude.ai/artifact/VX6fbTnCbExE9KEFuKqCms. AI-d
   their top 8 values. The CNN attack is more spread out: resetting 8 of 2,048 values undoes 36% (FGSM) and 66% (diffusion).
 - **Did you choose these checks after seeing results?** The first set was fixed before the run. The equal-size and same-progress
   checks came later, and the results page marks them.
+
+### About MNIST and the H5 check (27 Dec, afternoon)
+
+- **Why was the final MNIST test not run?** We fixed quality gates in advance. FGSM fooled one of the 5 victims on 48% of dev images, below the 50% gate, and our rule was to stop. Lowering the gate
+  after seeing the results would have defeated its purpose.
+- **H1 reverses on MNIST. Is H1 wrong?** H1 is confirmed for the 8×8 victim and does not generalise. On MNIST the dev sweep chose stronger guidance for the diffusion attack, and FGSM no longer pushes the
+  hidden layer further (0.98 times, against 1.27). We changed the data, victim, denoiser and guidance together, so we cannot say which one matters.
+- **What does carry over?** Resetting 2 features undoes about 60% of attacks, against 7% to 19% for random ones, and the two attacks share features. Both on 5 of 5 victims.
+- **Is H5 caused by worse SAEs in one group?** That is not needed to explain it. With smaller dictionaries both groups pass the quality gates, and the score still falls by 0.017 [0.015, 0.018], close to the 0.018 with
+  the original size.
+- **Why keep MNIST images flat?** All attack and feature code takes flat images. The CNN and the U-Net reshape them inside, so nothing else had to change.
 
 ### About the notebook code
 

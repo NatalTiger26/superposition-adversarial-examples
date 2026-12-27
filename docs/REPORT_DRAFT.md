@@ -179,8 +179,8 @@ participation ratio per width again rose (0.073 → 0.100), and robustness on de
 against the diffusion attack (`results/confirmatory/h5/`). *Limits:* there are 5 seeds per group, and the two groups' SAEs differ in quality. On seeds 0 to 4 the standard victims' SAEs have
 38% dead features, above our 20% gate, and the FGSM-trained ones 20% (`results/victims/`). We checked whether this explains
 the result (exploratory, post hoc, `results/h5_sae_quality/`). With a dictionary twice the layer width, both groups pass our quality gates (12% and 2% dead
-features), and the score still falls by 0.017 [0.015, 0.018] over all 10 victims per group. With 1 times the width the fall is 0.015, and with the original 4 times 0.018. So SAE quality
-explains little of it. The score did not track known superposition in the toy model, so this shows that the *score* falls, not that
+features), and the score still falls by 0.017 [0.015, 0.018] over all 10 victims per group. With 1 times the width the fall is 0.015, and with the original 4 times 0.018. So
+the result does not depend on SAEs that fail the gates. The score did not track known superposition in the toy model, so this shows that the *score* falls, not that
 superposition does.
 
 ### 3.5 Human study: do people still see the original digit?
@@ -224,13 +224,47 @@ labelled the images on the page.
 Guided purification (t = 30, w = 4) recovers 70% of joint successes on dev, plain purification 41%. Classifying
 the noisy image directly recovers 80%, so purification helps only when an image is needed, not for the label.
 
+### 3.7 Does it carry over to MNIST? (dev images, exploratory)
+
+We repeated H1 and H3 on 28 × 28 MNIST with 5 newly trained CNNs, a denoiser trained with the course's U-Net and new SAEs (`results/mnist/dev/`). Five
+predictions were fixed before any MNIST model was trained (`prereg_mnist.md`). A prediction holds if at least 4 of the 5 victims support it.
+
+**The final test on unseen MNIST images was not run.** We had set quality gates in advance, and one failed: FGSM fooled victim 1 on 48.0% of the dev
+images, and the gate was 50%. Our rule was to stop in that case. Everything below comes from 500 dev images and confirms nothing.
+
+| Prediction | Victims supporting it | Mean over 5 victims (range) |
+|---|---|---|
+| M1: FGSM switches more features at equal pixel change (overall RMSE within 2%) | **0 of 5** (contradicted for 4) | −1.03 (−1.51 to −0.41) |
+| M2: most of that is the size of the push | 0 of 5 (M1 fails, so there is no such effect to explain) | at equal hidden change −0.24 (−0.59 to +0.40) |
+| M3: top 2 features beat 2 random active ones | **5 of 5** | FGSM +0.38 (0.33 to 0.46), diffusion +0.55 (0.48 to 0.60) |
+| M4: the top 2 are no better or worse than equal progress straight back (within 0.10) | 1 of 5 | FGSM −0.09 (−0.12 to −0.06), diffusion −0.03 (−0.07 to 0.00) |
+| M5: the other attack's top 2 work better than those of another image with the same target | **5 of 5** | FGSM +0.41 (0.38 to 0.44), diffusion +0.33 (0.27 to 0.40) |
+
+- **H1 does not carry over on these dev images.** On MNIST FGSM switches about one feature *fewer*. The dev sweep chose much stronger guidance for the diffusion attack here (w = 64 against 8), and FGSM
+  no longer pushes the hidden layer further (0.98 times the diffusion attack's push, against 1.27 on the 8 × 8 digits). So the direction of H1 was not
+  the same in our two setups. We changed the dataset, victim, denoiser and guidance together, so we cannot say which one matters. On the images both attacks hit, FGSM's RMSE is the larger one
+  (0.30 against 0.28), so a smaller FGSM change is not the reason.
+- **The size of the push is only part of the story.** At equal hidden change the average difference shrinks from −1.03 to −0.24, but it varies between victims (−0.59 to +0.40).
+- **H3 carries over (dev).** Resetting the top 2 features undoes 57% of FGSM and 61% of diffusion attacks, against 19% and 7% for 2 random active ones. As on the digits,
+  moving straight back by the same progress undoes about as many (66% and 64%). We could show that the two are within 0.10 of each other for only 1 of 5 victims; the other 4 are inconclusive.
+  For FGSM, moving straight back is slightly better on every victim.
+- **The attacks share features here too** (1.16 of the top 2). Resetting the other attack's top 2 undoes 57% of FGSM and 40% of diffusion attacks, against 57% and 50% for the attack's
+  own. Features from another image with the same two digits undo 42% and 24%.
+
+*Choices made along the way.* The first SAEs had 54% to 59% dead features, so we moved to 256 features with k = 16, the only allowed variant that passed on all victims. The best attack setting of
+the first grid was in its corner, so we extended the grid once. Both choices were made before any feature result was seen.
+
 ## 4. Discussion
 
-**Do natural adversarial examples work differently inside the network?** On this victim, mostly not. The holdout confirms that FGSM switches
+**Do natural adversarial examples work differently inside the network?** Mostly not. On the 8 × 8 digits, the holdout confirms that FGSM switches
 more features at the same pixel change (H1) and that both attacks are concentrated in a few features (H3). We could not detect a difference in the kind of
 features they push (H2). The exploratory checks suggest why: FGSM moves the hidden layer about 27% further at the same pixel change, and
 at equal hidden change most or all of the H1 difference disappears. The two attacks also share most of their top features, largely because the same digit
-is turned into the same target. The simplest reading is one mechanism, pushed harder by FGSM. We did not test these two explanations on the holdout.
+is turned into the same target. We did not test these two explanations on the holdout.
+
+MNIST (dev only) shows which parts to trust. Concentration in a few features and sharing between the attacks appear on all 5 new victims. H1 does not: there the
+diffusion attack switches more features. So "FGSM changes more features" is a confirmed result for our digits setup, not a general property of the two attacks. The
+simplest reading is that both attacks act through a few, largely shared features, and that how many features switch differs between setups.
 
 **Do they exploit superposition?** We cannot say. Our two measures of superposition disagree about H4 on the same victims, and neither tracks
 superposition where it is known. Adversarial training lowers the SAE score reliably (H5) and transfers to an attack that was never trained on, but it raises
@@ -263,8 +297,8 @@ truth better than our measures (median Spearman 0.81 over 5 SAE seeds) but misse
 (−0.30), so we did not apply it to the victims (`results/effective_features/`). Their toy models differ from ours, so this is not a
 failed replication.
 
-**Limitations.** One tiny victim on 8×8 digits (plus small CNNs and retrained victims on dev); the holdout run uses one SAE; the explanations of H1 and
-H3 were tested on dev only; a TopK SAE is only one view of the features
+**Limitations.** The confirmed results come from one tiny victim on 8×8 digits; the CNNs, retrained victims and MNIST were tested on dev only, and the final MNIST test was
+not run because a quality gate failed; the holdout run uses one SAE; the explanations of H1 and H3 were tested on dev only; a TopK SAE is only one view of the features
 (h1 failed the fidelity bar on attacked images); the superposition measures disagree with each other and neither
 tracks known superposition in the toy model; 5 seeds per victim type; the H4 measure's direction and the H4
 standard-only analysis were written down after the dev readout, and H5 was seen before the prereg was final (all
@@ -274,7 +308,7 @@ listed in `prereg.md`, with dates).
 
 `make reproduce-dev` rebuilds the main dev results from a fresh clone in about 20 minutes on a laptop CPU. On 27 Dec every number it rebuilt matched the
 committed one on the same Mac. On a Linux computer retrained SAEs differ and H2 decisions change (`results/platform_check/`). The command does not rerun the
-measure reliability studies, the toy measure check or the human-study analyses, which have their own scripts. `make confirmatory` runs the holdout analysis. All AI-written code and text
+measure reliability studies, the toy measure check or the human-study analyses, which have their own scripts, or the MNIST study (`make mnist-train mnist`, about 25 minutes on a Mac GPU, needs the MNIST files). `make confirmatory` runs the holdout analysis. All AI-written code and text
 is listed in `docs/AI_USE.md`, including the notebook's three implementation exercises, written by Claude Code at
 the authors' request; the notebook's written answers are the authors' own.
 

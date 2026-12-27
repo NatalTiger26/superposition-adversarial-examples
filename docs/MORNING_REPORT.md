@@ -2,6 +2,55 @@
 
 Written by Claude Code during unattended runs. Newest run at the top.
 
+## MNIST study and H5 check: 27 Dec 2026, from 16:11
+
+_Written by Claude Code. Branch `feature/mnist-2026-12-27`, pushed once at `7acd729`. Later commits are local._
+
+**Short version.** On MNIST, H3 and the shared features carry over to 5 new CNNs, but H1 does not. These are dev results. **The final MNIST test was not run**, because one quality
+gate failed. H5 also holds when both groups' SAEs pass the quality gates.
+
+| Step | Status |
+|---|---|
+| 1 Setup | done; the GPU laptop did not answer, so this Mac's GPU was used |
+| 2 Models | done: 5 CNNs (98.6% to 98.9% on dev), U-Net (15 min), SAEs |
+| 3 Settings on dev | done: start 40, w 64. **Departure from the plan:** the best point of the planned grid was its corner, so the grid was extended once |
+| 4 Gates and predictions | done, but **victim 1 fails a gate**: FGSM success 48.0%, limit 50% |
+| 5 Reviews and push | done |
+| 6 Final MNIST test | **skipped**: the plan allows only SAE changes to pass a gate, and those cannot raise FGSM's success |
+| 7 H5 check | done |
+| 8 Documents and slides | done |
+| 9 Number check | done |
+
+**M1 to M5 on dev** (mean difference per victim, exploratory). Bold = supported.
+
+| | Victim 0 | 1 | 2 | 3 | 4 | Supported |
+|---|---|---|---|---|---|---|
+| M1 FGSM switches more | −0.41 | −1.51 | −1.46 | −0.49 | −1.30 | 0 of 5, contradicted for 4 |
+| M2 mostly size of push | +0.78 | −0.96 | −0.69 | −1.30 | −0.59 | 0 of 5 (needs M1) |
+| M3 top 2 − random, FGSM / diffusion | **+0.33 / +0.56** | **+0.39 / +0.54** | **+0.46 / +0.60** | **+0.35 / +0.54** | **+0.39 / +0.48** | 5 of 5 |
+| M4 top 2 − straight back, FGSM / diffusion | −0.12 / −0.00 | −0.10 / −0.05 | **−0.06 / −0.02** | −0.06 / −0.02 | −0.10 / −0.07 | 1 of 5 |
+| M5 same image − other image, FGSM / diffusion | **+0.44 / +0.34** | **+0.38 / +0.27** | **+0.44 / +0.40** | **+0.39 / +0.35** | **+0.42 / +0.30** | 5 of 5 |
+
+**H5 with equal-quality SAEs** (FGSM-trained − standard, 10 victims per group, exploratory).
+
+| Dictionary size | Score difference | Dead features (standard / FGSM-trained) |
+|---|---|---|
+| 1× | −0.0145 [−0.0161, −0.0131] | 0% / 0% |
+| **2× (main)** | **−0.0167 [−0.0184, −0.0152]** | 12% / 2% |
+| 4× (original) | −0.0182 [−0.0198, −0.0164] | 37% / 20%, fails the gate |
+
+**Reviews.** Every finding was checked first.
+- *Codex, code:* no bug that explains the M1 reversal. Fixed: a gates file with missing victims would have passed the guard; two imported scripts were not frozen; an interrupted
+  final run left no marker. Added: RMSE on the images both attacks hit (FGSM's is larger, 0.30 against 0.28). It noted that H5's groups are paired by seed; pairing barely changes the interval
+  ([−0.0184, −0.0151]), so we only say so. Not fixed: the guard cannot tell if checkpoints changed after the gates were computed.
+- *Antigravity, predictions:* the numbers and rules match the code. Fixed: unclear reason for the SAE choice, undefined words ("contradicted", "same progress"), and the H5 rule was not written out.
+- *Codex, report numbers:* one rounding error (+0.54 is +0.55), and several sentences that claimed too much. Both fixed.
+
+No dev number changed after the fixes, and rerunning the dev study and the H5 check gave identical values.
+
+**Ajay and Sarthak still have to:** see `docs/SUBMISSION_CHECKLIST.md`. The new files to be able to explain are `src/mnist.py`, `experiments/mnist_study.py`, `experiments/train_mnist.py`,
+`experiments/mnist_sae_choice.py`, `experiments/mnist_figure.py` and `experiments/h5_sae_quality.py`. `docs/REHEARSAL.md` has line notes and 8 new questions.
+
 ## Holdout run and final documents: 27 Dec 2026, from 15:12
 
 _Written by Claude Code. The prereg and earlier work are on GitHub `main` (PR #5). Everything from the holdout run onwards is only on the

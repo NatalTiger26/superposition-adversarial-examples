@@ -45,6 +45,8 @@ How to read these (the checks below are on dev images and exploratory, [`results
 
 - **H1 is about size, not kind.** FGSM moves the hidden layer 27% further at the same pixel change (RMSE 0.24). At equal hidden change the
   difference mostly disappears. H1 and H3 were supported for all 20 SAE seeds and all 10 newly trained victims.
+- **H1 does not carry over to MNIST (dev, exploratory).** On 5 new CNNs, FGSM switches about one feature *fewer*. H3 and the shared features do carry over, on 5 of 5
+  victims ([`results/mnist/dev/`](results/mnist/dev/README.md)). The final MNIST test was not run, because one quality gate in [`prereg_mnist.md`](prereg_mnist.md) failed.
 - **H2 depends on the SAE.** On a second computer the retrained SAE differs and the dev decision changes in 4 of 7 variants
   ([`results/platform_check/`](results/platform_check/README.md)), so we claim nothing from it.
 - **H3 shows concentration, not special features.** On the holdout, resetting the 2 most-changed features undoes 71% (FGSM) and 91%
@@ -54,7 +56,7 @@ How to read these (the checks below are on dev images and exploratory, [`results
   attacks also share many features on 5 CNNs.
 - **H4 cannot be settled with our measures.** Neither one tracks known superposition in the toy model. The 5 L1-penalty victims score low on
   one and high on the other, which flips the sign.
-- **H5 depends on the measure too.** The participation ratio per width rises. Training on FGSM also makes victims robust to the
+- **H5 depends on the measure too.** The score also falls when both groups' SAEs pass the quality gates ([`results/h5_sae_quality/`](results/h5_sae_quality/README.md)), but the participation ratio per width rises. Training on FGSM also makes victims robust to the
   diffusion attack, which they never trained on (0.10 to 0.73).
 - **Human study (120 dev images, 3 annotators).** People gave the original digit in 83% of answers for clean images, 62%
   for FGSM and 52% for diffusion, although the SVM accepted every attacked image. For 11 of 50 diffusion images most
@@ -93,11 +95,17 @@ make generality      # exploratory: 20 SAE seeds, 10 more victims, PGD and stric
 make effective-features  # exploratory: a third superposition measure, checked in the toy model
 make human-features  # exploratory: do attacks that also fool people look different inside?
 make summary         # one page with every dev decision -> results/summary/dev.md
+make h5-quality      # exploratory: H5 with SAEs of equal quality (~4 min; needs the victims of make adv-train and make confirmatory)
+make mnist-train mnist   # exploratory: the MNIST study on dev images (needs the MNIST files, see below)
 make preflight       # read-only: is everything make confirmatory needs in place? (also run by it)
 make confirmatory    # the holdout readout; refuses until prereg.md is final and committed
 ```
 
-Everything runs on a laptop CPU in minutes. The data is scikit-learn's built-in 8×8 digits.
+Everything except the MNIST training runs on a laptop CPU in minutes. The data is scikit-learn's built-in 8×8 digits.
+
+**MNIST files.** They are not in the repo. Put the four unzipped files `train-images-idx3-ubyte`, `train-labels-idx1-ubyte`, `t10k-images-idx3-ubyte` and `t10k-labels-idx1-ubyte` into
+`data/mnist/`. `torchvision.datasets.MNIST("data", download=True)` fetches them into `data/MNIST/raw/`. Training takes about 20 minutes on a Mac GPU, and networks trained on another
+computer will differ slightly. The denoiser's weights are included (`checkpoints/mnist/unet.pt`).
 
 **Human study:** send [`study/label.html`](study/label.html) (one offline page, 120 dev images) to annotators; put
 the CSV files they send back in `study/labels/`, then `make study-analysis`. See [`study/README.md`](study/README.md).

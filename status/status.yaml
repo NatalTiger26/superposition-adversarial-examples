@@ -240,6 +240,14 @@ tasks:
     needs: [holdout]
     link: docs/REPORT_DRAFT.md
     note: Dev and holdout figures made and every holdout slot filled on 27 Dec. Ajay and Sarthak still rewrite the report in their own words.
+  - id: mnist
+    title: MNIST study (dev) and H5 check with equal SAE quality
+    owner: CC
+    day: 2026-12-27
+    state: done
+    needs: [holdout]
+    link: results/mnist/dev/README.md
+    note: H3 and shared features carry over to 5 MNIST CNNs, H1 does not. The final MNIST test was not run, because one quality gate failed (FGSM success 48.0 percent, gate 50).
   - id: s_study
     title: Close human study (Fleiss' kappa)
     owner: S

@@ -6,7 +6,8 @@
 
 - [x] `prereg.md` final and committed (27 Dec).
 - [x] `prereg.md` pushed, then `make confirmatory` and the holdout figures (27 Dec, run once).
-- [ ] Branch `local/2026-12-27-holdout` (holdout results and documents) reviewed, pushed and merged.
+- [ ] Branch `feature/mnist-2026-12-27` (holdout results, documents, H5 check, MNIST dev study) reviewed and merged. It is on GitHub up to the MNIST
+      predictions; the commits after that are local and still need a push.
 - [ ] Notebook written answers in cells 11, 18, 23, 28, 35 and 45 (all blank on 27 Dec).
 - [ ] The 24 blind labels in cell 42 (Sarthak), before anyone looks at cell 44. Until then Sarthak should not open
       `results/confirmatory/` or `results/figures/holdout/fig1_examples.png`.
@@ -50,4 +51,4 @@ failed. Show the local test output if asked.
 
 - [ ] Commit history contains Sarthak's personal email address. Ask Sarthak first.
 - [ ] The tracked `study/` images and `results/study/per_item.csv` hold no names, but tell the annotators.
-- [ ] The notebook is course material. Ask whether it may be published.
+- [ ] The notebook is course material, and `src/mnist.py` contains the course's U-Net. Ask whether both may be published.
