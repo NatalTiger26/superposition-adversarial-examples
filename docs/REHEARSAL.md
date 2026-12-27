@@ -1,7 +1,8 @@
 # Rehearsal guide
 
 > Written by Claude Code on 27 Dec 2026 (disclosed in `docs/AI_USE.md`). Use it next to the source files. The slide plan and
-> 20 or so other questions are in `docs/PRESENTATION.md`; nothing is repeated here. Numbers are from the dev batch.
+> 20 or so other questions are in `docs/PRESENTATION.md`; nothing is repeated here. Numbers are from the
+> dev batch unless they say holdout.
 
 ## 1. What to read, in what order
 
@@ -73,7 +74,7 @@ directly (it was trained on noisy images), and so the denoiser can stay under `n
 ### `experiments/hypotheses.py`
 
 1. `load_runs`: join the FGSM and diffusion tables on `image_index`, so each row is one image under both attacks.
-2. `run`: count images hit by both. With at least 30 (dev: 140), use paired differences; otherwise compare separate groups.
+2. `run`: count images hit by both. With at least 30 (dev: 140, holdout: 177), use paired differences; otherwise compare separate groups.
 3. `compare`: FGSM minus diffusion per image, drop missing values, then a bootstrap interval for the mean.
 4. `decide`: the whole interval on the predicted side means *supported*, on the other side *contradicted*, across 0
    *inconclusive*.
@@ -84,7 +85,7 @@ directly (it was trained on noisy images), and so the denoiser can stay under `n
 
 ### Ajay
 
-1. **What does "inconclusive" mean for H2? Did you show there is no difference?** No. The interval contains 0, so we could not
+1. **What does "inconclusive" mean for H2? Did you show there is no difference?** No. The interval contains 0 on dev and on the holdout, so we could not
    detect one. And H2 is fragile: on a Linux computer the same seed gives a slightly different SAE, and H2
    became partly supported or contradicted in 4 of 7 variants. So we claim nothing from it (`results/platform_check/`).
 2. **Why does the SAE read h2 and not h1?** On attacked images the h1 SAE explains only 0.70 to 0.75 of the variance, below our
@@ -92,20 +93,20 @@ directly (it was trained on noisy images), and so the denoiser can stay under `n
 3. **You keep the SAE's error term in H3. Why?** So the only change is the features we reset. Without it, we would also remove
    everything the SAE failed to reconstruct, and could not tell which one undid the attack.
 4. **Why is `random_active` a harder control than `random`?** Most of the 256 features are 0 in both images, so resetting random
-   ones does nothing (1% to 2% recovery). Active ones really change the activation (19% and 32%).
-5. **Resetting 2 features undoes 92% of diffusion attacks but 77% of FGSM. Is the diffusion attack simpler?** We cannot say. After
-   subtracting the control the two are the same: difference −0.04 [−0.14, 0.06].
+   ones does nothing (1% to 2% recovery on dev). Active ones really change the activation (dev 19% and 32%, holdout 24% and 38%).
+5. **On the holdout, resetting 2 features undoes 91% of diffusion attacks but 71% of FGSM. Is the diffusion attack simpler?** We cannot say. After
+   subtracting the control we could not detect a difference: −0.06 [−0.15, 0.04].
 6. **Why can the SAE seed matter?** The SAE starts from random directions, so its dictionary differs per seed. The H1 to H3
    decisions held for 3 seeds on the Mac (on Linux H1 and H3 held, H2 did not), but the size of H3 for FGSM ranged from
-   0.40 to 0.59 over 20 seeds, with a mean of 0.49. Our main run is near the top of that range.
+   0.40 to 0.59 over 20 seeds, with a mean of 0.49. Our main dev run (0.58) is near the top of that range; the holdout gave 0.47.
 7. **Why resample dead features?** A feature that never wins the TopK gets no gradient and can never recover. Resampling points it
    at something the SAE reconstructs badly.
 8. **How can a participation ratio near 5 come from 64 neurons?** The activations vary mostly along about 5 directions. With 10
    digit classes and an easy task, the layer does not need more.
 9. **Your victims reach 100% training accuracy. Are they overfitted?** They fit the training set fully but still get 99% to 100% on
    dev images. Dev images were chosen as ones the notebook victim gets right, so that number is a little generous.
-10. **Is a slope over 30 victims strong evidence?** No. There are only 6 victim types, and the 5 L1 victims decide the sign. This is
-    one reason H4 is exploratory.
+10. **Is a slope over 30 victims strong evidence?** No. There are only 6 victim types, and the 5 L1 victims weigh heavily. On the holdout
+    our two measures even give opposite signs (−1.24 and +4.44). This is why H4 is exploratory.
 11. **What stops you from running the holdout early?** `require_final_prereg()` stops the scripts while `prereg.md` says DRAFT, has
     uncommitted changes or disagrees with the config. It does not guard the notebook, which is how the accidental run happened.
 
@@ -134,7 +135,7 @@ directly (it was trained on noisy images), and so the denoiser can stay under `n
 
 - "FGSM is a broader kind of attack." At equal hidden change it does not switch more features.
 - "The two features are what makes the attack work." They hold about half of the change; other edits of equal progress do as well.
-
+- "H4 was supported." Only on one of two measures, and neither passed our toy-model check.
 - "Diffusion attacks stay on the manifold." We measured *closer* to real digits (0.326 vs 0.350, clean 0.266), not on it.
 - "Adversarial training reduces superposition." Our two measures disagree, and so do published papers.
 - "The attacks preserve the digit." The SVM says so; people often did not.

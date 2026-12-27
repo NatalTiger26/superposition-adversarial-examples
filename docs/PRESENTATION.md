@@ -1,26 +1,26 @@
 # 10-minute presentation: plan, speaker notes and likely questions
 
-> Drafted by Claude Code on 26 Dec 2026 (disclosed in `docs/AI_USE.md`). Numbers are **dev** (exploratory) until
-> the holdout run; replace them with the holdout numbers before presenting. Figures: `results/figures/dev/` (rerun
-> `make figures` and `uv run python experiments/report_figures.py --split holdout` after `make confirmatory`).
+> Drafted by Claude Code on 26 Dec 2026 (disclosed in `docs/AI_USE.md`). Updated on 27 Dec with the
+> holdout results. H1 to H5 numbers are from the confirmatory run; everything marked dev is exploratory. Figures: `results/figures/holdout/`
+> and `results/figures/dev/`. Use the **dev** `fig1_examples.png`: the holdout one shows images from Sarthak's blind check.
 
-## Slides (about 1 minute each, 9 slides)
+## Slides (10 minutes in total, so under 1 minute each)
 
-A draft deck built from this plan (10 slides: H4 and H5 split, dev numbers, HOLDOUT tags, speaker notes; plus a backup slide on the
+A draft deck built from this plan (11 slides: H4 and H5 split, holdout numbers, speaker notes; plus a backup slide on the
 superposition measures) is in Ajay's
 Claude account, private: https://claude.ai/artifact/VX6fbTnCbExE9KEFuKqCms. AI-drafted, disclosed in `docs/AI_USE.md`.
 
 | # | Slide | Show | Say (one or two sentences) | Who |
 |---|---|---|---|---|
 | 1 | Title + question | title, one-line question | "Two attacks that fool the same digit classifier by the same amount of pixel change. Do they work the same way inside the network?" | A |
-| 2 | The two attacks | `fig1_examples.png` | FGSM = one signed gradient step. Diffusion attack = guide a diffusion model's denoising with the victim's gradient, so the image stays closer to real digits. Same RMSE (0.24), same targets; the SVM still sees the original digit. | A |
+| 2 | The two attacks | `fig1_examples.png` (dev) | FGSM = one signed gradient step. Diffusion attack = guide a diffusion model's denoising with the victim's gradient, so the image stays closer to real digits. Same RMSE (0.24), same targets; the SVM still sees the original digit. | A |
 | 3 | Notebook results | sweep table, defense table (`docs/FROZEN_SETTINGS.md`) | Settings chosen on dev: start 15, w 8 → joint success 0.55; FGSM at matched RMSE 0.52. Defense: guided purification recovers 70%, but simply classifying the noisy image recovers 80%. | S |
 | 4 | Why superposition | `results/toy/figures/vulnerability_vs_superposition.png` | In the toy model, the sparser the features, the more of them share neurons, and an attack that never touches the target feature moves it 24× more (ρ = 0.98). | S |
 | 5 | How we look inside | diagram: image → victim h2 → SAE (256 features, 8 active) | A TopK SAE turns the 64 neurons into sparse features; it explains 95% of the variance on clean and ≥ 86% on attacked activations. dz = features(attacked) − features(clean). | A |
-| 6 | H1 to H3 | `fig2_hypotheses.png` (MLP rows) | FGSM changes about one more feature (H1); H2 is inconclusive and depends on which SAE was trained, so we claim nothing from it; both attacks act through ~2 features that matter causally (H3). H1 and H3 also hold on the CNN, across SAE / noise seeds and on a second computer. | A |
-| 7 | H3 detail | `fig3_causal.png` | Resetting the 2 most-changed features undoes 77% (FGSM) and 92% (diffusion) of attacks, vs 19% / 32% for 2 random active ones. | S |
-| 7b | What it means (new, 27 Dec) | `fig5_generality.png` | Same result for 20 SAEs and 10 more victims. But at equal hidden change FGSM no longer switches more features, and both attacks mostly use the same 2 features: resetting the other attack's features works almost as well. | A |
-| 8 | H4 and H5 | `results/h4/.../d_vs_superposition.png`, `fig4_h5.png` | H4 is exploratory (no validated measure of superposition). On dev it came out the opposite way, driven entirely by the L1 victims; how superposition is changed matters more than the score. Adversarial training lowers the score and transfers robustness to the diffusion attack (0.11 → 0.76). | A |
+| 6 | H1 to H3 | `fig2_hypotheses.png` (MLP rows) | Holdout, 240 images: FGSM switches 1.2 more features (H1, supported). H2 is inconclusive and depends on which SAE was trained, so we claim nothing from it. Resetting the top 2 features beats random ones for both attacks (H3, supported). On dev, H1 and H3 also hold on the CNN, across SAE / noise seeds and on a second computer. | A |
+| 7 | H3 detail | `fig3_causal.png` | Holdout: resetting the 2 most-changed features undoes 71% (FGSM) and 91% (diffusion) of attacks, vs 24% / 38% for 2 random active ones. Dev was a little higher (77% / 92%). | S |
+| 7b | What it means (new, 27 Dec) | `fig5_generality.png` | Dev only. Same result for 20 SAEs and 10 more victims. But at equal hidden change FGSM no longer switches more features, and both attacks mostly use the same 2 features: resetting the other attack's features works almost as well. | A |
+| 8 | H4 and H5 | `results/h4/confirmatory/figures/d_vs_superposition.png`, `fig4_h5.png` | H4 is exploratory (no validated measure of superposition). Our two measures give opposite slopes on the same victims (−1.2 and +4.4), so we conclude nothing. H5 is supported on fresh seeds: adversarial training lowers the score (0.081 → 0.062) and transfers robustness to the diffusion attack (0.10 → 0.73), but the other measure rises. | A |
 | 9 | Takeaways + honesty | three bullets | At the same pixel change the diffusion attack pushes the hidden layer less far, but through mostly the same features. People often did not see the original digit (52% diffusion, 62% FGSM, 83% clean), so the SVM is a generous judge. Pre-registered, dev/holdout split, negative results reported. AI-written code disclosed (`docs/AI_USE.md`). | S |
 
 ## Questions we should be ready for (with short answers)
@@ -84,9 +84,15 @@ Claude account, private: https://claude.ai/artifact/VX6fbTnCbExE9KEFuKqCms. AI-d
   88% dead features, which our own quality gate flags. We say openly that the direction of the measure was written
   down late, and that in the toy model, where superposition is known, neither the participation ratio nor the SAE
   score tracks it (only the true feature directions do), so we report H4 as exploratory, decided before the holdout run.
-- **Why was H4 contradicted?** The L1 victims have the lowest superposition score and are the only ones more
-  robust to diffusion than FGSM. Among standard victims the trend goes the predicted way, but there it is tangled
-  with width. So the score alone does not capture what matters.
+- **H4's primary slope is negative, as predicted. Why don't you claim it?** The other measure gives the opposite sign on the same
+  victims. The 5 L1 victims are the only ones more robust to diffusion than to FGSM. They have a low score but a high participation
+  ratio, so they pull the two slopes in opposite directions. Among the standard victims the slope is −0.44, but there the measure
+  mostly follows width.
+- **Did the holdout agree with dev?** Yes for H1, H2, H3 and H5. H3 was smaller (FGSM 0.47 against 0.58) and H1 larger (1.19
+  against 0.96). H4 changed from "contradicted" to "supported" because the primary measure changed by a rule written before its
+  results. On the same measure, both runs go against H4.
+- **How often did you run the holdout?** Our analysis ran once, on 27 Dec, after the prereg was on GitHub. The accidental notebook run is a
+  separate question below.
 - **Did people still see the original digit?** Three annotators, 120 dev images: 83% of answers on clean images, 62% on
   FGSM, 52% on diffusion (`results/study/`). For 11 of 50 diffusion images most annotators saw the *target* digit, so
   those edits arguably changed the digit. All 80 attacked images had passed the SVM.
@@ -106,5 +112,6 @@ Claude account, private: https://claude.ai/artifact/VX6fbTnCbExE9KEFuKqCms. AI-d
 
 - [ ] Each person can explain `src/attacks.py` line by line without notes.
 - [ ] Each person can open `experiments/hypotheses.py` and say how a decision is made (`decide`, `compare`).
-- [ ] Holdout numbers replace dev numbers on slides 3, 6, 7, 8.
+- [x] Holdout numbers on slides 6, 7 and 8 (27 Dec).
+- [ ] Slide 3: add the notebook's holdout numbers after running cells 38 to 44.
 - [ ] Time a full run-through: under 10 minutes.

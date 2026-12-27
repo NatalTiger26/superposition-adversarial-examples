@@ -60,6 +60,7 @@ Each entry: file or function, date, what was AI-written, who reviewed it. "Copie
 | `experiments/make_study_items.py`, `study/label_template.html` / `study/label.html` (offline labelling page), the study item set, study README and tests | 2026-12-26 | AI-written | |
 | `experiments/human_vs_features.py`, `tests/test_human_vs_features.py`, `make human-features`, `results/human_vs_features/` | 2026-12-27 | AI-written and AI-run (post hoc, dev only) | |
 | `experiments/generality.py`, `experiments/generality_figure.py`, `experiments/cnn_generality.py`, `experiments/effective_features.py`, their tests and result pages | 2026-12-27 | AI-written; a second Claude agent reviewed the code and recomputed the main numbers (except `cnn_generality.py`) | |
+| Holdout run of 27 Dec (`results/confirmatory/`, `results/h4/confirmatory/`, `results/figures/holdout/`) and the holdout text in the report, README, slides and rehearsal notes | 2026-12-27 | Run once by AI at Ajay's request with the pre-registered scripts; text AI-written for the authors to rewrite | |
 | `results/platform_check/` (Mac vs Linux comparison and its README) | 2026-12-27 | AI-run and AI-written | |
 | `docs/REHEARSAL.md` (reading order, line notes, mock questions), `docs/SUBMISSION_CHECKLIST.md` | 2026-12-27 | AI-written for the authors to prepare with | |
 | `docs/DEV_RESULTS.md` | 2026-12-24 | AI-written summary of the dev results | |

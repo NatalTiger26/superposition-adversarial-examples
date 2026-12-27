@@ -2,14 +2,14 @@
 
 ## Sun 27 to Tue 29 (current)
 
-The human study is closed, all seven prereg choices are settled, and the holdout has still not been run. Everything
-below the first line waits on it. No new experiments after noon today.
+**Update, Sun afternoon:** the prereg is on GitHub, the holdout has been run once, and its numbers are in the report draft. Still open: the
+notebook (cells 38 to 45 and the written answers), the blind check, rewriting the report, and reading the code. No new experiments.
 
 - **Sun 27, A (in order):** read and commit `prereg.md` as final; `make confirmatory`, then
   `uv run python experiments/report_figures.py --split holdout`; run notebook cells 38 to 44; start the written answers.
 - **Sun 27, S:** the 24-image blind check (notebook cells 40 to 42) once the prereg is final, without opening
   `results/confirmatory/*/per_image.csv` first; rewrite report section 3.5.
-- **Mon 28:** finish the written answers; fill the `[HOLDOUT]` slots; rewrite the report; put final numbers on the slides;
+- **Mon 28:** finish the written answers; rewrite the report; add the notebook's holdout numbers to slide 3;
   rehearse with `docs/REHEARSAL.md`.
 - **Tue 29:** `docs/SUBMISSION_CHECKLIST.md`, then submit.
 

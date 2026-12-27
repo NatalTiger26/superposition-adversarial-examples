@@ -5,11 +5,14 @@
 ## Must be done before submitting
 
 - [x] `prereg.md` final and committed (27 Dec).
-- [ ] `prereg.md` pushed, then `make confirmatory` and the holdout figures.
+- [x] `prereg.md` pushed, then `make confirmatory` and the holdout figures (27 Dec, run once).
+- [ ] Branch `local/2026-12-27-holdout` (holdout results and documents) reviewed, pushed and merged.
 - [ ] Notebook written answers in cells 11, 18, 23, 28, 35 and 45 (all blank on 27 Dec).
-- [ ] The 24 blind labels in cell 42 (Sarthak), before anyone looks at cell 44.
+- [ ] The 24 blind labels in cell 42 (Sarthak), before anyone looks at cell 44. Until then Sarthak should not open
+      `results/confirmatory/` or `results/figures/holdout/fig1_examples.png`.
 - [ ] Notebook run from top to bottom and **saved with its outputs** (no cell has outputs on 27 Dec).
-- [ ] Every `[HOLDOUT]` slot in `docs/REPORT_DRAFT.md` filled, the text rewritten in your own words, and the DRAFT note removed.
+- [x] Every holdout slot in `docs/REPORT_DRAFT.md` filled (27 Dec).
+- [ ] The report rewritten in your own words, and its DRAFT note removed.
 - [ ] "Reviewed by" filled in `docs/AI_USE.md`. That file and the README say you have read and understood all of the code, so
       this has to be true when you submit.
 - [x] Superposition project approved by Prof. Hassani on 25 Dec (`docs/COURSE_CONTEXT.md`).
@@ -33,7 +36,7 @@ uv sync
 uv run pytest -q
 uv run python status/build.py --check
 make preflight                       # says "Ready" once the prereg is final
-grep -n "HOLDOUT" docs/REPORT_DRAFT.md    # should print nothing
+grep -n "\[HOLDOUT" docs/REPORT_DRAFT.md    # should print nothing
 ```
 
 For a zip without private files: `git archive --format=zip -o submission.zip main`. It holds tracked files only.

@@ -1,7 +1,8 @@
 # Dev-batch results (exploratory), Thu 24 Dec 2026
 
 Run by Claude Code on the 200-image dev batch with the frozen settings (`docs/FROZEN_SETTINGS.md`).
-**None of this is confirmatory.** No holdout result is used here. All intervals are 95% percentile bootstrap
+**None of this is confirmatory.** No holdout result is used here; the holdout run of 27 Dec is in `results/summary/holdout.md` and
+`docs/REPORT_DRAFT.md`. All intervals are 95% percentile bootstrap
 (1,000 resamples, seed 0). Sources: `results/attack_features/hypotheses.md`, `results/h4/dev/`, `results/victims/h5/`.
 
 **A caution about order.** `docs/PREREG_DECISIONS.md` asked for choices 1, 3 and 4 to be settled before the dev

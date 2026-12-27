@@ -219,9 +219,10 @@ tasks:
     title: Confirmatory holdout runs H1-H5
     owner: A
     day: 2026-12-26
-    state: todo
+    state: done
     needs: [prereg_final, l2, h4h5]
-    note: One command after the prereg commit, make confirmatory (H1-H3, H4, H5 on fresh seeds), then make figures with --split holdout. Then notebook cells 38+.
+    link: results/summary/holdout.md
+    note: Run once on 27 Dec after the prereg was on GitHub. H1, H3 and H5 supported, H2 inconclusive, H4 exploratory (its two measures disagree). Notebook cells 38+ are still to run.
   - id: s_cnn_rep
     title: CNN replication H1-H3
     owner: S
@@ -235,9 +236,10 @@ tasks:
     title: Bootstrap CIs, final figures, report draft
     owner: A
     day: 2026-12-27
-    state: todo
+    state: done
     needs: [holdout]
-    note: Dev versions done by CC (make figures, docs/REPORT_DRAFT.md with HOLDOUT slots). After the holdout - rerun the figures with --split holdout and fill the slots.
+    link: docs/REPORT_DRAFT.md
+    note: Dev and holdout figures made and every holdout slot filled on 27 Dec. Ajay and Sarthak still rewrite the report in their own words.
   - id: s_study
     title: Close human study (Fleiss' kappa)
     owner: S
@@ -261,7 +263,7 @@ tasks:
     day: 2026-12-28
     state: todo
     needs: [figures, s_study]
-    note: Drafts by CC - docs/REPORT_DRAFT.md, docs/PRESENTATION.md (slide plan, likely questions, link to a 10-slide draft deck), docs/NOTEBOOK_ANSWER_NOTES.md.
+    note: Drafts by CC - docs/REPORT_DRAFT.md, docs/PRESENTATION.md (slide plan, likely questions, link to an 11-slide draft deck with the holdout numbers), docs/NOTEBOOK_ANSWER_NOTES.md.
   - id: submit
     title: Final reproduce and submit
     owner: [A, S]
