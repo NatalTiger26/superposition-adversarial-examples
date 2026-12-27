@@ -12,8 +12,7 @@
 - [ ] Every `[HOLDOUT]` slot in `docs/REPORT_DRAFT.md` filled, the text rewritten in your own words, and the DRAFT note removed.
 - [ ] "Reviewed by" filled in `docs/AI_USE.md`. That file and the README say you have read and understood all of the code, so
       this has to be true when you submit.
-- [ ] Any reply to the 21 Dec email proposing the superposition part of the project, recorded in `docs/COURSE_CONTEXT.md`. If none
-      came, write that. This is about the project's content, not about more time.
+- [x] Superposition project approved by Prof. Hassani on 25 Dec (`docs/COURSE_CONTEXT.md`).
 - [ ] **Instructor access.** Decided: make the repo public. Do it on 29 Dec, after the last push, and open the link in a private
       browser window to check it. See the last section first.
 

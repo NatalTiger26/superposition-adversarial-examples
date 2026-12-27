@@ -32,6 +32,7 @@ The notebook has six tasks:
 
 ## Proposal
 
-On 21 Dec 2026 we emailed Prof. Hassani and Gaurav proposing the superposition extension and asking whether a repository link can accompany the notebook. Record the reply here when it arrives.
+On 21 Dec 2026 we emailed Prof. Hassani and Gaurav proposing the superposition extension and asking whether a repository link can accompany the notebook. The proposal named the completed notebook, a code repository and a short report as the submission.
 
-- Approval status: _no reply recorded_ (the email asked about the project's content, not about a later deadline)
+- Approval status: **approved.** Prof. Hassani replied on 25 Dec 2026: "Looks good to me". The reply did not mention the
+  repository link separately.

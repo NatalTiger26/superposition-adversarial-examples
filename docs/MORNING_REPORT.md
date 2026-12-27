@@ -89,7 +89,7 @@ This replaces decisions 1 to 3 and steps 1 to 3 below, except for the push.
 4. `make confirmatory`, then `uv run python experiments/report_figures.py --split holdout`. Do not run `make sae` first.
 5. Notebook cells 38 to 44, and the written answers in cells 11, 18, 23, 28, 35 and 45 (all blank).
 6. Tell me when the holdout results are in, and I will fill the `[HOLDOUT]` slots.
-7. Chase the professor's reply about the extension.
+7. ~~Chase the professor's reply about the extension.~~ Approved on 25 Dec.
 
 ### Next steps: Sarthak
 
