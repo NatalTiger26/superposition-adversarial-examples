@@ -269,8 +269,9 @@ listed in `prereg.md`, with dates).
 
 ## 5. Reproducibility and AI use
 
-`make reproduce-dev` rebuilds every dev result from a fresh clone in about 20 minutes on a laptop CPU (checked:
-every committed number matched on the same Mac; on a Linux computer retrained SAEs differ and H2 decisions change, see `results/platform_check/`), and `make confirmatory` runs the holdout analysis after the prereg commit. All AI-written code and text
+`make reproduce-dev` rebuilds the main dev results from a fresh clone in about 20 minutes on a laptop CPU. On 27 Dec every number it rebuilt matched the
+committed one on the same Mac. On a Linux computer retrained SAEs differ and H2 decisions change (`results/platform_check/`). The command does not rerun the
+measure reliability studies, the toy measure check or the human-study analyses, which have their own scripts. `make confirmatory` runs the holdout analysis. All AI-written code and text
 is listed in `docs/AI_USE.md`, including the notebook's three implementation exercises, written by Claude Code at
 the authors' request; the notebook's written answers are the authors' own.
 

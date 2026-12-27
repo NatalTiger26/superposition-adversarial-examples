@@ -2,6 +2,58 @@
 
 Written by Claude Code during unattended runs. Newest run at the top.
 
+## Holdout run and final documents: 27 Dec 2026, from 15:12
+
+_Written by Claude Code. The prereg and earlier work are on GitHub `main` (PR #5). Everything from the holdout run onwards is only on the
+local branch `local/2026-12-27-holdout`, for Ajay to review._
+
+**Results.** `make confirmatory` ran once, after the final `prereg.md` was on GitHub. No step failed and no setting changed.
+
+| | Holdout | Decision |
+|---|---|---|
+| H1 | +1.19 features [0.84, 1.53] | supported |
+| H2 | selectivity +0.020 [−0.045, 0.085], interference +0.000 [−0.009, 0.010] | inconclusive |
+| H3 | FGSM +0.47 [0.39, 0.54], diffusion +0.53 [0.46, 0.61] | supported |
+| H4 (exploratory) | −1.24 [−1.97, −0.66] on the participation ratio, +4.44 [1.39, 6.04] on the score | "supported" by the written rule, but the measures disagree: no conclusion |
+| H5 (seeds 20 to 24) | score −0.019 [−0.021, −0.017] | supported, for the score only |
+
+**Where the holdout and dev differ.** No H1, H2, H3 or H5 decision changed. H3 is smaller for both attacks and H1 is larger. H4 went from
+"contradicted" to "supported" because the primary measure changed, not because the images did: each measure gives the same sign on both.
+
+**Commits on the local branch**
+- `5a46e1d` holdout results, exactly as the scripts wrote them.
+- `9fe8e75` report, README, slide plan, rehearsal notes, checklist and status.
+- `6981f51` wording fixes after an independent review.
+- The last commit: this report, the corrected label on the old H5 page, and the reproduction text.
+
+**Independent review.** A separate agent reran `cnn_generality.py` on dev for all 5 CNNs. All 180 values matched, and it found no bug that
+changes a number. It checked about 200 numbers in the report. The tables were right, but several sentences were not, and are now fixed:
+- H3's control makes the same *progress* towards clean, not the same distance. At the same edit length, moving straight back does better than the 2 features.
+- H1's difference does not fully disappear: a regression leaves +0.21 [0.14, 0.28] on the 10 victims.
+- The two H5 groups' SAEs differ in dead features (38% and 20%), which could explain part of H5. This is now a stated limit.
+
+The defense numbers (70%, 41%, 80%) are recorded only in `docs/FROZEN_SETTINGS.md`, not in a results file. The agent did not check the cited papers.
+
+**Fresh clone.** `make reproduce-dev` took 19 min 42 s in a new clone of `5a46e1d`. Every number and figure matched, with 113 tests passed and 5 skipped.
+One label differed: the old H5 page lost its "EXPLORATORY" note once the prereg was final. Those seeds were seen earlier, so the script now always
+prints the note. The command does not rerun the reliability studies, the toy measure check or the human-study analyses.
+
+**Slides.** The online deck has the holdout numbers and a new slide on what H1 and H3 mean. It is still private. Slide 3 still needs the
+notebook's own holdout numbers.
+
+**Ajay still has to**
+1. Review this branch, then push and merge it.
+2. Write the notebook answers (cells 11, 18, 23, 28, 35, 45).
+3. After Sarthak's labels, run the notebook to the end and save it with outputs. Then update slide 3.
+4. Rewrite the report in your own words. Read the code and fill in "Reviewed by".
+5. Ask whether the course notebook may be public. Make the repo public on 29 Dec, after the last push, and submit.
+
+**Sarthak still has to**
+1. Label the 24 images (cell 42) **before** opening `results/confirmatory/`, `results/figures/holdout/fig1_examples.png` or cell 44.
+2. Run the tests on Windows, and read `docs/REHEARSAL.md` and the code.
+3. Say whether it is fine that a personal email address is visible in the commit history.
+4. Rewrite report section 3.5.
+
 ## Run: afternoon of 27 Dec 2026 (nothing committed, dev images only)
 
 **What was added**

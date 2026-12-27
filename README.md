@@ -88,7 +88,7 @@ make real-features   # both attacks on the dev batch: feature changes (H1-H3 inp
 make dev-analysis    # H1-H3 and H4 on dev (exploratory)
 make adv-train       # H5: adversarial training (FGSM, PGD) and its analysis
 make cnn cnn-features robustness figures site
-make reproduce-dev   # from a fresh clone: every dev result (no holdout), then the tests (~15 min on the Mac; H2 can differ elsewhere, see results/platform_check/)
+make reproduce-dev   # from a fresh clone: the main dev results (no holdout), then the tests (~20 min on the Mac; H2 can differ elsewhere, see results/platform_check/)
 make generality      # exploratory: 20 SAE seeds, 10 more victims, PGD and stricter controls (~3 min)
 make effective-features  # exploratory: a third superposition measure, checked in the toy model
 make human-features  # exploratory: do attacks that also fool people look different inside?
