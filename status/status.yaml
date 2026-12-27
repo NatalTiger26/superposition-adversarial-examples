@@ -248,6 +248,14 @@ tasks:
     needs: [holdout]
     link: results/mnist/dev/README.md
     note: H3 and shared features carry over to 5 MNIST CNNs, H1 does not. The final MNIST test was not run, because one quality gate failed (FGSM success 48.0 percent, gate 50).
+  - id: guidance
+    title: Why H1 reverses on MNIST (dev)
+    owner: CC
+    day: 2026-12-27
+    state: done
+    needs: [mnist]
+    link: results/guidance_strength/README.md
+    note: Stronger diffusion guidance lowers the H1 difference in both setups, but does not explain the reversal alone.
   - id: s_study
     title: Close human study (Fleiss' kappa)
     owner: S

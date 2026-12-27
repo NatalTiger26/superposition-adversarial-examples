@@ -43,10 +43,11 @@ The final test ran once on 27 Dec, on 240 holdout images, after the final `prere
 
 How to read these (the checks below are on dev images and exploratory, [`results/generality/`](results/generality/README.md)):
 
-- **H1 is about size, not kind.** FGSM moves the hidden layer 27% further at the same pixel change (RMSE 0.24). At equal hidden change the
+- **On the 8×8 digits, H1 is about size, not kind.** FGSM moves the hidden layer 27% further at the same pixel change (RMSE 0.24). At equal hidden change the
   difference mostly disappears. H1 and H3 were supported for all 20 SAE seeds and all 10 newly trained victims.
 - **H1 does not carry over to MNIST (dev, exploratory).** On 5 new CNNs, FGSM switches about one feature *fewer*. H3 and the shared features do carry over, on 5 of 5
-  victims ([`results/mnist/dev/`](results/mnist/dev/README.md)). The final MNIST test was not run, because one quality gate in [`prereg_mnist.md`](prereg_mnist.md) failed.
+  victims ([`results/mnist/dev/`](results/mnist/dev/README.md)). Stronger diffusion guidance is part of the reason, but not all of it
+  ([`results/guidance_strength/`](results/guidance_strength/README.md)). The final MNIST test was not run, because one quality gate in [`prereg_mnist.md`](prereg_mnist.md) failed.
 - **H2 depends on the SAE.** On a second computer the retrained SAE differs and the dev decision changes in 4 of 7 variants
   ([`results/platform_check/`](results/platform_check/README.md)), so we claim nothing from it.
 - **H3 shows concentration, not special features.** On the holdout, resetting the 2 most-changed features undoes 71% (FGSM) and 91%
@@ -78,6 +79,7 @@ tests/         pytest
 docs/          project guide, plan, code walkthrough, course context, AI-use disclosure
 status/        live project status page (edit status.yaml, then `make status`)
 prereg.md      hypotheses, written before the confirmatory runs
+prereg_mnist.md  predictions for the MNIST study (its final test was not run)
 ```
 
 ## Setup
@@ -97,6 +99,7 @@ make human-features  # exploratory: do attacks that also fool people look differ
 make summary         # one page with every dev decision -> results/summary/dev.md
 make h5-quality      # exploratory: H5 with SAEs of equal quality (~4 min; needs the victims of make adv-train and make confirmatory)
 make mnist-train mnist   # exploratory: the MNIST study on dev images (needs the MNIST files, see below)
+make guidance        # exploratory: does guidance strength explain why H1 reverses on MNIST? (~10 min, after make mnist-train)
 make preflight       # read-only: is everything make confirmatory needs in place? (also run by it)
 make confirmatory    # the holdout readout; refuses until prereg.md is final and committed
 ```

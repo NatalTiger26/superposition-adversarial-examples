@@ -6,8 +6,8 @@
 
 - [x] `prereg.md` final and committed (27 Dec).
 - [x] `prereg.md` pushed, then `make confirmatory` and the holdout figures (27 Dec, run once).
-- [ ] Branch `feature/mnist-2026-12-27` (holdout results, documents, H5 check, MNIST dev study) reviewed and merged. It is on GitHub up to the MNIST
-      predictions; the commits after that are local and still need a push.
+- [x] Holdout results, documents, H5 check and MNIST dev study merged to `main` (PR #6, 27 Dec).
+- [ ] Branch `feature/h1-reversal-2026-12-27` (why H1 reverses on MNIST, report abstract) reviewed, pushed and merged.
 - [ ] Notebook written answers in cells 11, 18, 23, 28, 35 and 45 (all blank on 27 Dec).
 - [ ] The 24 blind labels in cell 42 (Sarthak), before anyone looks at cell 44. Until then Sarthak should not open
       `results/confirmatory/` or `results/figures/holdout/fig1_examples.png`.
@@ -27,7 +27,7 @@
       `study/key.csv` (labelling is closed; it holds no personal data).
 - [x] No passwords, tokens or keys found in tracked files.
 - [x] Links between the Markdown files work.
-- [x] Largest tracked file 588 KB; the whole Git history is about 5 MB.
+- [x] Largest tracked file 2.3 MB (the MNIST denoiser); the whole Git history is about 5 MB.
 
 ## Final commands
 
