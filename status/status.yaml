@@ -203,6 +203,12 @@ tasks:
     day: 2026-12-26
     state: done
     note: Study items + offline labelling page, CNN H1-H3 (dev), robustness across seeds, manifold check, figures, report draft, presentation plan, answer facts, attack explorer, fresh-seed H5 script, proposed prereg. See docs/MORNING_REPORT.md.
+  - id: cc_overnight3
+    title: Overnight run 3 (consistency, platform check, prep files)
+    owner: CC
+    day: 2026-12-27
+    state: done
+    note: Human-label vs feature comparison (no clear difference), Mac vs Linux check (H2 depends on the trained SAE), number check, rehearsal guide, submission checklist. H5 seed problem found, fix waits on Ajay. See docs/MORNING_REPORT.md.
   - id: holdout
     title: Confirmatory holdout runs H1-H5
     owner: A

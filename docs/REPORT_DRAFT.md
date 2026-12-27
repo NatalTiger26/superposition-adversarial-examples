@@ -97,15 +97,18 @@ vulnerability, 25 models; `results/toy/`). This supports the premise where super
 | H3 top-2 − random, FGSM | +0.58 [0.50, 0.65] | `[HOLDOUT]` |
 | H3 top-2 − random, diffusion | +0.60 [0.53, 0.68] | `[HOLDOUT]` |
 
-On dev, FGSM switches about one more feature on or off than the diffusion attack (H1), but the features each
-attack pushes up are equally target-specific and equally entangled with the target's features (H2: no
-difference). Both attacks act through a handful of features: resetting the 2 most-changed ones undoes 77% (FGSM)
+On dev, FGSM switches about one more feature on or off than the diffusion attack (H1), but we could not
+detect a difference in how target-specific the features each attack pushes up are, or in how much they overlap with the
+target's features (H2: inconclusive). Both attacks act through a handful of features: resetting the 2 most-changed ones undoes 77% (FGSM)
 and 92% (diffusion) of attacks, against 19% and 32% for 2 random active features (H3, `results/figures/dev/fig3_causal.png`). Every H1 to H3
 decision is the same with SAE seeds 1 and 2 and with four other diffusion noise seeds (`results/robustness/`). The size of
-the H3 effect does depend on the SAE seed (FGSM +0.39 to +0.58, diffusion +0.45 to +0.60).
+the H3 effect does depend on the SAE seed (FGSM +0.39 to +0.58, diffusion +0.45 to +0.61). We also repeated the dev
+analysis on a second computer, where rounding differences lead to a different SAE for the same seed. The H1 and H3 decisions
+held in all 7 variants, but H2 did not: it was inconclusive in 3, partly supported in 2 and contradicted in 2
+(`results/platform_check/`). We therefore draw no conclusion from H2: its intervals cover the choice of images, not of SAE.
 
 **CNN replication (dev, exploratory).** On a small CNN with a convolutional SAE the same pattern holds: FGSM
-changes more (position, feature) values (+6.6 switched [5.1, 8.0]), H2 shows no difference, and resetting the top 2
+changes more (position, feature) values (+6.6 switched [5.1, 8.0]), H2 is inconclusive, and resetting the top 2
 of 2,048 values beats 2 random ones for both attacks (`results/cnn/attack_features/`).
 
 ### 3.3 H4: superposition and relative robustness
@@ -204,7 +207,7 @@ listed in `prereg.md`, with dates).
 ## 5. Reproducibility and AI use
 
 `make reproduce-dev` rebuilds every dev result from a fresh clone in about 15 minutes on a laptop CPU (checked:
-every committed number matched), and `make confirmatory` runs the holdout analysis after the prereg commit. All AI-written code and text
+every committed number matched on the same Mac; on a Linux computer retrained SAEs differ and H2 decisions change, see `results/platform_check/`), and `make confirmatory` runs the holdout analysis after the prereg commit. All AI-written code and text
 is listed in `docs/AI_USE.md`, including the notebook's three implementation exercises, written by Claude Code at
 the authors' request; the notebook's written answers are the authors' own.
 

@@ -85,7 +85,8 @@ directly (it was trained on noisy images), and so the denoiser can stay under `n
 ### Ajay
 
 1. **What does "inconclusive" mean for H2? Did you show there is no difference?** No. The interval contains 0, so we could not
-   detect one. It also limits how big a difference could be: on dev, selectivity differs by at most about 0.07 either way.
+   detect one. And H2 is fragile: on a Linux computer the same seed gives a slightly different SAE, and H2
+   became partly supported or contradicted in 4 of 7 variants. So we claim nothing from it (`results/platform_check/`).
 2. **Why does the SAE read h2 and not h1?** On attacked images the h1 SAE explains only 0.70 to 0.75 of the variance, below our
    0.85 bar. If the SAE cannot describe attacked activations, its features there mean little.
 3. **You keep the SAE's error term in H3. Why?** So the only change is the features we reset. Without it, we would also remove
@@ -95,7 +96,7 @@ directly (it was trained on noisy images), and so the denoiser can stay under `n
 5. **Resetting 2 features undoes 92% of diffusion attacks but 77% of FGSM. Is the diffusion attack simpler?** We cannot say. After
    subtracting the control the two are the same: difference −0.04 [−0.14, 0.06].
 6. **Why can the SAE seed matter?** The SAE starts from random directions, so its dictionary differs per seed. The H1 to H3
-   decisions held for 3 seeds, but the size of H3 fell from about 0.58 to 0.39 for FGSM.
+   decisions held for 3 seeds on the Mac (on Linux H1 and H3 held, H2 did not), but the size of H3 fell from about 0.58 to 0.39 for FGSM.
 7. **Why resample dead features?** A feature that never wins the TopK gets no gradient and can never recover. Resampling points it
    at something the SAE reconstructs badly.
 8. **How can a participation ratio near 5 come from 64 neurons?** The activations vary mostly along about 5 directions. With 10

@@ -1,0 +1,127 @@
+platform,variant,hypothesis,test,predicted,analysis,n,mean,ci_low,ci_high,decision
+mac,sae_seed_0,H1,h2_switched FGSM - diffusion (primary),+,"paired, both hit",140.0,0.9571428571428572,0.5714285714285714,1.3285714285714285,supported
+mac,sae_seed_0,H1,h2_l0 FGSM - diffusion (secondary),+,"paired, both hit",140.0,0.5642857142857143,0.3142857142857143,0.8,supported
+mac,sae_seed_0,H2,h2_selectivity_up FGSM - diffusion,-,"paired, both hit",140.0,-0.004058326075651816,-0.07095588803025228,0.06304470134267051,inconclusive
+mac,sae_seed_0,H2,h2_interference_up FGSM - diffusion,+,"paired, both hit",140.0,0.005183796052421842,-0.0038541969417461327,0.013940781517220393,inconclusive
+mac,sae_seed_0,H2,overall,,,,,,,inconclusive
+mac,sae_seed_0,H3,"top-2 minus random_active, FGSM",+,fgsm hit set,157.0,0.5796178343949044,0.4968152866242038,0.6496815286624203,supported
+mac,sae_seed_0,H3,"top-2 minus random_active, diffusion",+,diffusion hit set,154.0,0.5974025974025974,0.525974025974026,0.6753246753246753,supported
+mac,sae_seed_0,H3,overall (both attacks above 0),,,,,,,supported
+mac,sae_seed_0,H3,"FGSM - diffusion, both hit",,"paired, both hit",140.0,-0.03571428571428571,-0.14285714285714285,0.06446428571428554,reported (direction not predicted)
+mac,sae_seed_1,H1,h2_switched FGSM - diffusion (primary),+,"paired, both hit",140.0,1.0571428571428572,0.6996428571428571,1.4428571428571428,supported
+mac,sae_seed_1,H1,h2_l0 FGSM - diffusion (secondary),+,"paired, both hit",140.0,0.5571428571428572,0.32142857142857145,0.7785714285714286,supported
+mac,sae_seed_1,H2,h2_selectivity_up FGSM - diffusion,-,"paired, both hit",140.0,-0.03222811485507659,-0.10276242500403895,0.042944290388175946,inconclusive
+mac,sae_seed_1,H2,h2_interference_up FGSM - diffusion,+,"paired, both hit",140.0,-0.00786143679703985,-0.01878850158303976,0.004296889914465798,inconclusive
+mac,sae_seed_1,H2,overall,,,,,,,inconclusive
+mac,sae_seed_1,H3,"top-2 minus random_active, FGSM",+,fgsm hit set,157.0,0.45222929936305734,0.36942675159235666,0.535031847133758,supported
+mac,sae_seed_1,H3,"top-2 minus random_active, diffusion",+,diffusion hit set,154.0,0.44805194805194803,0.37662337662337664,0.5324675324675324,supported
+mac,sae_seed_1,H3,overall (both attacks above 0),,,,,,,supported
+mac,sae_seed_1,H3,"FGSM - diffusion, both hit",,"paired, both hit",140.0,0.0,-0.12857142857142856,0.11428571428571428,reported (direction not predicted)
+mac,sae_seed_2,H1,h2_switched FGSM - diffusion (primary),+,"paired, both hit",140.0,1.3142857142857143,0.9282142857142858,1.7142857142857142,supported
+mac,sae_seed_2,H1,h2_l0 FGSM - diffusion (secondary),+,"paired, both hit",140.0,0.7571428571428571,0.4857142857142857,1.0216071428571427,supported
+mac,sae_seed_2,H2,h2_selectivity_up FGSM - diffusion,-,"paired, both hit",140.0,0.011717439925165048,-0.060447188099497,0.08247289890997178,inconclusive
+mac,sae_seed_2,H2,h2_interference_up FGSM - diffusion,+,"paired, both hit",140.0,-0.000603148979800088,-0.01179977649556739,0.0098010785930923,inconclusive
+mac,sae_seed_2,H2,overall,,,,,,,inconclusive
+mac,sae_seed_2,H3,"top-2 minus random_active, FGSM",+,fgsm hit set,157.0,0.39490445859872614,0.3184713375796178,0.46496815286624205,supported
+mac,sae_seed_2,H3,"top-2 minus random_active, diffusion",+,diffusion hit set,154.0,0.4935064935064935,0.4090909090909091,0.577922077922078,supported
+mac,sae_seed_2,H3,overall (both attacks above 0),,,,,,,supported
+mac,sae_seed_2,H3,"FGSM - diffusion, both hit",,"paired, both hit",140.0,-0.11428571428571428,-0.22142857142857142,-0.007142857142857143,reported (direction not predicted)
+mac,noise_seed_101,H1,h2_switched FGSM - diffusion (primary),+,"paired, both hit",145.0,1.2137931034482758,0.8827586206896552,1.558965517241379,supported
+mac,noise_seed_101,H1,h2_l0 FGSM - diffusion (secondary),+,"paired, both hit",145.0,0.7793103448275862,0.5308620689655172,1.0070689655172413,supported
+mac,noise_seed_101,H2,h2_selectivity_up FGSM - diffusion,-,"paired, both hit",145.0,0.05653786090170515,-0.002118974509809551,0.1135865546377568,inconclusive
+mac,noise_seed_101,H2,h2_interference_up FGSM - diffusion,+,"paired, both hit",145.0,0.0026469304643828295,-0.005797533490534487,0.011023328401919068,inconclusive
+mac,noise_seed_101,H2,overall,,,,,,,inconclusive
+mac,noise_seed_101,H3,"top-2 minus random_active, FGSM",+,fgsm hit set,157.0,0.5796178343949044,0.4968152866242038,0.6496815286624203,supported
+mac,noise_seed_101,H3,"top-2 minus random_active, diffusion",+,diffusion hit set,159.0,0.5911949685534591,0.5157232704402516,0.6666666666666666,supported
+mac,noise_seed_101,H3,overall (both attacks above 0),,,,,,,supported
+mac,noise_seed_101,H3,"FGSM - diffusion, both hit",,"paired, both hit",145.0,-0.020689655172413793,-0.1310344827586207,0.09655172413793103,reported (direction not predicted)
+mac,noise_seed_102,H1,h2_switched FGSM - diffusion (primary),+,"paired, both hit",142.0,1.028169014084507,0.647887323943662,1.4225352112676057,supported
+mac,noise_seed_102,H1,h2_l0 FGSM - diffusion (secondary),+,"paired, both hit",142.0,0.6338028169014085,0.3871478873239437,0.8943661971830986,supported
+mac,noise_seed_102,H2,h2_selectivity_up FGSM - diffusion,-,"paired, both hit",142.0,0.04124947723565282,-0.025366735642343024,0.10470456992420302,inconclusive
+mac,noise_seed_102,H2,h2_interference_up FGSM - diffusion,+,"paired, both hit",142.0,0.0037418522045645913,-0.005104108359402334,0.012287392257384847,inconclusive
+mac,noise_seed_102,H2,overall,,,,,,,inconclusive
+mac,noise_seed_102,H3,"top-2 minus random_active, FGSM",+,fgsm hit set,155.0,0.535483870967742,0.45806451612903226,0.6193548387096774,supported
+mac,noise_seed_102,H3,"top-2 minus random_active, diffusion",+,diffusion hit set,157.0,0.6114649681528662,0.5286624203821656,0.6815286624203821,supported
+mac,noise_seed_102,H3,overall (both attacks above 0),,,,,,,supported
+mac,noise_seed_102,H3,"FGSM - diffusion, both hit",,"paired, both hit",142.0,-0.07042253521126761,-0.18309859154929578,0.04225352112676056,reported (direction not predicted)
+mac,noise_seed_103,H1,h2_switched FGSM - diffusion (primary),+,"paired, both hit",146.0,1.178082191780822,0.7945205479452054,1.5753424657534247,supported
+mac,noise_seed_103,H1,h2_l0 FGSM - diffusion (secondary),+,"paired, both hit",146.0,0.7328767123287672,0.4929794520547945,0.9726027397260274,supported
+mac,noise_seed_103,H2,h2_selectivity_up FGSM - diffusion,-,"paired, both hit",146.0,0.013678943840404079,-0.0421499860118947,0.07217830412427909,inconclusive
+mac,noise_seed_103,H2,h2_interference_up FGSM - diffusion,+,"paired, both hit",146.0,-0.00494233784202027,-0.012911029882116678,0.002900276414743838,inconclusive
+mac,noise_seed_103,H2,overall,,,,,,,inconclusive
+mac,noise_seed_103,H3,"top-2 minus random_active, FGSM",+,fgsm hit set,157.0,0.5796178343949044,0.4968152866242038,0.6496815286624203,supported
+mac,noise_seed_103,H3,"top-2 minus random_active, diffusion",+,diffusion hit set,162.0,0.5740740740740741,0.5,0.654320987654321,supported
+mac,noise_seed_103,H3,overall (both attacks above 0),,,,,,,supported
+mac,noise_seed_103,H3,"FGSM - diffusion, both hit",,"paired, both hit",146.0,-0.00684931506849315,-0.1095890410958904,0.10273972602739725,reported (direction not predicted)
+mac,noise_seed_104,H1,h2_switched FGSM - diffusion (primary),+,"paired, both hit",144.0,0.9583333333333334,0.596875,1.3059027777777774,supported
+mac,noise_seed_104,H1,h2_l0 FGSM - diffusion (secondary),+,"paired, both hit",144.0,0.5138888888888888,0.2986111111111111,0.7361111111111112,supported
+mac,noise_seed_104,H2,h2_selectivity_up FGSM - diffusion,-,"paired, both hit",144.0,0.02067211783853256,-0.04594034751256307,0.09278625941725396,inconclusive
+mac,noise_seed_104,H2,h2_interference_up FGSM - diffusion,+,"paired, both hit",144.0,0.0005052300790945689,-0.007134878061090906,0.008944337768480179,inconclusive
+mac,noise_seed_104,H2,overall,,,,,,,inconclusive
+mac,noise_seed_104,H3,"top-2 minus random_active, FGSM",+,fgsm hit set,155.0,0.535483870967742,0.45806451612903226,0.6193548387096774,supported
+mac,noise_seed_104,H3,"top-2 minus random_active, diffusion",+,diffusion hit set,162.0,0.5802469135802469,0.5061728395061729,0.654320987654321,supported
+mac,noise_seed_104,H3,overall (both attacks above 0),,,,,,,supported
+mac,noise_seed_104,H3,"FGSM - diffusion, both hit",,"paired, both hit",144.0,-0.0763888888888889,-0.1875,0.041666666666666664,reported (direction not predicted)
+linux,sae_seed_0,H1,h2_switched FGSM - diffusion (primary),+,"paired, both hit",140.0,1.1857142857142857,0.7857142857142857,1.5857142857142856,supported
+linux,sae_seed_0,H1,h2_l0 FGSM - diffusion (secondary),+,"paired, both hit",140.0,0.6214285714285714,0.39285714285714285,0.85,supported
+linux,sae_seed_0,H2,h2_selectivity_up FGSM - diffusion,-,"paired, both hit",140.0,0.06268988382403871,-0.001602644938144034,0.12379916574448409,inconclusive
+linux,sae_seed_0,H2,h2_interference_up FGSM - diffusion,+,"paired, both hit",140.0,0.013588320463895798,0.004212121527109827,0.022640095967799423,supported
+linux,sae_seed_0,H2,overall,,,,,,,partly supported
+linux,sae_seed_0,H3,"top-2 minus random_active, FGSM",+,fgsm hit set,157.0,0.5796178343949044,0.4968152866242038,0.6560509554140127,supported
+linux,sae_seed_0,H3,"top-2 minus random_active, diffusion",+,diffusion hit set,154.0,0.6493506493506493,0.577922077922078,0.7207792207792207,supported
+linux,sae_seed_0,H3,overall (both attacks above 0),,,,,,,supported
+linux,sae_seed_0,H3,"FGSM - diffusion, both hit",,"paired, both hit",140.0,-0.08571428571428572,-0.18571428571428572,0.014285714285714285,reported (direction not predicted)
+linux,sae_seed_1,H1,h2_switched FGSM - diffusion (primary),+,"paired, both hit",140.0,1.2571428571428571,0.9,1.5857142857142856,supported
+linux,sae_seed_1,H1,h2_l0 FGSM - diffusion (secondary),+,"paired, both hit",140.0,0.7357142857142858,0.52125,0.9357142857142857,supported
+linux,sae_seed_1,H2,h2_selectivity_up FGSM - diffusion,-,"paired, both hit",140.0,0.005244113311969808,-0.06580930393688114,0.08052923732986007,inconclusive
+linux,sae_seed_1,H2,h2_interference_up FGSM - diffusion,+,"paired, both hit",140.0,-0.006706181594303676,-0.016617954910865852,0.0028643043764999903,inconclusive
+linux,sae_seed_1,H2,overall,,,,,,,inconclusive
+linux,sae_seed_1,H3,"top-2 minus random_active, FGSM",+,fgsm hit set,157.0,0.5222929936305732,0.445859872611465,0.6050955414012739,supported
+linux,sae_seed_1,H3,"top-2 minus random_active, diffusion",+,diffusion hit set,154.0,0.4805194805194805,0.4025974025974026,0.5584415584415584,supported
+linux,sae_seed_1,H3,overall (both attacks above 0),,,,,,,supported
+linux,sae_seed_1,H3,"FGSM - diffusion, both hit",,"paired, both hit",140.0,0.03571428571428571,-0.07857142857142857,0.15,reported (direction not predicted)
+linux,sae_seed_2,H1,h2_switched FGSM - diffusion (primary),+,"paired, both hit",140.0,1.457142857142857,1.0714285714285714,1.8285714285714285,supported
+linux,sae_seed_2,H1,h2_l0 FGSM - diffusion (secondary),+,"paired, both hit",140.0,0.8642857142857143,0.6357142857142857,1.1,supported
+linux,sae_seed_2,H2,h2_selectivity_up FGSM - diffusion,-,"paired, both hit",140.0,-0.0200187764529671,-0.0811662968906707,0.044136374045961636,inconclusive
+linux,sae_seed_2,H2,h2_interference_up FGSM - diffusion,+,"paired, both hit",140.0,-0.00418523864022323,-0.014002483221037048,0.004922933502654942,inconclusive
+linux,sae_seed_2,H2,overall,,,,,,,inconclusive
+linux,sae_seed_2,H3,"top-2 minus random_active, FGSM",+,fgsm hit set,157.0,0.35668789808917195,0.28646496815286626,0.43312101910828027,supported
+linux,sae_seed_2,H3,"top-2 minus random_active, diffusion",+,diffusion hit set,154.0,0.525974025974026,0.44155844155844154,0.6040584415584415,supported
+linux,sae_seed_2,H3,overall (both attacks above 0),,,,,,,supported
+linux,sae_seed_2,H3,"FGSM - diffusion, both hit",,"paired, both hit",140.0,-0.17142857142857143,-0.2858928571428571,-0.05714285714285714,reported (direction not predicted)
+linux,noise_seed_101,H1,h2_switched FGSM - diffusion (primary),+,"paired, both hit",145.0,1.282758620689655,0.9241379310344827,1.6413793103448275,supported
+linux,noise_seed_101,H1,h2_l0 FGSM - diffusion (secondary),+,"paired, both hit",145.0,0.6758620689655173,0.4618965517241379,0.8898275862068964,supported
+linux,noise_seed_101,H2,h2_selectivity_up FGSM - diffusion,-,"paired, both hit",145.0,0.08337040281822455,0.01656252437720782,0.14089564736161767,contradicted
+linux,noise_seed_101,H2,h2_interference_up FGSM - diffusion,+,"paired, both hit",145.0,0.017368579116360895,0.008690019465725998,0.0262666539077101,supported
+linux,noise_seed_101,H2,overall,,,,,,,contradicted
+linux,noise_seed_101,H3,"top-2 minus random_active, FGSM",+,fgsm hit set,157.0,0.5796178343949044,0.4968152866242038,0.6560509554140127,supported
+linux,noise_seed_101,H3,"top-2 minus random_active, diffusion",+,diffusion hit set,159.0,0.5911949685534591,0.5157232704402516,0.660377358490566,supported
+linux,noise_seed_101,H3,overall (both attacks above 0),,,,,,,supported
+linux,noise_seed_101,H3,"FGSM - diffusion, both hit",,"paired, both hit",145.0,-0.006896551724137931,-0.11724137931034483,0.10344827586206896,reported (direction not predicted)
+linux,noise_seed_102,H1,h2_switched FGSM - diffusion (primary),+,"paired, both hit",142.0,1.0704225352112675,0.647887323943662,1.4647887323943662,supported
+linux,noise_seed_102,H1,h2_l0 FGSM - diffusion (secondary),+,"paired, both hit",142.0,0.5633802816901409,0.31690140845070425,0.8028169014084507,supported
+linux,noise_seed_102,H2,h2_selectivity_up FGSM - diffusion,-,"paired, both hit",142.0,0.033959866104595046,-0.02312103407687022,0.08819487748526587,inconclusive
+linux,noise_seed_102,H2,h2_interference_up FGSM - diffusion,+,"paired, both hit",142.0,0.009086582127591255,-2.386872197540664e-06,0.01875745921172726,inconclusive
+linux,noise_seed_102,H2,overall,,,,,,,inconclusive
+linux,noise_seed_102,H3,"top-2 minus random_active, FGSM",+,fgsm hit set,155.0,0.5161290322580645,0.43870967741935485,0.5935483870967742,supported
+linux,noise_seed_102,H3,"top-2 minus random_active, diffusion",+,diffusion hit set,157.0,0.6305732484076433,0.5477707006369427,0.7070063694267515,supported
+linux,noise_seed_102,H3,overall (both attacks above 0),,,,,,,supported
+linux,noise_seed_102,H3,"FGSM - diffusion, both hit",,"paired, both hit",142.0,-0.11267605633802817,-0.19735915492957745,0.0,reported (direction not predicted)
+linux,noise_seed_103,H1,h2_switched FGSM - diffusion (primary),+,"paired, both hit",146.0,1.1506849315068493,0.7123287671232876,1.53458904109589,supported
+linux,noise_seed_103,H1,h2_l0 FGSM - diffusion (secondary),+,"paired, both hit",146.0,0.6095890410958904,0.3561643835616438,0.8561643835616438,supported
+linux,noise_seed_103,H2,h2_selectivity_up FGSM - diffusion,-,"paired, both hit",146.0,0.061162016389585315,-0.0028558742581094826,0.1275529195118395,inconclusive
+linux,noise_seed_103,H2,h2_interference_up FGSM - diffusion,+,"paired, both hit",146.0,0.020063747715664236,0.009334461046510364,0.03109876195619469,supported
+linux,noise_seed_103,H2,overall,,,,,,,partly supported
+linux,noise_seed_103,H3,"top-2 minus random_active, FGSM",+,fgsm hit set,157.0,0.5796178343949044,0.4968152866242038,0.6560509554140127,supported
+linux,noise_seed_103,H3,"top-2 minus random_active, diffusion",+,diffusion hit set,162.0,0.5925925925925926,0.5185185185185185,0.6666666666666666,supported
+linux,noise_seed_103,H3,overall (both attacks above 0),,,,,,,supported
+linux,noise_seed_103,H3,"FGSM - diffusion, both hit",,"paired, both hit",146.0,-0.02054794520547945,-0.1371575342465753,0.08904109589041095,reported (direction not predicted)
+linux,noise_seed_104,H1,h2_switched FGSM - diffusion (primary),+,"paired, both hit",144.0,1.0486111111111112,0.6597222222222222,1.4097222222222223,supported
+linux,noise_seed_104,H1,h2_l0 FGSM - diffusion (secondary),+,"paired, both hit",144.0,0.5694444444444444,0.3194444444444444,0.7986111111111112,supported
+linux,noise_seed_104,H2,h2_selectivity_up FGSM - diffusion,-,"paired, both hit",144.0,0.07235122210113332,0.018570063126309024,0.12763761940845547,contradicted
+linux,noise_seed_104,H2,h2_interference_up FGSM - diffusion,+,"paired, both hit",144.0,0.01900958600971434,0.009911370148054427,0.029242856960950622,supported
+linux,noise_seed_104,H2,overall,,,,,,,contradicted
+linux,noise_seed_104,H3,"top-2 minus random_active, FGSM",+,fgsm hit set,155.0,0.5161290322580645,0.43870967741935485,0.5935483870967742,supported
+linux,noise_seed_104,H3,"top-2 minus random_active, diffusion",+,diffusion hit set,162.0,0.5987654320987654,0.5185185185185185,0.6728395061728395,supported
+linux,noise_seed_104,H3,overall (both attacks above 0),,,,,,,supported
+linux,noise_seed_104,H3,"FGSM - diffusion, both hit",,"paired, both hit",144.0,-0.08333333333333333,-0.19444444444444445,0.020833333333333332,reported (direction not predicted)

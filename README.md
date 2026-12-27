@@ -34,8 +34,9 @@ dev-batch numbers (200 images): see [`docs/DEV_RESULTS.md`](docs/DEV_RESULTS.md)
 
 - **H1 supported on dev.** At the same pixel change (RMSE 0.24), FGSM switches about one more SAE feature on or
   off than the diffusion attack. This holds on a CNN victim too, and across SAE and noise seeds.
-- **H2 inconclusive on dev.** The features each attack pushes up are equally target-specific and equally entangled
-  with the target's features.
+- **H2 inconclusive on dev.** We could not detect a difference in how target-specific the features each attack pushes
+  up are, or in how much they overlap with the target's features. This one is fragile: on a second computer the retrained SAE
+  differs and the H2 decision changes in 4 of 7 variants ([`results/platform_check/`](results/platform_check/README.md)).
 - **H3 supported on dev.** Resetting the 2 most-changed features undoes 77% (FGSM) and 92% (diffusion) of attacks,
   against 19% and 32% for 2 random active features.
 - **H4 contradicted on dev** (on the SAE superposition score). This is driven entirely by the L1-penalty victims;
@@ -77,7 +78,7 @@ make real-features   # both attacks on the dev batch: feature changes (H1-H3 inp
 make dev-analysis    # H1-H3 and H4 on dev (exploratory)
 make adv-train       # H5: adversarial training (FGSM, PGD) and its analysis
 make cnn cnn-features robustness figures site
-make reproduce-dev   # from a fresh clone: every dev result (no holdout), then the tests (~15 min)
+make reproduce-dev   # from a fresh clone: every dev result (no holdout), then the tests (~15 min on the Mac; H2 can differ elsewhere, see results/platform_check/)
 make human-features  # exploratory; needs the private study/key.csv
 make summary         # one page with every dev decision -> results/summary/dev.md
 make preflight       # read-only: is everything make confirmatory needs in place? (also run by it)

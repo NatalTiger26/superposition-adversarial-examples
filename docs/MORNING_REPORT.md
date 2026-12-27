@@ -2,6 +2,94 @@
 
 Written by Claude Code during unattended runs. Newest run at the top.
 
+## Run: morning of 27 Dec 2026
+
+_Written by Claude Code. Branch `local/2026-12-27`, local only: nothing was pushed. Dev batch only: no holdout script or
+notebook cell 38 onwards was run. `prereg.md` was not changed or committed in this run; your edits are still uncommitted._
+
+### Two findings to read first
+
+1. **H5's "fresh" seeds are not all fresh.** `prereg.md` and `h5_fresh.py` say seeds 5 to 9 were never used. The reliability
+   study on 26 Dec trained and measured *standard* width-64 victims with seeds 0 to 19, so half of the H5 comparison has been
+   seen. The FGSM-trained half has not. Fix: seeds 20 to 24. It is ready on `local/h5-new-seeds` (one commit), because it changes
+   a confirmatory test and is your decision.
+2. **H2 depends on which SAE was trained.** On the Linux laptop the attacks hit the same number of images and H1, H3, H4 and H5
+   keep their decisions. H2 changes in 4 of 7 variants (2 partly supported, 2 contradicted). Rounding gives a different SAE for the same seed; the Mac
+   reproduces the Linux table when given the Linux SAEs. The documents said the features were "equally" specific, which was too
+   strong, and now say H2 is unsettled (`results/platform_check/`). Keep the Mac SAEs of 23 Dec for the holdout run.
+
+### Tasks
+
+| Task | Status |
+|---|---|
+| 1 Baseline | done |
+| 2 Final results into the documents | **skipped**: needs your prereg commit and the holdout run |
+| 3 Consistency pass | done |
+| 4 Number check | done, below |
+| 5 Human labels vs features | done: no clear difference (all 8 intervals contain 0; small groups, post hoc) |
+| 6 Windows and Linux | Windows test fix written, **not tested on Windows**; Linux run done |
+| 7 Code review | done, below |
+| 8 Rehearsal guide | done: `docs/REHEARSAL.md` |
+| 9 Submission check | done: `docs/SUBMISSION_CHECKLIST.md` |
+| 10 Wrap up | done |
+
+### Commits to review (`git log main..local/2026-12-27`; undo one with `git revert <hash>`)
+
+| Commit | What to look at |
+|---|---|
+| `31cc9fd` | H4 labelled exploratory in the scripts and status page |
+| `8b98cad` | `tests/test_sae.py`: allows float rounding (Sarthak's Windows failure) |
+| `6952d5a` | New analysis `experiments/human_vs_features.py` |
+| `a4f1571` | Wording in the report, slides plan and README; related work |
+| `411644a` | Missing docstrings only |
+| `30ea5a2` | Rehearsal guide, submission checklist, "20 DDIM steps" corrected to 15 |
+| latest | Platform check, H2 wording, this report |
+
+### Number check
+
+Recomputed from result files or by rerunning the function, and compared with the report, slide plan and README:
+matched RMSE, hit and joint rates; attack sweeps and defense table; H1 to H3 with recovery rates; H4 slopes and victim-type means;
+H5 scores, participation ratio and robustness; dead-feature counts; toy check; reliability retest; manifold and CNN tables;
+human study. One mismatch, fixed: the number of DDIM steps. The prereg says "mean RMSE" where the code matches the *pooled* RMSE.
+
+### Code review: found, not changed
+
+- The prereg guard checks that `prereg.md` is committed, but not `configs/prereg_choices.yaml`. Commit both if you change it.
+- The holdout README written by `attack_features.py` will say "every dev image". Cosmetic.
+- `docs/AI_USE.md` says you have both read and understood all the code. Every "Reviewed by" cell is still empty.
+
+On Linux 101 tests passed and 1 failed: the status page shows two SAE quality numbers, which differ there in the third decimal.
+
+### Decisions for you
+
+1. H5 seeds 20 to 24 (recommended) or 5 to 9 with the overlap disclosed.
+2. Whether to publish `study/key.csv` now that labelling is closed. Without it nobody else can rerun the human analyses.
+3. How the instructors get access: the repo is private and only you and Sarthak can open it.
+4. Which local commits to push.
+
+### Next steps: Ajay
+
+1. If you accept the new seeds: `git merge local/h5-new-seeds`, and in `prereg.md` change "fresh training seeds 5 to 9" to
+   "fresh training seeds 20 to 24".
+2. Add to "What was seen before this file was final" in `prereg.md`:
+   > **27 Dec:** a rerun of the dev analysis on a second computer (`results/platform_check/`): H1, H3, H4 and H5 decisions unchanged;
+   > H2 changed in 4 of 7 variants because the retrained SAE differs. The confirmatory run uses the Mac SAEs trained on 23 Dec
+   > (SHA-256 in that folder's README). The reliability study of 26 Dec had already measured standard width-64 victims with seeds
+   > 0 to 19, so H5 uses seeds 20 to 24.
+3. Read `prereg.md`, remove the DRAFT lines and the word DRAFT in the title, commit, and push it before the holdout run.
+4. `make confirmatory`, then `uv run python experiments/report_figures.py --split holdout`. Do not run `make sae` first.
+5. Notebook cells 38 to 44, and the written answers in cells 11, 18, 23, 28, 35 and 45 (all blank).
+6. Tell me when the holdout results are in, and I will fill the `[HOLDOUT]` slots.
+7. Chase the professor's reply about the extension.
+
+### Next steps: Sarthak
+
+1. Label the 24 blind images (cell 42) **before** opening `results/confirmatory/*/per_image.csv` or cell 44.
+2. Run `uv run pytest -q` on Windows to confirm the test fix.
+3. Read `docs/REHEARSAL.md`, starting with the three exercises in `src/attacks.py`.
+
+The online draft slide deck was not updated and may still have the old H2 and H4 wording.
+
 ## Run: night of 25 to 26 Dec 2026
 
 ### Summary

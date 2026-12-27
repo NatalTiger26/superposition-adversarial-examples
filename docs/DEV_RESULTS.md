@@ -54,7 +54,8 @@ secondary, flagged as unreliable.
 | H3 FGSM − diffusion | −0.04 [−0.14, 0.06] | no difference |
 
 Robustness (`results/robustness/`): every H1 to H3 decision above is unchanged with SAE seeds 1 and 2 and with
-diffusion noise seeds 101 to 104.
+diffusion noise seeds 101 to 104. On a second computer (Linux) the H1 and H3 decisions also hold in all 7 variants, but H2
+changes in 4 of 7, because the retrained SAE differs (`results/platform_check/`). Treat H2 as unsettled.
 
 Reading: FGSM changes about one more feature than the diffusion attack does at the same pixel budget (H1).
 There is no sign that the features each attack pushes up differ in how class-selective they are, or in how much
