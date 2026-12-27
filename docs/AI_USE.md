@@ -53,7 +53,7 @@ Each entry: file or function, date, what was AI-written, who reviewed it. "Copie
 | `experiments/h5_fresh.py` and its tests (H5 on fresh seeds, guarded) | 2026-12-26 | AI-written | |
 | `docs/PRESENTATION.md` (slide plan, speaker notes, likely questions) | 2026-12-26 | AI-drafted for the authors to rehearse with | |
 | `experiments/robustness_checks.py`, `make robustness` | 2026-12-26 | AI-written | |
-| `docs/REPORT_DRAFT.md` | 2026-12-26 | AI-drafted report text for Ajay to rewrite and own. Section 3.5 (human study) AI-drafted for Sarthak to rewrite and own | |
+| `docs/REPORT_DRAFT.md` | 2026-12-26 | AI-drafted report text for Ajay to rewrite and own. Section 3.5 (human study) AI-drafted on 26 Dec, then rewritten by Claude (AI) at Sarthak's request on 27 Dec; Sarthak owns it | |
 | `results/study/` (human study results) | 2026-12-26 | Analysis run by AI with `experiments/human_study.py`. The labels are from three human annotators; AI also checked that each file came from the labelling page | |
 | `experiments/report_figures.py`, `make figures`, the H4 secondary analysis and dashed fit in `experiments/h4_robustness.py`, the H1 primary-metric constant in `experiments/hypotheses.py` | 2026-12-26 | AI-written | |
 | `experiments/cnn_attack_features.py`, `tests/test_cnn_features.py`, `make cnn-features` | 2026-12-26 | AI-written (CNN replication of H1-H3 on dev) | |
