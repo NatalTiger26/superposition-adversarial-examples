@@ -58,6 +58,7 @@ Each entry: file or function, date, what was AI-written, who reviewed it. "Copie
 | `experiments/report_figures.py`, `make figures`, the H4 secondary analysis and dashed fit in `experiments/h4_robustness.py`, the H1 primary-metric constant in `experiments/hypotheses.py` | 2026-12-26 | AI-written | |
 | `experiments/cnn_attack_features.py`, `tests/test_cnn_features.py`, `make cnn-features` | 2026-12-26 | AI-written (CNN replication of H1-H3 on dev) | |
 | `experiments/make_study_items.py`, `study/label_template.html` / `study/label.html` (offline labelling page), the study item set, study README and tests | 2026-12-26 | AI-written | |
+| `experiments/human_vs_features.py`, `tests/test_human_vs_features.py`, `make human-features`, `results/human_vs_features/` | 2026-12-27 | AI-written and AI-run (post hoc, dev only) | |
 | `docs/DEV_RESULTS.md` | 2026-12-24 | AI-written summary of the dev results | |
 | `experiments/h5_analysis.py`, `tests/test_h5.py`, `make adv-train` running PGD and H5 | 2026-12-24 | AI-written | |
 | `docs/REVIEW_CHECKLIST.md`, `docs/PLAN.md` (re-baselined) | 2026-12-24 | AI-written | |

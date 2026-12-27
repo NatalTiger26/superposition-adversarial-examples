@@ -1,0 +1,122 @@
+"""Do attacks that keep the digit for people change different features inside the victim? (DEV, exploratory)
+
+The human study (results/study/) showed people 80 attacked dev images. All 80 fool the victim while the SVM still
+sees the original digit, but people often did not. This script asks whether the images where most people still saw
+the original digit ("kept") changed the victim's h2 SAE features differently from the rest ("lost").
+
+It runs no attack and trains nothing: it joins tables that already exist.
+  results/study/per_item.csv                              human answers per study item
+  study/key.csv                                           which dev image each item is (private, not in git)
+  results/attack_features/{fgsm,diffusion}/per_image.csv  the h2 feature metrics per dev image
+
+For each attack separately: mean over kept images minus mean over lost images, with a 95% bootstrap interval, for the
+three H1 and H2 metrics and for RMSE. The split and the four measures were fixed before the numbers were seen.
+This is a post hoc question (not in prereg.md), the groups are small, and the images differ between the two groups,
+so a difference would not show a cause.
+
+    uv run python experiments/human_vs_features.py
+Writes results/human_vs_features/{summary.csv, README.md}.
+"""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import pandas as pd  # noqa: E402
+
+from src import metrics  # noqa: E402
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+ATTACKS = ["fgsm", "diffusion"]
+MEASURES = ["h2_switched", "h2_selectivity_up", "h2_interference_up", "rmse"]
+
+
+def join_tables(items, key, features):
+    """One row per attacked study item of one attack, with its human answers and its feature metrics.
+
+    Args:
+        items: results/study/per_item.csv for one attack (item_id, accuracy, target_rate, ...).
+        key: study/key.csv (item_id, image_index, ...).
+        features: results/attack_features/<attack>/per_image.csv (image_index, h2_switched, ...).
+
+    Returns:
+        DataFrame with every column above plus `kept` (bool: most annotators gave the original digit).
+    """
+    table = items.merge(key[["item_id", "image_index"]], on="item_id", validate="one_to_one")
+    table = table.merge(features, on="image_index", validate="one_to_one")
+    if len(table) != len(items):
+        raise ValueError("Some study items have no row in the key or in per_image.csv.")
+    table["kept"] = table["accuracy"] > 0.5
+    return table
+
+
+def compare(table, attack):
+    """Kept minus lost for every measure.
+
+    Args:
+        table: DataFrame from `join_tables`. attack: name to write in the rows (str).
+
+    Returns:
+        list of dicts: attack, measure, n_kept, n_lost, the two means, their difference and its 95% interval.
+    """
+    rows = []
+    for measure in MEASURES:
+        # An image where no feature went up has no "went up" value, so drop missing values first.
+        kept = table.loc[table["kept"], measure].dropna()
+        lost = table.loc[~table["kept"], measure].dropna()
+        low, high = metrics.bootstrap_diff_ci(kept, lost)
+        rows.append({"attack": attack, "measure": measure, "n_kept": len(kept), "n_lost": len(lost),
+                     "mean_kept": kept.mean(), "mean_lost": lost.mean(), "difference": kept.mean() - lost.mean(),
+                     "ci_low": low, "ci_high": high})
+    return rows
+
+
+def main():
+    """Join the tables, compare the groups for both attacks and write the outputs."""
+    key_path = REPO_ROOT / "study" / "key.csv"
+    if not key_path.exists():
+        sys.exit("Missing study/key.csv (the private answer key of the human study, not in git).")
+    key = pd.read_csv(key_path)
+    all_items = pd.read_csv(REPO_ROOT / "results" / "study" / "per_item.csv")
+
+    rows, target_rows = [], []
+    for attack in ATTACKS:
+        features = pd.read_csv(REPO_ROOT / "results" / "attack_features" / attack / "per_image.csv")
+        table = join_tables(all_items[all_items["condition"] == attack], key, features)
+        if not table["joint"].all():
+            sys.exit(f"Some {attack} study items are not joint successes in per_image.csv: the settings differ.")
+        rows += compare(table, attack)
+        # Shown only as a description: images where most people saw the attack's target digit.
+        looks_like_target = table[table["target_rate"] > 0.5]
+        target_rows.append({"attack": attack, "n": len(looks_like_target),
+                            **looks_like_target[MEASURES].mean().to_dict()})
+    summary = pd.DataFrame(rows)
+    target_table = pd.DataFrame(target_rows)
+
+    out = REPO_ROOT / "results" / "human_vs_features"
+    out.mkdir(parents=True, exist_ok=True)
+    summary.to_csv(out / "summary.csv", index=False)
+    (out / "README.md").write_text(f"""# Do attacks that keep the digit for people change different features?
+
+> **EXPLORATORY and post hoc (dev batch, not in prereg.md).** Generated by `experiments/human_vs_features.py`.
+
+The 80 attacked images of the human study, split by whether most annotators still gave the original digit ("kept") or
+not ("lost"). Differences are kept minus lost, with 95% bootstrap intervals (1,000 resamples, seed 0). An interval
+that contains 0 means no clear difference.
+
+{summary.round(3).to_markdown(index=False)}
+
+Description only: means over the images where most annotators gave the attack's **target** digit.
+
+{target_table.round(3).to_markdown(index=False)}
+
+Caveats: small groups; 8 comparisons, so one interval missing 0 by chance would not be surprising; the two groups are
+different images, so a difference would not show a cause; three annotators; every image had already passed the SVM.
+""")
+    print(summary.round(3).to_string(index=False))
+    print(target_table.round(3).to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()

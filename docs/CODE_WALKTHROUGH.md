@@ -582,7 +582,8 @@ nobody can see the result before the prereg commit. No holdout images are involv
 Checks the premise that FGSM leaves the digit manifold and the diffusion attack stays on it. Two proxies per image:
 `nearest_train_rmse` (RMSE to the closest training digit, via `torch.cdist`) and `denoising_error` (the diffusion
 training loss of that image: noise it to t ∈ {10, ..., 50}, ask the denoiser for the noise, mean squared error).
-On dev, diffusion images are nearly as digit-like as clean ones and FGSM images are clearly less so.
+On dev, diffusion images are nearly as digit-like as clean ones on the second proxy, but only somewhat closer than
+FGSM images on the first (0.326 vs 0.350, clean 0.266). So "on-manifold" means *closer* to real digits, not on them.
 
 **Q: Is the denoising error a fair judge?** Not fully: the diffusion attack uses the same denoiser, so it is favoured
 by construction. That is why the nearest-neighbour distance, which knows nothing about the diffusion model, is
@@ -617,7 +618,19 @@ each item's answers per category and the shares giving the original label (accur
 rater pairs that agree, `(sum n_ij^2 - n_i) / (n_i (n_i - 1))`, averaged over items. Chance agreement is the sum of
 squared overall category shares, and kappa = (observed - chance) / (1 - chance).
 
-## experiments/measure_reliability.py (exploratory, run on the HPC)
+## experiments/human_vs_features.py (`make human-features`, exploratory, dev only)
+
+Joins three existing tables (human answers, the private study key, per-image feature metrics), so it runs no attack.
+`join_tables` gives one row per attacked study image and marks it `kept` if most annotators still gave the original
+digit. `compare` gives kept minus lost for the three h2 metrics and RMSE with `bootstrap_diff_ci` (unpaired, because
+the two groups are different images).
+
+**Q: What did it show?** No clear difference on any measure for either attack: all eight intervals contain 0. With 30
+FGSM and 50 diffusion images only large differences could be seen, so this is weak evidence, not proof of no effect.
+
+**Q: Why is it not in the prereg?** We thought of it after seeing the human study, so it is post hoc and labelled so.
+
+## experiments/measure_reliability.py (exploratory; planned for the HPC, all reported rows run on the Mac)
 
 Input for prereg choices 7 and 2, blind to robustness: 20 seeds of each victim type, SAEs at k = 8 and 16 with two
 SAE seeds. `sae_measures` gives one SAE's measures. `run_shard` handles every n-th victim so a Slurm array can split
