@@ -1,0 +1,6 @@
+outcome,victims,measure,n_victims,slope,ci_low,ci_high,decision
+D,all,participation_ratio_per_width,30,-1.2370576199705199,-1.9718652080438328,-0.660784638932594,supported
+robustness_fgsm,all,participation_ratio_per_width,30,0.34553834899588426,0.12119493631262494,0.6298444121210257,
+robustness_diffusion,all,participation_ratio_per_width,30,1.5825959689664053,0.8267296965357197,2.5437180744873604,
+D,standard only (secondary),participation_ratio_per_width,25,-0.4356472530467831,-0.5731907332168278,-0.31212262027051396,reported (suggested by dev data)
+D,all,superposition_score (secondary),30,4.436646688163655,1.3917702209671177,6.03603587071285,reported (secondary measure)

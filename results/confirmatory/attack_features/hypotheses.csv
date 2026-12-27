@@ -1,0 +1,10 @@
+hypothesis,test,predicted,analysis,n,mean,ci_low,ci_high,decision
+H1,h2_switched FGSM - diffusion (primary),+,"paired, both hit",177.0,1.1864406779661016,0.8358757062146892,1.5254237288135593,supported
+H1,h2_l0 FGSM - diffusion (secondary),+,"paired, both hit",177.0,0.6836158192090396,0.4632768361581921,0.8926553672316384,supported
+H2,h2_selectivity_up FGSM - diffusion,-,"paired, both hit",177.0,0.02025356269730939,-0.044590878656718055,0.08467828077106278,inconclusive
+H2,h2_interference_up FGSM - diffusion,+,"paired, both hit",177.0,9.253621101379395e-05,-0.00854293824210342,0.010399225623594166,inconclusive
+H2,overall,,,,,,,inconclusive
+H3,"top-2 minus random_active, FGSM",+,fgsm hit set,189.0,0.4708994708994709,0.3915343915343915,0.5398148148148146,supported
+H3,"top-2 minus random_active, diffusion",+,diffusion hit set,193.0,0.533678756476684,0.45595854922279794,0.6062176165803109,supported
+H3,overall (both attacks above 0),,,,,,,supported
+H3,"FGSM - diffusion, both hit",,"paired, both hit",177.0,-0.05649717514124294,-0.15268361581920903,0.03954802259887006,reported (direction not predicted)
