@@ -124,7 +124,7 @@ def fig_causal(split, path, layer="h2"):
 def fig_h5(split, path):
     """Fig 4: H5 per victim: superposition score and both robustness values, standard vs adversarial training.
 
-    dev: the exploratory run (seeds 0-4, results/victims/h5/). holdout: the confirmatory run on fresh seeds 5-9
+    dev: the exploratory run (seeds 0-4, results/victims/h5/). holdout: the confirmatory run on fresh seeds 20-24
     (results/confirmatory/h5/, written by experiments/h5_fresh.py), which has no PGD group.
     """
     if split == "dev":
@@ -132,7 +132,7 @@ def fig_h5(split, path):
         tag = "EXPLORATORY (dev), seeds 0-4"
     else:
         table = pd.read_csv(REPO_ROOT / "results" / "confirmatory" / "h5" / "per_victim.csv")
-        tag = "CONFIRMATORY, fresh seeds 5-9"
+        tag = "CONFIRMATORY, fresh seeds 20-24"
     groups = [g for g in ["standard", "fgsm", "pgd"] if g in set(table["group"])]
     names = {"standard": "standard", "fgsm": "FGSM-trained", "pgd": "PGD-trained"}
     panels = [("superposition_score", "superposition score"), ("robustness_fgsm", "robustness to FGSM"),

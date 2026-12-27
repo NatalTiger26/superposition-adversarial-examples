@@ -1,8 +1,8 @@
-"""H5 confirmatory: the same comparison as experiments/h5_analysis.py, on FRESH training seeds (5 to 9).
+"""H5 confirmatory: the same comparison as experiments/h5_analysis.py, on FRESH training seeds (20 to 24).
 
 The first H5 run (seeds 0 to 4) was seen on 24 Dec, before prereg.md was final, so it cannot confirm anything.
 This script trains new victims that nobody has looked at: 5 standard and 5 FGSM-adversarially-trained width-64
-victims with seeds 5 to 9 (the same recipe, eta and SAE settings as before), measures their superposition, and
+victims with seeds 20 to 24 (the same recipe, eta and SAE settings as before), measures their superposition, and
 applies the prereg's H5 test (`bootstrap_diff_ci` of the superposition-score difference; supported if the interval
 lies below 0). It refuses to run until prereg.md is final and committed, so the result is truly unseen.
 
@@ -30,7 +30,8 @@ from src.models import load_all  # noqa: E402
 from src.prereg import require_final_prereg  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-FRESH_SEEDS = [5, 6, 7, 8, 9]  # never used before for width-64 victims (the first run used 0 to 4)
+# Never used before for width-64 victims: the first run used 0 to 4, the reliability study (standard victims) 0 to 19.
+FRESH_SEEDS = [20, 21, 22, 23, 24]
 
 
 def train_group(group, m, config, seeds):
