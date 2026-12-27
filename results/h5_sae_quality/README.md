@@ -6,7 +6,8 @@ Width-64 victims, standard and FGSM-trained. `multiplier` is the dictionary size
 mean(FGSM-trained) - mean(standard) of the superposition score, with a 95% bootstrap interval over victims
 (3 SAE seeds averaged per victim). Gates: at most 20% dead features and at least 0.85 variance explained, for both groups.
 
-**Main comparison by the rule fixed in advance: 2x.**
+**Main comparison: 2x.** Rule fixed in advance: the largest dictionary where both groups pass the gates, over all 10 victims per group.
+The intervals treat the groups as independent, as in prereg.md. The victims are in fact paired by seed; pairing them hardly changes the intervals.
 
 | run              |   multiplier |   dead_standard |   dead_fgsm |   var_standard |   var_fgsm | passes_gates   |   score_standard |   score_fgsm |    diff |   ci_low |   ci_high |
 |:-----------------|-------------:|----------------:|------------:|---------------:|-----------:|:---------------|-----------------:|-------------:|--------:|---------:|----------:|

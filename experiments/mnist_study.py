@@ -40,7 +40,7 @@ PREDICTIONS = ["M1", "M2", "M3", "M4", "M5"]
 M4_MARGIN = 0.10
 # These files fix the final test, so they must be committed before it runs.
 FROZEN_FILES = ["prereg_mnist.md", "configs/mnist.yaml", "configs/features.yaml", "experiments/mnist_study.py",
-                "experiments/generality.py", "src"]
+                "experiments/generality.py", "experiments/attack_features.py", "experiments/train_mnist.py", "src"]
 
 
 # --- Setup -----------------------------------------------------------------------------------------------------------
@@ -113,11 +113,11 @@ def sweep(config, victims, unet, judge):
     x, y = x[:200], y[:200]
     target = top_wrong_class(victims[0], x, y)
     rows = []
-    for start in config["sweep"]["start"]:
-        for w in config["sweep"]["w"]:
-            x_adv = diffusion_images(x, target, start, w, victims[0], unet, config["noise_seed"])
-            rows.append({"start": start, "w": w, **attacks.attack_metrics(x_adv, x, y, target, victims[0], judge)})
-            print(rows[-1], flush=True)
+    settings = [(start, w) for grid in config["sweep"] for start in grid["start"] for w in grid["w"]]
+    for start, w in dict.fromkeys(settings):  # each setting once, in order
+        x_adv = diffusion_images(x, target, start, w, victims[0], unet, config["noise_seed"])
+        rows.append({"start": start, "w": w, **attacks.attack_metrics(x_adv, x, y, target, victims[0], judge)})
+        print(rows[-1], flush=True)
     table = pd.DataFrame(rows)
     (RESULTS / "dev").mkdir(parents=True, exist_ok=True)
     table.to_csv(RESULTS / "dev" / "sweep.csv", index=False)
@@ -198,6 +198,8 @@ def study_victim(seed, victim, sae, x, y, unet, judge, codes_train, y_train, eta
     was_active = z_clean[both] > 0
     switched = {name: ((z > 0) != was_active).sum(dim=1).numpy().astype(float) for name, z in
                 [("fgsm", codes["fgsm"][both]), ("diffusion", codes["diffusion"][both]), ("rescaled", z_rescaled)]}
+    for name in images:  # eta matches the RMSE over all images; this is the RMSE on the images M1 uses
+        rows.append({"measure": f"{name} RMSE, both-hit images", "mean": pooled_rmse(images[name][both], x[both])})
     difference = switched["fgsm"] - switched["diffusion"]
     left = switched["rescaled"] - switched["diffusion"]
     add_test(rows, "activation change: fgsm / diffusion", (size["fgsm"] / size["diffusion"])[:, 0].numpy())
@@ -250,7 +252,7 @@ def gate_rows(seed, accuracy, dead, measures):
     return row
 
 
-def test_problems(repo_root=REPO_ROOT):
+def final_test_problems(repo_root=REPO_ROOT):
     """Reasons the final test may not run (list of str, empty if it may)."""
     problems = []
     prereg = Path(repo_root) / "prereg_mnist.md"
@@ -260,6 +262,10 @@ def test_problems(repo_root=REPO_ROOT):
                             text=True)
     if status.returncode != 0 or status.stdout.strip():
         problems.append("uncommitted changes in " + ", ".join(FROZEN_FILES))
+    gates = Path(repo_root) / "results" / "mnist" / "dev" / "gates.csv"
+    passed = {row["victim"] for _, row in pd.read_csv(gates).iterrows() if row["passes"]} if gates.exists() else set()
+    if passed != set(range(5)):
+        problems.append("the quality gates are not met for every victim on dev")
     if (Path(repo_root) / "results" / "mnist" / "test").exists():
         problems.append("results/mnist/test/ exists: the final test runs only once")
     return problems
@@ -304,10 +310,12 @@ def main():
     parser.add_argument("--sweep", action="store_true")
     parser.add_argument("--split", choices=["dev", "test"])
     args = parser.parse_args()
-    if args.split == "test" and test_problems():
-        sys.exit("Refusing to run the final MNIST test: " + "; ".join(test_problems()))
+    if args.split == "test" and final_test_problems():
+        sys.exit("Refusing to run the final MNIST test: " + "; ".join(final_test_problems()))
     config = yaml.safe_load((REPO_ROOT / "configs" / "mnist.yaml").read_text())
     features_config = yaml.safe_load((REPO_ROOT / "configs" / "features.yaml").read_text())
+    if args.split == "test":
+        (RESULTS / "test").mkdir(parents=True)  # from here on the guard refuses a second run, even if this one stops early
     victims, saes, unet, judge = load_models(config)
     if args.sweep:
         sweep(config, victims, unet, judge)

@@ -100,7 +100,8 @@ Width-64 victims, standard and FGSM-trained. `multiplier` is the dictionary size
 mean(FGSM-trained) - mean(standard) of the superposition score, with a 95% bootstrap interval over victims
 ({len(SAE_SEEDS)} SAE seeds averaged per victim). Gates: at most 20% dead features and at least 0.85 variance explained, for both groups.
 
-**Main comparison by the rule fixed in advance: {chosen}.**
+**Main comparison: {chosen}.** Rule fixed in advance: the largest dictionary where both groups pass the gates, over all 10 victims per group.
+The intervals treat the groups as independent, as in prereg.md. The victims are in fact paired by seed; pairing them hardly changes the intervals.
 
 {summary.round(4).to_markdown(index=False)}
 """)

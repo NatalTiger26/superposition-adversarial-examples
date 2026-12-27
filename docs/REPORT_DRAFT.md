@@ -177,7 +177,10 @@ exploratory.
 **The confirmatory run on fresh seeds 20 to 24 repeats it: H5 is supported.** The score fell from 0.081 to 0.062 (−0.019 [−0.021, −0.017]), the
 participation ratio per width again rose (0.073 → 0.100), and robustness on dev images rose from 0.28 to 0.77 against FGSM and from 0.10 to 0.73
 against the diffusion attack (`results/confirmatory/h5/`). *Limits:* there are 5 seeds per group, and the two groups' SAEs differ in quality. On seeds 0 to 4 the standard victims' SAEs have
-38% dead features, above our 20% gate, and the FGSM-trained ones 20% (`results/victims/`). That difference could explain part of the change in the score. The score did not track known superposition in the toy model, so this shows that the *score* falls, not that
+38% dead features, above our 20% gate, and the FGSM-trained ones 20% (`results/victims/`). We checked whether this explains
+the result (exploratory, post hoc, `results/h5_sae_quality/`). With a dictionary twice the layer width, both groups pass our quality gates (12% and 2% dead
+features), and the score still falls by 0.017 [0.015, 0.018] over all 10 victims per group. With 1 times the width the fall is 0.015, and with the original 4 times 0.018. So SAE quality
+explains little of it. The score did not track known superposition in the toy model, so this shows that the *score* falls, not that
 superposition does.
 
 ### 3.5 Human study: do people still see the original digit?

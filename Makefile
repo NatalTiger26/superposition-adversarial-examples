@@ -1,5 +1,5 @@
 # Every target runs on a laptop CPU in minutes. Results go to results/, model files to checkpoints/ (gitignored).
-.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis cnn-features figures robustness manifold preflight reproduce-dev study-items summary toy-measure human-features generality effective-features
+.PHONY: sync test toy sae victims features all reproduce real-features adv-train cnn site study status hooks dev-analysis confirmatory study-analysis cnn-features figures robustness manifold preflight reproduce-dev study-items summary toy-measure human-features generality effective-features h5-quality mnist-train mnist mnist-test
 
 sync:
 	uv sync
@@ -129,3 +129,21 @@ effective-features:
 # Does pr_per_width track known superposition? Toy-model check (no robustness numbers) -> results/toy_measure_check/
 toy-measure:
 	uv run python experiments/toy_measure_check.py
+
+# H5 with SAEs of equal quality (exploratory; needs the victims of `make adv-train` and `make confirmatory`), about 4 min
+h5-quality:
+	uv run python experiments/h5_sae_quality.py
+
+# MNIST study. Needs the four IDX files in data/mnist/ (see README). Training takes about 20 min on a Mac GPU.
+mnist-train:
+	uv run python experiments/train_mnist.py
+
+# Dev part: quality gates and M1 to M5 on dev images, with the frozen settings
+mnist:
+	uv run python experiments/mnist_study.py --split dev
+	uv run python experiments/mnist_figure.py --split dev
+
+# The final test. Refuses to run twice or before prereg_mnist.md is committed.
+mnist-test:
+	uv run python experiments/mnist_study.py --split test
+	uv run python experiments/mnist_figure.py --split test
