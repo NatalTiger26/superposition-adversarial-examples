@@ -17,7 +17,9 @@ def test_activation_shapes_and_split(models):
     # Splitting the network and running the rest gives the victim's own logits.
     for layer, acts in [("h1", h1), ("h2", h2)]:
         assert torch.allclose(run_from_layer(models.V, acts, layer), models.victim(x))
-    assert torch.equal(collect(models.V, models.X[:600], "h2", batch=256), get_activations(models.V, models.X[:600], "h2"))
+    # Batch size can change the last float digits on some platforms (seen on Windows: 3e-6), so not torch.equal.
+    batched = collect(models.V, models.X[:600], "h2", batch=256)
+    assert torch.allclose(batched, get_activations(models.V, models.X[:600], "h2"), atol=1e-5)
 
 
 def test_topk_encoding_is_sparse_and_nonnegative():
