@@ -22,7 +22,7 @@ Each entry: file or function, date, what was AI-written, who reviewed it. "Copie
 | `src/sae.py` | 2026-12-23 | AI-written: `TopKSAE`, `train_sae`, `resample_dead`, `variance_explained`, `feature_frequency`, `dead_fraction`, `spliced_accuracy`, `save_sae`, `load_sae`, `checkpoint_path` | |
 | `src/metrics.py` | 2026-12-23 | AI-written: `gini`, `breadth`, `selectivity`, `top_changed`, `interference`, `causal_recovery`, `sae_fidelity`, `superposition_score`, `participation_ratio`, `bootstrap_ci`, `bootstrap_diff_ci` | |
 | `src/toy.py` | 2026-12-23 | AI-written: toy model of superposition (after Elhage et al. 2022), training, `gram`, `feature_norms`, `feature_dimensionality`, `features_per_dimension`, the interference attack (`attack_feature`, `vulnerability`), `seeds_mean_and_interval` | |
-| `src/victims.py` | 2026-12-23 | AI-written: `make_victim`, `train_victim` (including the adversarial-example hook, which calls the authors' attack), `accuracy`, `victim_name`, `save_victim`, `load_victim` | |
+| `src/victims.py` | 2026-12-23 | AI-written: `make_victim`, `train_victim` (including the adversarial-example hook, which calls `targeted_fgsm` / `targeted_pgd`), `accuracy`, `victim_name`, `save_victim`, `load_victim` | |
 | `src/plotting.py` | 2026-12-23 | AI-written: shared figure style | |
 | `experiments/toy_superposition.py` | 2026-12-23 | AI-written | |
 | `experiments/train_sae.py` | 2026-12-23 | AI-written | |
@@ -30,7 +30,7 @@ Each entry: file or function, date, what was AI-written, who reviewed it. "Copie
 | `experiments/attack_features.py` | 2026-12-23 | AI-written. Calls `targeted_fgsm` / `diffusion_attack` for `--attack fgsm/diffusion` | |
 | `experiments/train_victims.py` | 2026-12-23 | AI-written | |
 | `experiments/victim_superposition.py` | 2026-12-23 | AI-written | |
-| `experiments/adv_train.py` | 2026-12-23 | AI-written training script. The adversarial examples come only from the authors' `targeted_fgsm` / `targeted_pgd` | |
+| `experiments/adv_train.py` | 2026-12-23 | AI-written training script. The adversarial examples come only from `targeted_fgsm` / `targeted_pgd` | |
 | `src/victims.py` CNN additions (`make_cnn`, `train_cnn`), `src/activations.py` CNN additions (`cnn_channel_vectors`, `cnn_run_from_channel_vectors`), `experiments/cnn_victim.py`, `configs/cnn.yaml` | 2026-12-23 | AI-written (stretch S1) | |
 | `site/build.py` | 2026-12-23 | AI-written static feature browser (stretch S2) | |
 | `study/app.py`, `study/README.md`, `study/items.csv` (header only) | 2026-12-23 | AI-written labelling app skeleton (stretch S3) | |
@@ -65,6 +65,7 @@ Each entry: file or function, date, what was AI-written, who reviewed it. "Copie
 | `experiments/h5_sae_quality.py`, `results/h5_sae_quality/` | 2026-12-27 | AI-written and AI-run (post hoc); reviewed by Codex and Antigravity | |
 | Holdout run of 27 Dec (`results/confirmatory/`, `results/h4/confirmatory/`, `results/figures/holdout/`) and the holdout text in the report, README, slides and rehearsal notes | 2026-12-27 | Run once by AI at Ajay's request with the pre-registered scripts; text AI-written for the authors to rewrite | |
 | `results/platform_check/` (Mac vs Linux comparison and its README) | 2026-12-27 | AI-run and AI-written | |
+| `docs/COMPLETE_GUIDE.html` (guide to the whole project for the authors) | 2026-12-27 | AI-written | |
 | `docs/REHEARSAL.md` (reading order, line notes, mock questions), `docs/SUBMISSION_CHECKLIST.md` | 2026-12-27 | AI-written for the authors to prepare with | |
 | `docs/DEV_RESULTS.md` | 2026-12-24 | AI-written summary of the dev results | |
 | `experiments/h5_analysis.py`, `tests/test_h5.py`, `make adv-train` running PGD and H5 | 2026-12-24 | AI-written | |
