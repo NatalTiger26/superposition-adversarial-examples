@@ -16,7 +16,8 @@ The ideas in these answers are the authors' own. AI helped with the wording, as 
 
 - **Sections 3.1, 3.5, 3.6 and 3.7 (Sarthak):** Sarthak says that the content is his own and that he used an LLM to restructure sentences. Claude drafted the facts and the first versions of 3.5 and 3.6, which he then reworded.
   Claude also made the review fixes in PR 10: corrected facts in 3.5, 3.6 and 3.7, and the M1 to M5 table put back into 3.7.
-- **Abstract and sections 1, 2, 3.2, 3.3, 3.4, 4 and 5 (Ajay):** drafted by Claude Code. Whether they were rewritten will be recorded here.
+- **Abstract and sections 1, 2, 3.2, 3.3, 3.4, 4 and 5 (Ajay):** still Claude Code's draft, with facts that Claude Code corrected on 28 and 29 Dec. Ajay has not rewritten them.
+- **Related work:** on 29 Dec Claude Code checked what section 1 says about Gorton and Lewis, Stevinson et al., Bereska et al. and Das et al. against the papers' abstracts only, not the full papers.
 
 ## The notebook's code exercises
 
@@ -89,3 +90,4 @@ Each entry: file or function, date, what was AI-written, who reviewed it. "Copie
 | `src/prereg.py`, `experiments/hypotheses.py`, `experiments/h4_robustness.py`, `experiments/human_study.py`, `experiments/measure_reliability.py`, `configs/measure_reliability.yaml`, holdout mode and per-image H3 in `experiments/attack_features.py`, their tests | 2026-12-24 | AI-written analysis scripts | |
 | Edits of 28 Dec: corrected facts in report sections 1, 2, 3.2 to 3.4, 4, 5 and the abstract; corrected slides 2, 5, 6, 9 and 10 and `docs/PRESENTATION.md`; this file, `CLAUDE.md` rule 1 and `docs/NOTEBOOK_ANSWER_NOTES.md` | 2026-12-28 | AI checked the text against the results files and corrected wrong or missing facts, at Ajay's request | |
 | "Authors and AI use" (last text cell of the notebook, cell 46) | 2026-12-29 | AI-written at Ajay's request, as a short summary of this file | |
+| Edits of 29 Dec: the report's opening note (it replaces the DRAFT note), the sentence on Das et al. (2026) in section 1, the Stevinson et al. reference; slides 1 (DRAFT label removed) and 3 (holdout numbers); checklist, guide and slide plan updated to match | 2026-12-29 | AI-written at Ajay's request and with Ajay's approval of the main wording | |
