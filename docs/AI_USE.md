@@ -1,10 +1,24 @@
 # AI use disclosure
 
-The course allows AI tools for code if their use is disclosed. The authors remain responsible for the correctness of everything submitted and have read and understood all of it.
+The course allows AI tools for code if their use is disclosed. The authors remain responsible for the correctness of everything submitted. They have not yet read all of it: the "Reviewed by" column shows which files an author has read in full, and an empty cell means that no author has confirmed this yet.
 
-## Written by the authors without AI
+## The notebook's written answers
 
-- All written answers in the notebook
+The ideas in these answers are the authors' own. AI helped with the wording, as described below.
+
+- **Cells 11, 18 and 35 (Sarthak):** Sarthak says that the content is his own and that he used an LLM only to restructure sentences. One part of cell 18, "Why the gradient has a plus sign", is by Ajay, who used an AI tool to refine its wording.
+- **Cell 23 (Ajay):** Claude Code asked short questions and showed the code and facts needed, including the victim's and the SVM's predictions for the ten plotted images. Ajay wrote the replies and used an AI tool to refine their wording.
+  Claude Code said which parts were right, explained one concept (what `torch.enable_grad()` does), joined Ajay's sentences in order, corrected spelling and grammar, and added short code labels.
+- **Cells 28 and 45 (Ajay):** made in the same way: Claude Code asked questions and showed the facts, Ajay wrote the replies and used an AI tool to refine their wording. Claude Code said which parts were right, joined the replies in order and added short labels.
+- **Both authors** could use `docs/NOTEBOOK_ANSWER_NOTES.md`, a list of facts and numbers compiled by AI. For cell 23 it also gives short reasons for two of the questions.
+
+## The report
+
+- **Sections 3.1, 3.5, 3.6 and 3.7 (Sarthak):** Sarthak says that the content is his own and that he used an LLM to restructure sentences. Claude drafted the facts and the first versions of 3.5 and 3.6, which he then reworded.
+  Claude also made the review fixes in PR 10: corrected facts in 3.5, 3.6 and 3.7, and the M1 to M5 table put back into 3.7.
+- **Abstract and sections 1, 2, 3.2, 3.3, 3.4, 4 and 5 (Ajay):** drafted by Claude Code. Whether they were rewritten will be recorded here.
+
+## The notebook's code exercises
 
 The notebook's three implementation exercises were first left for the authors. On 24 Dec 2026 Ajay decided that Claude Code should write them, because the course assesses the project as a whole, and the course outline allows AI-written code when it is disclosed. They are listed in the table below.
 
@@ -17,7 +31,7 @@ Each entry: file or function, date, what was AI-written, who reviewed it. "Copie
 | Project docs and plan (`docs/`, `CLAUDE.md`, `prereg.md` draft) | 2026-12-23 | Drafted with Claude | |
 | `src/diffusion.py` | 2026-12-23 | Copied from the notebook (schedule, `time_features`, `forward_noise`, `extract`, `gaussian_like`, `ddim`). AI-written: `ddim_differentiable` and the docstrings | |
 | `src/models.py` | 2026-12-23 | Notebook setup copied (data, split, `mlp`, SVM, eligible/dev/holdout, `get_batch`). AI-written: `find_code_cell`, `read_weights`, `load_network`, `load_data`, `NotebookSetup`, `load_all` | |
-| `src/attacks.py` | 2026-12-23 | The three exercises, `targeted_pgd` and `log_prob_of` have their own row below. AI-written: `random_sign_perturbation` (placeholder, not an attack), `predict_v`, `predict_ref`. Copied from the notebook with networks as arguments: `diffusion_attack`, `defense_init`, `purify`, `evaluate_defense`, `attack_metrics` | |
+| `src/attacks.py` | 2026-12-23 | The three exercises, `targeted_pgd` and `log_prob_of` have their own row below. AI-written: `random_sign_perturbation` (placeholder, not an attack), `predict_v`, `predict_ref`. Copied from the notebook with networks as arguments: `diffusion_attack`, `defense_init`, `purify`, `evaluate_defense`, `attack_metrics` | Ajay |
 | `src/activations.py` | 2026-12-23 | AI-written: `layer_width`, `get_activations`, `run_from_layer`, `collect` | |
 | `src/sae.py` | 2026-12-23 | AI-written: `TopKSAE`, `train_sae`, `resample_dead`, `variance_explained`, `feature_frequency`, `dead_fraction`, `spliced_accuracy`, `save_sae`, `load_sae`, `checkpoint_path` | |
 | `src/metrics.py` | 2026-12-23 | AI-written: `gini`, `breadth`, `selectivity`, `top_changed`, `interference`, `causal_recovery`, `sae_fidelity`, `superposition_score`, `participation_ratio`, `bootstrap_ci`, `bootstrap_diff_ci` | |
@@ -53,7 +67,7 @@ Each entry: file or function, date, what was AI-written, who reviewed it. "Copie
 | `experiments/h5_fresh.py` and its tests (H5 on fresh seeds, guarded) | 2026-12-26 | AI-written | |
 | `docs/PRESENTATION.md` (slide plan, speaker notes, likely questions) | 2026-12-26 | AI-drafted for the authors to rehearse with | |
 | `experiments/robustness_checks.py`, `make robustness` | 2026-12-26 | AI-written | |
-| `docs/REPORT_DRAFT.md` | 2026-12-26 | AI-drafted report text for Ajay to rewrite and own. Section 3.5 (human study) AI-drafted on 26 Dec, then rewritten by Claude (AI) at Sarthak's request on 27 Dec; Sarthak owns it | |
+| `docs/REPORT_DRAFT.md` | 2026-12-26 | First version of the whole report drafted by Claude Code, including 3.5 (26 Dec, rewritten by Claude at Sarthak's request on 27 Dec). Sarthak replaced 3.1, 3.5, 3.6 and 3.7 with reworded versions on 28 to 29 Dec (PR 10). See "The report" above | |
 | `results/study/` (human study results) | 2026-12-26 | Analysis run by AI with `experiments/human_study.py`. The labels are from three human annotators; AI also checked that each file came from the labelling page | |
 | `experiments/report_figures.py`, `make figures`, the H4 secondary analysis and dashed fit in `experiments/h4_robustness.py`, the H1 primary-metric constant in `experiments/hypotheses.py` | 2026-12-26 | AI-written | |
 | `experiments/cnn_attack_features.py`, `tests/test_cnn_features.py`, `make cnn-features` | 2026-12-26 | AI-written (CNN replication of H1-H3 on dev) | |
@@ -73,3 +87,4 @@ Each entry: file or function, date, what was AI-written, who reviewed it. "Copie
 | `docs/REVIEW_CHECKLIST.md`, `docs/PLAN.md` (re-baselined) | 2026-12-24 | AI-written | |
 | `status/build.py`, `status/status.yaml`, `status/index.html` (generated), `tests/test_status.py`, `.github/workflows/checks.yml`, `.githooks/pre-commit` | 2026-12-24 | AI-written status page and CI | |
 | `src/prereg.py`, `experiments/hypotheses.py`, `experiments/h4_robustness.py`, `experiments/human_study.py`, `experiments/measure_reliability.py`, `configs/measure_reliability.yaml`, holdout mode and per-image H3 in `experiments/attack_features.py`, their tests | 2026-12-24 | AI-written analysis scripts | |
+| Edits of 28 Dec: corrected facts in report sections 1, 2, 3.2 to 3.4, 4, 5 and the abstract; corrected slides 2, 5, 6, 9 and 10 and `docs/PRESENTATION.md`; this file, `CLAUDE.md` rule 1 and `docs/NOTEBOOK_ANSWER_NOTES.md` | 2026-12-28 | AI checked the text against the results files and corrected wrong or missing facts, at Ajay's request | |

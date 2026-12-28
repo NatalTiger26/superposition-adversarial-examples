@@ -12,7 +12,7 @@ We compare two targeted attacks on a small digit classifier: FGSM, which adds a 
 classifier's gradient. Both change the pixels by the same amount. A sparse autoencoder shows which internal features each attack changes. On 240 holdout images, tested once after the
 hypotheses were fixed, FGSM switches 1.2 more features than the diffusion attack, and resetting the 2 most-changed features undoes 71% of FGSM and 91% of diffusion attacks, against 24% and
 38% for random active features. Exploratory checks suggest that both attacks act through a few, mostly shared features. That holds on 5 MNIST networks too, but there FGSM switches fewer
-features, so the first result is not general. Adversarial training lowers our superposition score. We cannot say whether the attacks exploit superposition: our two measures
+features, so the first result is not general. (MNIST was tested on development images only; its final test was not run.) Adversarial training lowers our superposition score. We cannot say whether the attacks exploit superposition: our two measures
 of it disagree, and neither tracks known superposition in a toy model.
 
 ## 1. Question
@@ -42,7 +42,8 @@ We add a comparison between a pixel-gradient attack and a diffusion-guided attac
 
 The hypotheses, metrics, tests and decision rules were written in `prereg.md` before any holdout result was seen. The
 notebook's holdout cells were executed once by accident before that file was final; the output was reported deleted
-unread, and `prereg.md` discloses it.
+unread, and `prereg.md` discloses it. After the file was final, the notebook's holdout cells were also run on purpose, on 27 and 28 December, with the
+frozen settings and the same numbers both times. The hypothesis tests themselves ran once.
 
 ## 2. Method
 
@@ -54,7 +55,8 @@ Of 440 eligible test images, 200 form the **dev batch** (every choice was made o
 **Attacks** (notebook Tasks 2 to 4). Diffusion attack: noise to t = 15, then 15 DDIM steps (one per time index) with the victim-guided
 noise prediction ε − w·b_t·∇ log p(target | x̂₀), w = 8. FGSM: eta = 0.28, chosen so its RMSE matches the diffusion
 attack's (0.238 vs 0.237). Both target the victim's top wrong class. Settings were chosen on dev
-(`docs/FROZEN_SETTINGS.md`): the highest joint success among settings keeping label preservation ≥ 0.75.
+(`docs/FROZEN_SETTINGS.md`): for the diffusion attack, the highest joint success among settings keeping label preservation ≥ 0.75, a cutoff we chose ourselves.
+FGSM's eta was chosen only to match the RMSE; its label preservation is 0.73, below that cutoff.
 
 | Attack (dev) | RMSE | targeted success | joint success (victim fooled, SVM still sees original) |
 |---|---|---|---|
@@ -74,7 +76,8 @@ attacked ones (diffusion / FGSM), above our 0.85 bar. For each image, dz = z(att
 selectivity and interference (largest cosine with a top target-selective feature) of the top-changed features
 that went up. Cause: the fraction of attacks undone when the top-2 changed features are reset to their clean
 values, minus the same with 2 random active features. All intervals are 95% percentile bootstrap (1,000, seed 0);
-H1 to H3 compare the two attacks on the images both hit (paired).
+H1 and H2 compare the two attacks on the images both hit (paired). H3 uses each attack's own hits (holdout: 189 for FGSM, 193 for diffusion); only its
+FGSM − diffusion difference is paired.
 
 **Victims with controlled superposition (H4, H5).** 30 retrained MLPs: h2 width 32 to 512 and an L1 penalty
 variant at width 64, 5 seeds each. Superposition score: mean squared cosine between the decoder directions of
@@ -137,7 +140,7 @@ supported in every case. H2 stayed small: the selectivity difference averaged �
 second is in the predicted direction, but it was supported in only 7 of 30 cases. The FGSM effect for H3 in the main run (+0.58) is at the top of the range over SAE
 seeds; +0.49 is more typical. Three further checks change how we read these results:
 
-- **H1 reflects a larger push.** At equal pixel change FGSM moves the hidden activation 27% further than the diffusion attack.
+- **H1 reflects a larger push.** At equal pixel change FGSM moves the hidden activation 27% further than the diffusion attack on the main victim, and 32% further on the 10 others.
   When FGSM's change is rescaled to the same length, the H1 difference disappears (−0.10 over 20 SAEs, +0.02 over 10 victims). A
   regression that controls for the size of the change leaves a small difference (+0.09 and +0.21 [0.14, 0.28]). PGD
   behaves like FGSM. So FGSM is not shown to be a broader *kind* of attack.
@@ -155,7 +158,8 @@ values undo 31% and 55% on the same image, but 20% and 29% on another image with
 
 **CNN replication (dev, exploratory).** On a small CNN with a convolutional SAE the same pattern holds: FGSM
 changes more (position, feature) values (+6.6 switched [5.1, 8.0]), H2 is inconclusive, and resetting the top 2
-of 2,048 values beats 2 random ones for both attacks (`results/cnn/attack_features/`).
+of 2,048 values beats 2 random ones for both attacks, but by much less than on the MLP: +0.10 [0.06, 0.15] for FGSM and +0.16 [0.10, 0.21] for diffusion,
+against +0.58 and +0.60 (`results/cnn/attack_features/`).
 
 ### 3.3 H4: superposition and relative robustness
 
@@ -170,7 +174,7 @@ on superposition.
 | SAE superposition score (secondary) | all 30 | +4.44 [1.39, 6.04] | **no, opposite** |
 
 By the written rule the primary slope counts as supported, but **we do not conclude that superposition matters here**, because the two
-measures give opposite answers on the same victims. The 5 L1 victims explain why. They are the only victims more robust to the diffusion
+measures give opposite answers on the same victims. The 5 L1 victims are the likely reason: on dev, the slope on the score changes sign without them (see below; we did not compute this on the holdout). They are the only victims more robust to the diffusion
 attack (0.43) than to FGSM (0.35), and they have the lowest superposition score (0.038) but one of the highest participation ratios per width
 (0.126). Among the standard victims both measures mostly follow the width: the participation ratio per width falls from 0.147 to 0.010 between
 width 32 and width 512, so that slope cannot separate superposition from width (`results/h4/confirmatory/`).
@@ -192,7 +196,7 @@ exploratory.
 **The confirmatory run on fresh seeds 20 to 24 repeats it: H5 is supported.** The score fell from 0.081 to 0.062 (−0.019 [−0.021, −0.017]), the
 participation ratio per width again rose (0.073 → 0.100), and robustness on dev images rose from 0.28 to 0.77 against FGSM and from 0.10 to 0.73
 against the diffusion attack (`results/confirmatory/h5/`). *Limits:* there are 5 seeds per group, and the two groups' SAEs differ in quality. On seeds 0 to 4 the standard victims' SAEs have
-38% dead features, above our 20% gate, and the FGSM-trained ones 20% (`results/victims/`). We checked whether this explains
+38% dead features, above our 20% gate, and the FGSM-trained ones 20% (`results/victims/`). SAEs of this size on the confirmatory seeds 20 to 24 fail it too: 37% and 21% (mean of 3 SAE seeds per victim). We checked whether this explains
 the result (exploratory, post hoc, `results/h5_sae_quality/`). With a dictionary twice the layer width, both groups pass our quality gates (12% and 2% dead
 features), and the score still falls by 0.017 [0.015, 0.018] over all 10 victims per group. With 1 times the width the fall is 0.015, and with the original 4 times 0.018. So
 the result does not depend on SAEs that fail the gates. The score did not track known superposition in the toy model, so this shows that the *score* falls, not that
@@ -401,7 +405,7 @@ The results should nevertheless be interpreted cautiously because the final MNIS
 
 **Do natural adversarial examples work differently inside the network?** Mostly not. On the 8 × 8 digits, the holdout confirms that FGSM switches
 more features at the same pixel change (H1) and that both attacks are concentrated in a few features (H3). We could not detect a difference in the kind of
-features they push (H2). The exploratory checks suggest why: FGSM moves the hidden layer about 27% further at the same pixel change, and
+features they push (H2). The exploratory checks suggest why: FGSM moves the hidden layer 27% (main victim) to 32% (10 others) further at the same pixel change, and
 at equal hidden change most or all of the H1 difference disappears. The two attacks also share most of their top features, largely because the same digit
 is turned into the same target. We did not test these two explanations on the holdout.
 
@@ -411,7 +415,7 @@ simplest reading is that both attacks act through a few, largely shared features
 but does not explain the reversal alone (Section 3.7).
 
 **Do they exploit superposition?** We cannot say. Our two measures of superposition disagree about H4 on the same victims, and neither tracks
-superposition where it is known. Adversarial training lowers the SAE score reliably (H5) and transfers to an attack that was never trained on, but it raises
+superposition where it is known. Adversarial training lowers the SAE score in both of our runs (H5) and transfers to an attack that was never trained on, but it raises
 the other measure.
 
 **Are they adversarial at all?** Not always. People often did not see the original digit in the attacked images (Section 3.5), and some
@@ -454,7 +458,7 @@ listed in `prereg.md`, with dates).
 committed one on the same Mac. On a Linux computer retrained SAEs differ and H2 decisions change (`results/platform_check/`). The command does not rerun the
 measure reliability studies, the toy measure check or the human-study analyses, which have their own scripts, or the MNIST study (`make mnist-train mnist guidance`, about 35 minutes on a Mac with its GPU, needs the MNIST files). `make confirmatory` runs the holdout analysis. All AI-written code and text
 is listed in `docs/AI_USE.md`, including the notebook's three implementation exercises, written by Claude Code at
-the authors' request; the notebook's written answers are the authors' own.
+the authors' request; the ideas in the notebook's written answers are the authors' own, and `docs/AI_USE.md` says where AI helped with their wording.
 
 ## References
 

@@ -79,7 +79,7 @@ dl{margin:0}dt{font-weight:600;margin-top:14px}dd{margin:2px 0 0}
 <b>Start here</b>
 <a href="#short">The short version</a>
 <a href="#remaining">What is left to do</a>
-<a href="#blind">Sarthak: read this first</a>
+<a href="#blind">The 24 blind labels</a>
 <b>Understand it</b>
 <a href="#assignment">The assignment</a>
 <a href="#attacks">The two attacks</a>
@@ -117,7 +117,7 @@ dl{margin:0}dt{font-weight:600;margin-top:14px}dd{margin:2px 0 0}
 <section id="short">
 <h1>Do natural adversarial examples exploit superposition?</h1>
 <p class="lead">The complete guide to our AI5109 project, for Ajay and Sarthak: what we did, why, what we found, and what is left before the deadline on Tuesday 29 December 2026.</p>
-<p>Written on 27 December 2026 by Claude Code from the files in the repo. You need no background beyond the course. Read this section and "What is left to do" now; the rest can be read in order or looked up.</p>
+<p>Written on 27 December 2026 and updated on 28 and 29 December by Claude Code from the files in the repo. You need no background beyond the course. Read this section and "What is left to do" now; the rest can be read in order or looked up.</p>
 
 <h3>The project in one minute</h3>
 <p>A classifier can be fooled by changing an image slightly. The course notebook gives us two ways to do that to a small digit classifier. <b>FGSM</b> adds a noise-like pattern to the pixels. The <b>diffusion attack</b> redraws the digit with a diffusion model that is steered towards the wrong answer, so the result looks more natural.</p>
@@ -137,27 +137,27 @@ dl{margin:0}dt{font-weight:600;margin-top:14px}dd{margin:2px 0 0}
 
 <h3>Where things stand</h3>
 <ul>
-<li><b>Done:</b> all code, all experiments, the one-time holdout run, the draft report, the draft slides, and the preparation notes.</li>
-<li><b>Not done:</b> everything that has to come from the two of you. That is Sarthak's 24 labels, the notebook answers, the final notebook run, reading the code, and rewriting the report in your own words.</li>
+<li><b>Done:</b> all code, all experiments, the one-time holdout run, Sarthak's 24 blind labels, the full notebook run with saved outputs, the draft report, the draft slides, and the preparation notes.</li>
+<li><b>Not done:</b> everything that has to come from the two of you. That is the notebook answers, reading the code, and rewriting the report in your own words.</li>
 </ul>
 </section>
 
 <section id="remaining">
 <h2>What is left to do</h2>
 <p>Do these roughly in order. The ticks are saved in this browser only, so you each have your own list.</p>
-<div class="box warn"><strong>The order that matters</strong><p>Sarthak's 24 labels come first. The final notebook run and notebook answer 45 wait for them.</p></div>
+<div class="box warn"><strong>Done on 28 December</strong><p>Sarthak's 24 blind labels are in cell 42, and the notebook was run from top to bottom and saved with its outputs. Pasting written answers does not need a new run; changing a code cell does.</p></div>
+<div class="box warn"><strong>Done on 29 December</strong><p>All six written answers are in the notebook. Sarthak's report sections (3.1, 3.5, 3.6 and 3.7) are merged (pull request 10).</p></div>
 
-<div class="box plain"><strong>Finding a notebook cell by number</strong><p>Jupyter does not show these numbers. We count every cell, text and code, starting at 0. Landmarks: cell 11 is the first "Your answer". Cell 39 starts with <code>xh,yh,th=get_batch(holdout_idx)</code>. Cell 41 starts with <code>audit_ids=</code> and draws the 24 images. Cell 42 holds <code>human_labels = []</code>. Cell 44 starts with "Only after the blind audit". Cell 45 is "Write a short discussion".</p></div>
+<div class="box plain"><strong>Finding a notebook cell by number</strong><p>Jupyter does not show these numbers. We count every cell, text and code, starting at 0. Landmarks: cell 11 is the first "Your answer". Cell 39 starts with <code>xh,yh,th=get_batch(holdout_idx)</code>. Cell 41 starts with <code>audit_ids=</code> and draws the 24 images. Cell 42 holds <code>human_labels = [...]</code>. Cell 44 starts with "Only after the blind audit". Cell 45 is "Write a short discussion".</p></div>
 
 <h3>Sarthak</h3>
-<div class="task"><input type="checkbox" id="t1"><label for="t1">Label the 24 images (about 10 minutes)</label><div>The images are ready, so nothing has to be run. On <code>main</code>, open <code>notebook/project_notebook.ipynb</code> and look at cell 41, which shows 24 images numbered 0 to 23. In cell 42, write the digit you see for each, in order, in <code>human_labels = [...]</code>, using <code>-1</code> if you cannot tell. Do not run or open cell 44 or the holdout files before this. Send Ajay the list.</div></div>
+
 <div class="task"><input type="checkbox" id="t2"><label for="t2">Run the project on your Windows computer</label><div>Clone the repo, then run <code>uv sync</code> and <code>uv run pytest -q</code>. Some tests are skipped when trained models are missing. That is normal; a failure is not.</div></div>
 <div class="task"><input type="checkbox" id="t3"><label for="t3">Read report section 3.5 (the human study) once more</label><div>The rewrite is merged (pull request 7). Claude wrote it at Sarthak's request, and <code>docs/AI_USE.md</code> says so. Sarthak must be able to defend every sentence.</div></div>
 <div class="task"><input type="checkbox" id="t4"><label for="t4">Say whether your email may stay in the public commit history</label><div>Your personal email address is in the repo's commit history. Once the repo is public, anyone can see it. Tell Ajay before 29 December.</div></div>
 
 <h3>Ajay</h3>
-<div class="task"><input type="checkbox" id="t5"><label for="t5">Write the notebook answers</label><div>Cells 11, 18, 23, 28 and 35 can be written now. Cell 45 needs the holdout tables and Sarthak's labels. The facts for each are in <code>docs/NOTEBOOK_ANSWER_NOTES.md</code>. The notebook expects your own words.</div></div>
-<div class="task"><input type="checkbox" id="t6"><label for="t6">After the labels: run the notebook top to bottom and save it with its outputs</label><div>Put Sarthak's labels into cell 42 first. Do not change any setting. Cells 0 to 41 already have saved outputs, but cells 42 and 44 need a full run from the top.</div></div>
+
 <div class="task"><input type="checkbox" id="t7"><label for="t7">Put the notebook's holdout numbers on slide 3</label><div>They are ready: see the holdout tables under <a href="#notebook">Notebook results</a>. Slide 3 currently shows dev numbers.</div></div>
 <div class="task"><input type="checkbox" id="t8"><label for="t8">Share the slide deck with Sarthak</label><div>The deck is private to Ajay's Claude account, so Sarthak cannot open it yet. Share it with Sarthak, or export it.</div></div>
 <div class="task"><input type="checkbox" id="t9"><label for="t9">Start from the newest <code>main</code></label><div>Everything up to 27 December is merged there. Run <code>git switch main</code> and <code>git pull</code> before you change anything, and work on a new branch.</div></div>
@@ -165,8 +165,8 @@ dl{margin:0}dt{font-weight:600;margin-top:14px}dd{margin:2px 0 0}
 
 <h3>Both</h3>
 <div class="task"><input type="checkbox" id="t11"><label for="t11">Read and understand the code</label><div>Start with <a href="#lines">Key code, line by line</a>, then <a href="#code">The code, file by file</a>. You will be asked about it, including the parts the other person knows better.</div></div>
-<div class="task"><input type="checkbox" id="t12"><label for="t12">Fill in "Reviewed by" in <code>docs/AI_USE.md</code></label><div>Only for files you have really read. That file and the README already say that you have read and understood everything, so this must be true when you submit.</div></div>
-<div class="task"><input type="checkbox" id="t13"><label for="t13">Rewrite the report in your own words</label><div>Then remove its DRAFT note. While doing so, open each cited paper and check that it says what the report claims. Our reviews checked the numbers, not the papers.</div></div>
+<div class="task"><input type="checkbox" id="t12"><label for="t12">Fill in "Reviewed by" in <code>docs/AI_USE.md</code></label><div>Only for files you have really read. That file now says openly that not everything has been read yet.</div></div>
+<div class="task"><input type="checkbox" id="t13"><label for="t13">Finish Ajay's report sections</label><div>Rewrite them, or disclose them as AI-drafted. Then replace the DRAFT note. While doing so, open each cited paper and check that it says what the report claims. Our reviews checked the numbers, not the papers.</div></div>
 <div class="task"><input type="checkbox" id="t14"><label for="t14">Rehearse the talk, under 10 minutes</label><div>See <a href="#talk">The presentation</a> and <a href="#questions">Likely questions</a>.</div></div>
 <div class="task"><input type="checkbox" id="t15"><label for="t15">Tell the annotators that the repo will be public</label><div>The study files hold no names, but they should know.</div></div>
 
@@ -180,16 +180,15 @@ uv run python status/build.py --check</code></pre></div></div>
 </section>
 
 <section id="blind">
-<h2>Sarthak: read this first</h2>
-<div class="box stop"><strong>Until your 24 labels are done, do not open:</strong>
-<ul>
-<li>notebook cell 44</li>
-<li>the folder <code>results/confirmatory/</code></li>
-<li><code>results/figures/holdout/fig1_examples.png</code></li>
-<li>the "Files changed" tab of pull request 6 on GitHub</li>
-</ul></div>
-<p>The labels are a blind test: we want to know what a person sees who does not know the right answer. Those places show holdout images together with their labels or predictions.</p>
-<p><b>This guide is safe to read.</b> It shows holdout results only as totals and charts. The example images in it are dev or MNIST images, never holdout images.</p>
+<h2>The 24 blind labels: done</h2>
+<p>The notebook asks a person to read 24 attacked holdout images without knowing the right answers. Sarthak did this, and the labels are in cell 42.</p>
+<div class="scroll"><table>
+<tr><th>On the same 24 diffusion attacks</th><th class="n">Sarthak</th><th class="n">SVM</th></tr>
+<tr><td>Original digit still seen</td><td class="n">58.3% (14)</td><td class="n">79.2% (19)</td></tr>
+<tr><td>Joint success</td><td class="n">37.5% (9)</td><td class="n">50.0% (12)</td></tr>
+</table></div>
+<p>Sarthak could not tell the digit for 6 images (25%). The notebook counts those as "not seen". This is one person and 24 images, so the numbers are rough. They point the same way as the larger <a href="#human">human study</a>: the SVM is a generous judge.</p>
+<p>The holdout files no longer have to stay closed.</p>
 </section>
 
 <section id="assignment">
@@ -204,7 +203,7 @@ uv run python status/build.py --check</code></pre></div></div>
 <tr><td>3. Diffusion attack</td><td>Write <code>attack_predictor</code></td><td>Code done. Answer (23) open</td></tr>
 <tr><td>4. Choose attack settings</td><td>Try several settings on the dev images</td><td>Settings chosen. Answer (28) open</td></tr>
 <tr><td>5. Defense</td><td>Write <code>defense_predictor</code>, choose its settings</td><td>Code done. Answer (35) open</td></tr>
-<tr><td>6. Final test</td><td>Run once on the holdout, label 24 images, discuss</td><td>Cells 39 to 41 run. Labels (42), examples (44) and discussion (45) open</td></tr>
+<tr><td>6. Final test</td><td>Run once on the holdout, label 24 images, discuss</td><td>Run and labelled. Discussion (45) open</td></tr>
 </table></div>
 <h3>What we added</h3>
 <p>The superposition question and everything after it: the toy model, the SAEs, five hypotheses, retrained classifiers, a human study and an MNIST version. We proposed this by email on 21 December, and Prof. Hassani replied on 25 December: "Looks good to me".</p>
@@ -496,7 +495,7 @@ uv run python status/build.py --check</code></pre></div></div>
 <tr><td>Superposition score (primary)</td><td>0.081</td><td>0.062</td><td>−0.019 [−0.021, −0.017] <span class="tag ok">Supported</span></td></tr>
 <tr><td>Participation ratio per width</td><td>0.073</td><td>0.100</td><td>+0.026 [0.023, 0.030], the other way</td></tr>
 <tr><td>Robustness to FGSM (dev)</td><td>0.28</td><td>0.77</td><td>+0.49</td></tr>
-<tr><td>Robustness to the diffusion attack (dev)</td><td>0.10</td><td>0.73</td><td>+0.63</td></tr>
+<tr><td>Robustness to the diffusion attack (dev)</td><td>0.10</td><td>0.73</td><td>+0.62</td></tr>
 </table></div>
 <ul>
 <li><b>The score falls</b>, as predicted. We say "the score falls", not "superposition falls", because the score is not validated.</li>
@@ -616,6 +615,8 @@ uv run python status/build.py --check</code></pre></div></div>
 <tr><td>27 Dec, 15:13</td><td>20 more SAEs and 10 more victims finished. Predictions on GitHub (pull request 5). <b>Then the holdout run, once.</b></td></tr>
 <tr><td>27 Dec, 16:11 to 17:02</td><td>H5 check and MNIST study. Final MNIST test stopped by our quality limit. Reviewed by Codex and Antigravity. Merged as pull request 6.</td></tr>
 <tr><td>27 Dec, evening</td><td>Why H1 reverses on MNIST. Report abstract. This guide.</td></tr>
+<tr><td>28 Dec</td><td>Sarthak's 24 blind labels entered. Full notebook run saved with outputs.</td></tr>
+<tr><td>29 Dec</td><td>Sarthak's report sections merged. All six written answers in the notebook.</td></tr>
 <tr><td><b>29 Dec</b></td><td><b>Submission</b>, followed by the 10-minute talk.</td></tr>
 </table></div>
 </section>
@@ -642,7 +643,8 @@ uv run python status/build.py --check</code></pre></div></div>
 <p>The course allows AI-written code if it is disclosed. <b>Almost all code and draft text in this project was written by Claude Code</b>, including the three notebook functions. You are responsible for all of it and must be able to explain it.</p>
 <div class="scroll"><table>
 <tr><th>Who</th><th>What</th></tr>
-<tr><td>Ajay and Sarthak</td><td>The project's direction and decisions, the notebook's written answers (still open), the 24 labels (still open), the final report text (still open)</td></tr>
+<tr><td>Ajay and Sarthak</td><td>The project's direction and decisions, the notebook's written answers (AI helped with the wording), Sarthak's report sections (AI helped with the wording)</td></tr>
+<tr><td>Sarthak</td><td>The 24 blind labels in the notebook</td></tr>
 <tr><td>Three annotators</td><td>The labels in the human study</td></tr>
 <tr><td>The course</td><td>The notebook, its trained networks and helper code, and the U-Net that we adapted for MNIST</td></tr>
 <tr><td>Claude Code</td><td>The code, tests, experiments, figures, draft report, draft slides, notes and this guide. Ajay also asked it to make some of the final choices in the predictions file</td></tr>
@@ -782,7 +784,7 @@ make status             # rebuild the status page</code></pre>
 <tr><th>Slide</th><th>Topic</th><th>Main message</th><th>Who</th></tr>
 <tr><td>1</td><td>Title and question</td><td>Two attacks fool the same network. Do they work the same way inside?</td><td>Ajay</td></tr>
 <tr><td>2</td><td>The two attacks</td><td>One step on pixels, or a steered redraw, at the same pixel change</td><td>Ajay</td></tr>
-<tr><td>3</td><td>Notebook results</td><td>How settings were chosen; the simple defense wins. <b>Needs your holdout numbers</b></td><td>Sarthak</td></tr>
+<tr><td>3</td><td>Notebook results</td><td>How settings were chosen; the simple defense wins. <b>Add the holdout numbers</b></td><td>Sarthak</td></tr>
 <tr><td>4</td><td>Toy model</td><td>Superposition can create a weakness, 24 times more</td><td>Sarthak</td></tr>
 <tr><td>5</td><td>Looking inside</td><td>What the SAE does and why we trust it at h2</td><td>Ajay</td></tr>
 <tr><td>6</td><td>H1 to H3</td><td>H1 and H3 supported, H2 inconclusive</td><td>Ajay</td></tr>
@@ -824,7 +826,7 @@ make status             # rebuild the status page</code></pre>
 <h3>Method</h3>
 <details><summary>What is a bootstrap interval, and why use it?</summary><p>We redraw the images 1,000 times and see how much the average moves. It needs no assumption about the shape of the data.</p></details>
 <details><summary>Why paired differences?</summary><p>Some images are easier to attack. Comparing both attacks on the same image removes that.</p></details>
-<details><summary>How often did you use the holdout?</summary><p>The analysis ran once, on 27 December. Before that, the notebook's holdout cells were run once by accident, and the output was reported deleted unread. We disclose that.</p></details>
+<details><summary>How often did you use the holdout?</summary><p>The analysis of our hypotheses ran once, on 27 December. The notebook's own holdout cells were run on 27 and 28 December with the same frozen settings and gave the same numbers. Before all that, the notebook's holdout cells were run once by accident, and the output was reported deleted unread. We disclose that.</p></details>
 <details><summary>What did you see before writing the predictions?</summary><p>All dev results. <code>prereg.md</code> lists them with dates. The holdout results were new.</p></details>
 <h3>Human study and AI</h3>
 <details><summary>Only three annotators?</summary><p>Yes. The intervals cover the choice of images, not of people. We say so.</p></details>
