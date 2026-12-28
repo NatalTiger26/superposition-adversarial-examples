@@ -235,7 +235,7 @@ Each value is the share of answers, with a 95% bootstrap interval over images (`
 attacks that had already passed the SVM, so these rates do not describe all attacks. The intervals resample images,
 not annotators, so they do not show how a different set of people might answer. Two of the files we first received
 had not been made by the labelling page. We set them aside before any analysis, and those two annotators then labelled
-the images again on the page.
+the images on the page.
 
 ### 3.6 Defense (notebook Task 5)
 
