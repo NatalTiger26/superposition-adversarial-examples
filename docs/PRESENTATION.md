@@ -8,7 +8,7 @@
 
 A draft deck built from this plan (11 slides: H4 and H5 split, holdout numbers, a MNIST slide, speaker notes; plus backup slides on H3 in detail and on the
 superposition measures) is in Ajay's
-Claude account, private: https://claude.ai/artifact/VX6fbTnCbExE9KEFuKqCms. AI-drafted, disclosed in `docs/AI_USE.md`.
+Claude account: https://claude.ai/artifact/VX6fbTnCbExE9KEFuKqCms. A PDF copy of 29 Dec is in [`SLIDES.pdf`](SLIDES.pdf). AI-drafted, disclosed in `docs/AI_USE.md`.
 The numbers below differ from the deck's: 7b is deck slide 8, 8 is deck slides 9 (H4) and 10 (H5), and 9 is deck slide 11.
 
 | # | Slide | Show | Say (one or two sentences) | Who |

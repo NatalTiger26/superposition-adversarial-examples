@@ -60,7 +60,7 @@ Each entry: file or function, date, what was AI-written, who reviewed it. "Copie
 | Reliability replication: `configs/measure_reliability_replicate.yaml`, `results/measure_reliability_replicate/`, the seed-pair change in `measure_reliability.summarise` | 2026-12-26 | AI-written and AI-run | |
 | `experiments/toy_measure_check.py`, `tests/test_toy_measure_check.py`, `results/toy_measure_check/` | 2026-12-26 | AI-written | |
 | `experiments/results_summary.py`, `tests/test_results_summary.py`, `make summary` | 2026-12-26 | AI-written | |
-| Draft slide deck (Claude artifact, linked from `docs/PRESENTATION.md`) | 2026-12-26 | AI-drafted | |
+| Slide deck (Claude artifact, linked from `docs/PRESENTATION.md`) and its PDF copy `docs/SLIDES.pdf` | 2026-12-26 to 2026-12-29 | AI-drafted. PDF made by AI | |
 | `study/INVITE.md` (annotator invitation draft), `make reproduce-dev` and `make study-items` | 2026-12-26 | AI-written | |
 | `experiments/preflight.py`, `tests/test_preflight.py`, `make preflight` | 2026-12-26 | AI-written | |
 | `experiments/manifold_check.py`, `tests/test_manifold.py`, `make manifold` | 2026-12-26 | AI-written | |

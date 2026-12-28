@@ -65,7 +65,7 @@ How to read these (the checks below are on dev images and exploratory, [`results
 - **Toy model.** Sparser features mean more superposition and 24 times more interference vulnerability (ρ = 0.98).
 
 Summary figures: [`results/figures/holdout/`](results/figures/holdout/) and [`results/figures/dev/`](results/figures/dev/). Report draft:
-[`docs/REPORT_DRAFT.md`](docs/REPORT_DRAFT.md). Presentation plan and likely questions:
+[`docs/REPORT_DRAFT.md`](docs/REPORT_DRAFT.md). Slides: [`docs/SLIDES.pdf`](docs/SLIDES.pdf). Presentation plan and likely questions:
 [`docs/PRESENTATION.md`](docs/PRESENTATION.md).
 
 ## Repository layout
