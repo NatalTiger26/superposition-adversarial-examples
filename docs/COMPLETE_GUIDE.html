@@ -117,7 +117,7 @@ dl{margin:0}dt{font-weight:600;margin-top:14px}dd{margin:2px 0 0}
 <section id="short">
 <h1>Do natural adversarial examples exploit superposition?</h1>
 <p class="lead">The complete guide to our AI5109 project, for Ajay and Sarthak: what we did, why, what we found, and what is left before the deadline on Tuesday 29 December 2026.</p>
-<p>Written on 27 December 2026 and updated on 28 December by Claude Code from the files in the repo. You need no background beyond the course. Read this section and "What is left to do" now; the rest can be read in order or looked up.</p>
+<p>Written on 27 December 2026 and updated on 28 and 29 December by Claude Code from the files in the repo. You need no background beyond the course. Read this section and "What is left to do" now; the rest can be read in order or looked up.</p>
 
 <h3>The project in one minute</h3>
 <p>A classifier can be fooled by changing an image slightly. The course notebook gives us two ways to do that to a small digit classifier. <b>FGSM</b> adds a noise-like pattern to the pixels. The <b>diffusion attack</b> redraws the digit with a diffusion model that is steered towards the wrong answer, so the result looks more natural.</p>
@@ -146,6 +146,7 @@ dl{margin:0}dt{font-weight:600;margin-top:14px}dd{margin:2px 0 0}
 <h2>What is left to do</h2>
 <p>Do these roughly in order. The ticks are saved in this browser only, so you each have your own list.</p>
 <div class="box warn"><strong>Done on 28 December</strong><p>Sarthak's 24 blind labels are in cell 42, and the notebook was run from top to bottom and saved with its outputs. Pasting written answers does not need a new run; changing a code cell does.</p></div>
+<div class="box warn"><strong>Done on 29 December</strong><p>All six written answers are in the notebook. Sarthak's report sections (3.1, 3.5, 3.6 and 3.7) are merged (pull request 10).</p></div>
 
 <div class="box plain"><strong>Finding a notebook cell by number</strong><p>Jupyter does not show these numbers. We count every cell, text and code, starting at 0. Landmarks: cell 11 is the first "Your answer". Cell 39 starts with <code>xh,yh,th=get_batch(holdout_idx)</code>. Cell 41 starts with <code>audit_ids=</code> and draws the 24 images. Cell 42 holds <code>human_labels = [...]</code>. Cell 44 starts with "Only after the blind audit". Cell 45 is "Write a short discussion".</p></div>
 
@@ -156,7 +157,6 @@ dl{margin:0}dt{font-weight:600;margin-top:14px}dd{margin:2px 0 0}
 <div class="task"><input type="checkbox" id="t4"><label for="t4">Say whether your email may stay in the public commit history</label><div>Your personal email address is in the repo's commit history. Once the repo is public, anyone can see it. Tell Ajay before 29 December.</div></div>
 
 <h3>Ajay</h3>
-<div class="task"><input type="checkbox" id="t5"><label for="t5">Write the notebook answers</label><div>All six can be written now: Ajay writes 23, 28 and 45, and Sarthak writes 11, 18 and 35. The facts for each are in <code>docs/NOTEBOOK_ANSWER_NOTES.md</code>. The notebook expects your own words.</div></div>
 
 <div class="task"><input type="checkbox" id="t7"><label for="t7">Put the notebook's holdout numbers on slide 3</label><div>They are ready: see the holdout tables under <a href="#notebook">Notebook results</a>. Slide 3 currently shows dev numbers.</div></div>
 <div class="task"><input type="checkbox" id="t8"><label for="t8">Share the slide deck with Sarthak</label><div>The deck is private to Ajay's Claude account, so Sarthak cannot open it yet. Share it with Sarthak, or export it.</div></div>
@@ -165,8 +165,8 @@ dl{margin:0}dt{font-weight:600;margin-top:14px}dd{margin:2px 0 0}
 
 <h3>Both</h3>
 <div class="task"><input type="checkbox" id="t11"><label for="t11">Read and understand the code</label><div>Start with <a href="#lines">Key code, line by line</a>, then <a href="#code">The code, file by file</a>. You will be asked about it, including the parts the other person knows better.</div></div>
-<div class="task"><input type="checkbox" id="t12"><label for="t12">Fill in "Reviewed by" in <code>docs/AI_USE.md</code></label><div>Only for files you have really read. That file and the README already say that you have read and understood everything, so this must be true when you submit.</div></div>
-<div class="task"><input type="checkbox" id="t13"><label for="t13">Rewrite the report in your own words</label><div>Then remove its DRAFT note. While doing so, open each cited paper and check that it says what the report claims. Our reviews checked the numbers, not the papers.</div></div>
+<div class="task"><input type="checkbox" id="t12"><label for="t12">Fill in "Reviewed by" in <code>docs/AI_USE.md</code></label><div>Only for files you have really read. That file now says openly that not everything has been read yet.</div></div>
+<div class="task"><input type="checkbox" id="t13"><label for="t13">Finish Ajay's report sections</label><div>Rewrite them, or disclose them as AI-drafted. Then replace the DRAFT note. While doing so, open each cited paper and check that it says what the report claims. Our reviews checked the numbers, not the papers.</div></div>
 <div class="task"><input type="checkbox" id="t14"><label for="t14">Rehearse the talk, under 10 minutes</label><div>See <a href="#talk">The presentation</a> and <a href="#questions">Likely questions</a>.</div></div>
 <div class="task"><input type="checkbox" id="t15"><label for="t15">Tell the annotators that the repo will be public</label><div>The study files hold no names, but they should know.</div></div>
 
@@ -616,6 +616,7 @@ uv run python status/build.py --check</code></pre></div></div>
 <tr><td>27 Dec, 16:11 to 17:02</td><td>H5 check and MNIST study. Final MNIST test stopped by our quality limit. Reviewed by Codex and Antigravity. Merged as pull request 6.</td></tr>
 <tr><td>27 Dec, evening</td><td>Why H1 reverses on MNIST. Report abstract. This guide.</td></tr>
 <tr><td>28 Dec</td><td>Sarthak's 24 blind labels entered. Full notebook run saved with outputs.</td></tr>
+<tr><td>29 Dec</td><td>Sarthak's report sections merged. All six written answers in the notebook.</td></tr>
 <tr><td><b>29 Dec</b></td><td><b>Submission</b>, followed by the 10-minute talk.</td></tr>
 </table></div>
 </section>
@@ -642,7 +643,7 @@ uv run python status/build.py --check</code></pre></div></div>
 <p>The course allows AI-written code if it is disclosed. <b>Almost all code and draft text in this project was written by Claude Code</b>, including the three notebook functions. You are responsible for all of it and must be able to explain it.</p>
 <div class="scroll"><table>
 <tr><th>Who</th><th>What</th></tr>
-<tr><td>Ajay and Sarthak</td><td>The project's direction and decisions, the notebook's written answers (still open), the final report text (still open)</td></tr>
+<tr><td>Ajay and Sarthak</td><td>The project's direction and decisions, the notebook's written answers (AI helped with the wording), Sarthak's report sections (AI helped with the wording)</td></tr>
 <tr><td>Sarthak</td><td>The 24 blind labels in the notebook</td></tr>
 <tr><td>Three annotators</td><td>The labels in the human study</td></tr>
 <tr><td>The course</td><td>The notebook, its trained networks and helper code, and the U-Net that we adapted for MNIST</td></tr>

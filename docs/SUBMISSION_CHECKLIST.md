@@ -8,14 +8,15 @@
 - [x] `prereg.md` pushed, then `make confirmatory` and the holdout figures (27 Dec, run once).
 - [x] Holdout results, documents, H5 check and MNIST dev study merged to `main` (PR #6, 27 Dec).
 - [x] Branch `feature/h1-reversal-2026-12-27` (why H1 reverses on MNIST, report abstract) pushed and merged (PR #8, 27 Dec).
-- [ ] Notebook written answers in cells 11, 18, 23, 28, 35 and 45 (all blank on 27 Dec).
+- [x] Notebook written answers in cells 11, 18, 23, 28, 35 and 45 (pasted 29 Dec; how they were written is in `docs/AI_USE.md`).
 - [x] The 24 blind labels in cell 42 (made by Sarthak, entered 28 Dec).
 - [x] Notebook run from top to bottom and **saved with its outputs** (28 Dec). Run it again if any code cell changes; pasting
       written answers does not need a new run.
 - [x] Every holdout slot in `docs/REPORT_DRAFT.md` filled (27 Dec).
-- [ ] The report rewritten in your own words, and its DRAFT note removed.
-- [ ] "Reviewed by" filled in `docs/AI_USE.md`. That file and the README say you have read and understood all of the code, so
-      this has to be true when you submit.
+- [x] Sarthak's report sections 3.1, 3.5, 3.6 and 3.7 replaced (PR #10, merged 29 Dec).
+- [ ] Ajay's report sections rewritten, or disclosed as AI-drafted, and the DRAFT note replaced.
+- [ ] "Reviewed by" filled in `docs/AI_USE.md` for the files you have really read. Since 29 Dec that file says openly that not everything
+      has been read yet. Update that sentence if it changes.
 - [x] Superposition project approved by Prof. Hassani on 25 Dec (`docs/COURSE_CONTEXT.md`).
 - [ ] **Instructor access.** Decided: make the repo public. Do it on 29 Dec, after the last push, and open the link in a private
       browser window to check it. See the last section first.

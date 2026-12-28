@@ -16,7 +16,7 @@
 #           When the check passes, the task shows as done even if `state` was not updated.
 #   link    optional file to read for the task
 
-updated: "Mon 28 Dec"
+updated: 2026-12-29
 
 people:
   A: Ajay
@@ -78,9 +78,9 @@ tasks:
     title: Notebook written answers; confirm frozen settings
     owner: A
     day: 2026-12-24
-    state: todo
+    state: done
     needs: [graded]
-    note: Code cells run on dev (CC). Settings proposed in docs/FROZEN_SETTINGS.md (start 15, w 8, eta 0.28, defense 30/4). Written answers in cells 11, 18, 23, 28, 35. Stop before cell 38 (holdout).
+    note: Code cells run on dev (CC). Settings proposed in docs/FROZEN_SETTINGS.md (start 15, w 8, eta 0.28, defense 30/4). Written answers in cells 11, 18, 23, 28, 35 and 45 pasted on 29 Dec (Ajay 23, 28, 45 and the plus-sign part of 18; Sarthak the rest).
   - id: src
     title: Functions in src/attacks.py
     owner: CC

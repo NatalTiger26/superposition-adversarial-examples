@@ -1,6 +1,6 @@
 # AI use disclosure
 
-The course allows AI tools for code if their use is disclosed. The authors remain responsible for the correctness of everything submitted and have read and understood all of it.
+The course allows AI tools for code if their use is disclosed. The authors remain responsible for the correctness of everything submitted. They have not yet read all of it: the "Reviewed by" column shows which files an author has read in full, and an empty cell means that no author has confirmed this yet.
 
 ## The notebook's written answers
 
