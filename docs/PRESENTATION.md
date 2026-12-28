@@ -129,5 +129,5 @@ The numbers below differ from the deck's: 7b is deck slide 8, 8 is deck slides 9
 - [ ] Each person can explain `src/attacks.py` line by line without notes.
 - [ ] Each person can open `experiments/hypotheses.py` and say how a decision is made (`decide`, `compare`).
 - [x] Holdout numbers on slides 6, 7 and 8 (27 Dec).
-- [ ] Slide 3 in the deck: add the notebook's holdout numbers (ready since 28 Dec: row 3 above, cell 39).
+- [x] Slide 3 in the deck: the notebook's holdout numbers are added (29 Dec).
 - [ ] Time a full run-through: under 10 minutes.

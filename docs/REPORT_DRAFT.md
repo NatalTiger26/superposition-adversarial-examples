@@ -2,9 +2,9 @@
 
 **Ajay Sharma and Sarthak Monga** · AI5109 Hands-on Deep Learning, Plaksha University · December 2026
 
-> **DRAFT written by Claude Code (26 to 27 Dec 2026) for Ajay and Sarthak to rewrite in their own words** (disclosed in
-> `docs/AI_USE.md`). Holdout results come from the single run on 27 Dec, after the final `prereg.md` was on GitHub. Numbers marked
-> dev were used to make choices and are exploratory. Check every claim against the cited results file.
+> **How this report was written.** Claude Code drafted the first version of the whole report. Sarthak then replaced sections 3.1, 3.5, 3.6 and 3.7 with reworded versions
+> and used an AI tool to restructure sentences. The abstract and sections 1, 2, 3.2, 3.3, 3.4, 4 and 5 are still Claude Code's draft, with corrected facts. Claude Code compared the numbers in all sections with the results files. `docs/AI_USE.md` has the details.
+> The holdout results for H1 to H5 come from a single run on 27 Dec 2026, after the final `prereg.md` was on GitHub. Numbers marked dev were used to make choices and are exploratory.
 
 ## Abstract
 
@@ -37,7 +37,8 @@ neurons, so feature directions overlap, and a small input change aimed at one fe
 adversarial training controls it in toy models and ResNet18. Stevinson et al. (2025) show that interference between
 superposed features is enough to create vulnerability in synthetic settings. The evidence is not one-sided: Bereska et
 al. (2025) count "effective features" from SAE activations and find that adversarial training can *increase* them while
-improving robustness, and Das et al. (2026) argue that two published measures disagree partly because of activation scale.
+improving robustness. Das et al. (2026) report that two published measures disagree on whether adversarial training lowers superposition. In their tests, scale explains
+the fall in the toy model but not the rise in the effective feature count, and they suggest that the disagreement may depend on the set of models rather than on the measure.
 We add a comparison between a pixel-gradient attack and a diffusion-guided attack at matched size.
 
 The hypotheses, metrics, tests and decision rules were written in `prereg.md` before any holdout result was seen. The
@@ -465,7 +466,7 @@ the authors' request; the ideas in the notebook's written answers are the author
 - Elhage, N. et al. (2022). Toy Models of Superposition. Transformer Circuits Thread.
 - Gorton, L., Lewis, O. (2025). Adversarial Examples Are Not Bugs, They Are Superposition. arXiv:2508.17456.
 - Stevinson, E., Prieto, L., Barsbey, M., Birdal, T. (2025). Adversarial Attacks Leverage Interference Between Features
-  in Superposition. arXiv:2510.11709 (ICML 2026).
+  in Superposition. arXiv:2510.11709. Published at ICML 2026 as "Adversarial Vulnerability from Interference Between Features in Superposition".
 - Bereska, L., Tzifa-Kratira, Z., Samavi, R., Gavves, E. (2025). Superposition as Lossy Compression: Measure with Sparse
   Autoencoders and Connect to Adversarial Vulnerability. TMLR. arXiv:2512.13568.
 - Das, I., Chaudhari, A., Edara, U., Spisar, M. (2026). Superposition and Adversarial Robustness Under Controlled Scale.

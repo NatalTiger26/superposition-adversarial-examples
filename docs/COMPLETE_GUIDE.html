@@ -146,7 +146,7 @@ dl{margin:0}dt{font-weight:600;margin-top:14px}dd{margin:2px 0 0}
 <h2>What is left to do</h2>
 <p>Do these roughly in order. The ticks are saved in this browser only, so you each have your own list.</p>
 <div class="box warn"><strong>Done on 28 December</strong><p>Sarthak's 24 blind labels are in cell 42, and the notebook was run from top to bottom and saved with its outputs. Pasting written answers does not need a new run; changing a code cell does.</p></div>
-<div class="box warn"><strong>Done on 29 December</strong><p>All six written answers are in the notebook. Sarthak's report sections (3.1, 3.5, 3.6 and 3.7) are merged (pull request 10).</p></div>
+<div class="box warn"><strong>Done on 29 December</strong><p>All six written answers are in the notebook. Sarthak's report sections (3.1, 3.5, 3.6 and 3.7) are merged (pull request 10). The report's DRAFT note is replaced, and slide 3 shows the holdout numbers.</p></div>
 
 <div class="box plain"><strong>Finding a notebook cell by number</strong><p>Jupyter does not show these numbers. We count every cell, text and code, starting at 0. Landmarks: cell 11 is the first "Your answer". Cell 39 starts with <code>xh,yh,th=get_batch(holdout_idx)</code>. Cell 41 starts with <code>audit_ids=</code> and draws the 24 images. Cell 42 holds <code>human_labels = [...]</code>. Cell 44 starts with "Only after the blind audit". Cell 45 is "Write a short discussion".</p></div>
 
@@ -158,7 +158,6 @@ dl{margin:0}dt{font-weight:600;margin-top:14px}dd{margin:2px 0 0}
 
 <h3>Ajay</h3>
 
-<div class="task"><input type="checkbox" id="t7"><label for="t7">Put the notebook's holdout numbers on slide 3</label><div>They are ready: see the holdout tables under <a href="#notebook">Notebook results</a>. Slide 3 currently shows dev numbers.</div></div>
 <div class="task"><input type="checkbox" id="t8"><label for="t8">Share the slide deck with Sarthak</label><div>The deck is private to Ajay's Claude account, so Sarthak cannot open it yet. Share it with Sarthak, or export it.</div></div>
 <div class="task"><input type="checkbox" id="t9"><label for="t9">Start from the newest <code>main</code></label><div>Everything up to 27 December is merged there. Run <code>git switch main</code> and <code>git pull</code> before you change anything, and work on a new branch.</div></div>
 <div class="task"><input type="checkbox" id="t10"><label for="t10">Ask whether course material may be public</label><div>The repo contains the course notebook, and <code>src/mnist.py</code> contains the course's U-Net. Ask Prof. Hassani or a teaching fellow before making the repo public.</div></div>
@@ -166,7 +165,7 @@ dl{margin:0}dt{font-weight:600;margin-top:14px}dd{margin:2px 0 0}
 <h3>Both</h3>
 <div class="task"><input type="checkbox" id="t11"><label for="t11">Read and understand the code</label><div>Start with <a href="#lines">Key code, line by line</a>, then <a href="#code">The code, file by file</a>. You will be asked about it, including the parts the other person knows better.</div></div>
 <div class="task"><input type="checkbox" id="t12"><label for="t12">Fill in "Reviewed by" in <code>docs/AI_USE.md</code></label><div>Only for files you have really read. That file now says openly that not everything has been read yet.</div></div>
-<div class="task"><input type="checkbox" id="t13"><label for="t13">Finish Ajay's report sections</label><div>Rewrite them, or disclose them as AI-drafted. Then replace the DRAFT note. While doing so, open each cited paper and check that it says what the report claims. Our reviews checked the numbers, not the papers.</div></div>
+<div class="task"><input type="checkbox" id="t13"><label for="t13">Read the report once more</label><div>Its opening note says that the abstract and sections 1, 2, 3.2, 3.3, 3.4, 4 and 5 are Claude Code's draft. Change the note if you rewrite them. Claude checked four cited papers against their abstracts only, so read the parts you cite.</div></div>
 <div class="task"><input type="checkbox" id="t14"><label for="t14">Rehearse the talk, under 10 minutes</label><div>See <a href="#talk">The presentation</a> and <a href="#questions">Likely questions</a>.</div></div>
 <div class="task"><input type="checkbox" id="t15"><label for="t15">Tell the annotators that the repo will be public</label><div>The study files hold no names, but they should know.</div></div>
 

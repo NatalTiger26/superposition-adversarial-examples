@@ -14,7 +14,7 @@
       written answers does not need a new run.
 - [x] Every holdout slot in `docs/REPORT_DRAFT.md` filled (27 Dec).
 - [x] Sarthak's report sections 3.1, 3.5, 3.6 and 3.7 replaced (PR #10, merged 29 Dec).
-- [ ] Ajay's report sections rewritten, or disclosed as AI-drafted, and the DRAFT note replaced.
+- [x] DRAFT note replaced (29 Dec). It says that Ajay's sections are still Claude Code's draft, with corrected facts. Change it if they are rewritten.
 - [ ] "Reviewed by" filled in `docs/AI_USE.md` for the files you have really read. Since 29 Dec that file says openly that not everything
       has been read yet. Update that sentence if it changes.
 - [x] Superposition project approved by Prof. Hassani on 25 Dec (`docs/COURSE_CONTEXT.md`).
