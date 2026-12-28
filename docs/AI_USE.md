@@ -65,6 +65,7 @@ Each entry: file or function, date, what was AI-written, who reviewed it. "Copie
 | `experiments/h5_sae_quality.py`, `results/h5_sae_quality/` | 2026-12-27 | AI-written and AI-run (post hoc); reviewed by Codex and Antigravity | |
 | Holdout run of 27 Dec (`results/confirmatory/`, `results/h4/confirmatory/`, `results/figures/holdout/`) and the holdout text in the report, README, slides and rehearsal notes | 2026-12-27 | Run once by AI at Ajay's request with the pre-registered scripts; text AI-written for the authors to rewrite | |
 | `results/platform_check/` (Mac vs Linux comparison and its README) | 2026-12-27 | AI-run and AI-written | |
+| Notebook outputs (all code cells) and the 24 labels in cell 42 | 2026-12-28 | AI ran the notebook from top to bottom with the frozen settings and typed in the labels. Sarthak made the labels | |
 | `docs/COMPLETE_GUIDE.html` (guide to the whole project for the authors) | 2026-12-27 | AI-written | |
 | `docs/REHEARSAL.md` (reading order, line notes, mock questions), `docs/SUBMISSION_CHECKLIST.md` | 2026-12-27 | AI-written for the authors to prepare with | |
 | `docs/DEV_RESULTS.md` | 2026-12-24 | AI-written summary of the dev results | |

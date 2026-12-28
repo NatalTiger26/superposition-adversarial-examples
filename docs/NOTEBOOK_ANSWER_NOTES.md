@@ -1,8 +1,9 @@
-# Facts for the notebook's written answers (dev batch)
+# Facts for the notebook's written answers
 
 > Compiled by Claude Code on 26 Dec 2026 (disclosed in `docs/AI_USE.md`). **These are facts and pointers, not
-> answers.** The written answers in the notebook are Ajay's and Sarthak's own (CLAUDE.md rule 1). All numbers are
-> from the 200-image dev batch with the frozen settings, reproducible by running the notebook up to cell 37.
+> answers.** The written answers in the notebook are Ajay's and Sarthak's own (CLAUDE.md rule 1). The numbers
+> for cells 11 to 35 are from the 200-image dev batch, reproducible by running the notebook up to cell 37. The numbers
+> for cell 45 are from the holdout (added 28 Dec).
 
 ## Cell 11: Task 1, partial noising and DDIM reconstruction
 
@@ -83,9 +84,34 @@ Sweep (cell 25), dev:
   not adversarial examples; including them would mix "recovered" with "was never broken".
 - If the image is needed (not just a label), only purification gives an image; noisy classification gives a label.
 
-## Cell 45: discussion (after the holdout run)
+## Cell 45: discussion (holdout, 240 images; saved run of 28 Dec)
 
-Needs the holdout numbers (cells 38 to 44, run by Ajay after the prereg commit) and the 24-image blind audit
-(cell 40, Sarthak). For point 4 (adaptive attacker): our attack never saw the defense; an attacker who knows the
-denoiser and noisy classifier can attack the whole pipeline (e.g. differentiate through it), so a fixed-attack
-result is not a robustness guarantee.
+Attacks (cell 39, frozen settings: start 15, w 8, eta 0.28):
+
+| method | targeted success | label preservation (SVM) | joint success | RMSE |
+|---|---|---|---|---|
+| Unguided (w = 0) | 0.021 | 0.992 | 0.013 | 0.171 |
+| FGSM | 0.788 | 0.725 | 0.512 | 0.237 |
+| Guided diffusion | 0.804 | 0.742 | 0.546 | 0.237 |
+
+Defenses against the diffusion attack (cell 39, t 30, w 4; 131 joint successes):
+
+| defense | all attacked accuracy | recovery on joint successes | SVM preservation on joint successes | clean accuracy |
+|---|---|---|---|---|
+| No defense | 0.196 | 0.000 | 1.000 | 1.000 |
+| Plain purification | 0.542 | 0.511 | 0.656 | 0.938 |
+| Guided purification | 0.683 | 0.679 | 0.748 | 0.967 |
+| Direct noisy classification | 0.725 | 0.733 | n/a | 0.983 |
+
+Blind labels (cell 42; Sarthak labelled 24 random diffusion attacks, successes and failures):
+
+| on the same 24 images | person | SVM |
+|---|---|---|
+| label preservation | 0.583 (14 of 24) | 0.792 (19 of 24) |
+| joint success | 0.375 (9 of 24) | 0.500 (12 of 24) |
+
+- Ambiguous (-1): 0.25 (6 of 24). The cell counts an ambiguous label as "not preserved".
+- One person and 24 images, so these fractions are rough.
+- Paired examples: cell 44. It shows the first ten joint successes, which is a selected set, not a random sample.
+- Adaptive attacker (question 4): the fixed attack used the victim and the denoiser. It never used the noisy classifier
+  or the purification step.

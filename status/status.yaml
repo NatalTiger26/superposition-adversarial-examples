@@ -16,7 +16,7 @@
 #           When the check passes, the task shows as done even if `state` was not updated.
 #   link    optional file to read for the task
 
-updated: "Sun 27 Dec"
+updated: "Mon 28 Dec"
 
 people:
   A: Ajay
@@ -177,9 +177,9 @@ tasks:
     title: 24-image holdout audit, labelled blind
     owner: S
     day: 2026-12-25
-    state: todo
+    state: done
     needs: [prereg_final]
-    note: Ready to label. The 24 images are saved in notebook cell 41 (run on 27 Dec, cells 0 to 41 only). Put the labels in cell 42, before anyone runs or opens cell 44.
+    note: Labelled blind by Sarthak, entered in notebook cell 42 on 28 Dec. Human label preservation 0.583, human joint success 0.375, SVM 0.792 and 0.5 on the same 24 images.
   - id: s_items
     title: Build item set (120 dev images)
     owner: CC
@@ -222,7 +222,7 @@ tasks:
     state: done
     needs: [prereg_final, l2, h4h5]
     link: results/summary/holdout.md
-    note: Run once on 27 Dec after the prereg was on GitHub. H1, H3 and H5 supported, H2 inconclusive, H4 exploratory (its two measures disagree). Notebook cells 39 to 41 were run on 27 Dec with the same frozen settings; cells 42 and 44 wait for the blind labels.
+    note: Run once on 27 Dec after the prereg was on GitHub. H1, H3 and H5 supported, H2 inconclusive, H4 exploratory (its two measures disagree). The notebook's own holdout cells use the same frozen settings; the full run with outputs was saved on 28 Dec.
   - id: s_cnn_rep
     title: CNN replication H1-H3
     owner: S

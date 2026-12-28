@@ -7,11 +7,11 @@
 - [x] `prereg.md` final and committed (27 Dec).
 - [x] `prereg.md` pushed, then `make confirmatory` and the holdout figures (27 Dec, run once).
 - [x] Holdout results, documents, H5 check and MNIST dev study merged to `main` (PR #6, 27 Dec).
-- [ ] Branch `feature/h1-reversal-2026-12-27` (why H1 reverses on MNIST, report abstract) reviewed, pushed and merged.
+- [x] Branch `feature/h1-reversal-2026-12-27` (why H1 reverses on MNIST, report abstract) pushed and merged (PR #8, 27 Dec).
 - [ ] Notebook written answers in cells 11, 18, 23, 28, 35 and 45 (all blank on 27 Dec).
-- [ ] The 24 blind labels in cell 42 (Sarthak), before anyone looks at cell 44. Until then Sarthak should not open
-      `results/confirmatory/` or `results/figures/holdout/fig1_examples.png`.
-- [ ] Notebook run from top to bottom and **saved with its outputs** (no cell has outputs on 27 Dec).
+- [x] The 24 blind labels in cell 42 (made by Sarthak, entered 28 Dec).
+- [x] Notebook run from top to bottom and **saved with its outputs** (28 Dec). Run it again if any code cell changes; pasting
+      written answers does not need a new run.
 - [x] Every holdout slot in `docs/REPORT_DRAFT.md` filled (27 Dec).
 - [ ] The report rewritten in your own words, and its DRAFT note removed.
 - [ ] "Reviewed by" filled in `docs/AI_USE.md`. That file and the README say you have read and understood all of the code, so
@@ -23,6 +23,7 @@
 ## Checked on 27 Dec
 
 - [x] Only notebook cells 13, 20, 30, 32 and 37 differ from the assigned notebook (the three exercises and the frozen settings).
+      Since 28 Dec also cell 42 (the blind labels).
 - [x] No file from `reference/` and no annotator files are tracked. Tracked on purpose: the two SAE files the prereg fixes, and
       `study/key.csv` (labelling is closed; it holds no personal data).
 - [x] No passwords, tokens or keys found in tracked files.
