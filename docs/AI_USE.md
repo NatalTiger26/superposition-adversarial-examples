@@ -4,10 +4,10 @@ The course allows AI tools for code if their use is disclosed. The authors remai
 
 ## The notebook's written answers
 
-The ideas in these answers are the authors' own. AI did not write any of them.
+The ideas in these answers are the authors' own. AI helped with the wording, as described below.
 
 - **Cells 11, 18 and 35 (Sarthak):** Sarthak says that he wrote them himself and used AI only for sentence structure.
-- **Cell 23 (Ajay):** Claude Code asked short questions and showed the code and facts needed, including the victim's and the SVM's predictions for the ten plotted images. Ajay answered in their own words.
+- **Cell 23 (Ajay):** Claude Code asked short questions and showed the code and facts needed, including the victim's and the SVM's predictions for the ten plotted images. Ajay wrote the replies and used an AI tool to refine their wording.
   Claude Code said which parts were right, explained one concept (what `torch.enable_grad()` does), joined Ajay's sentences in order, corrected spelling and grammar, and added short code labels.
 - **Cells 28 and 45 (Ajay):** not written yet. How they were written will be recorded here.
 - **Both authors** could use `docs/NOTEBOOK_ANSWER_NOTES.md`, a list of facts and numbers compiled by AI. For cell 23 it also gives short reasons for two of the questions.
