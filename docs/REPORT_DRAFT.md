@@ -220,7 +220,7 @@ Each value represents the proportion of annotator responses, with a 95% bootstra
 
 **Clean images are not always easy to recognise.**
 
-Even without any attack, annotators correctly identified the original digit in 83% of their responses. This is partly because the images are only 8 × 8 pixels, making some digits difficult to distinguish. Therefore, the clean-image accuracy of 0.83 provides a more realistic baseline than assuming that every digit should be recognised correctly.
+Even without any attack, annotators correctly identified the original digit in 83% of their responses. Therefore, the clean-image accuracy of 0.83 provides a more realistic baseline than assuming that every digit should be recognised correctly.
 
 **Attacks make it harder to recognise the original digit.**
 
@@ -242,15 +242,15 @@ The confidence intervals for original-digit recognition overlap between FGSM (0.
 
 We also examined whether the internal behaviour of the network differed depending on whether people could still recognise the original digit. The attacked images were divided into two groups based on the majority annotator response: 19 of 30 FGSM images and 27 of 50 diffusion images were still recognised as their original digits.
 
-Four measures were compared between these groups: the number of features switched, the selectivity and interference of the features that increased, and the reconstruction error (RMSE).
+Four measures were compared between these groups: the number of features switched, the selectivity and interference of the features that increased, and the pixel change (RMSE).
 
 All eight confidence intervals included zero. This means that we did not find a clear difference in these internal measures between images that people could and could not recognise. However, this comparison was exploratory, and the groups were relatively small. It may therefore fail to detect differences that are not particularly large.
 
 #### Blind check on the holdout set
 
-A separate check was performed on 24 randomly selected holdout diffusion attacks, including both successful and unsuccessful attacks. The original and target labels were hidden during the labelling process.
+A separate check was performed on 24 randomly selected holdout diffusion attacks, including both successful and unsuccessful attacks, labelled by Sarthak alone. The original and target labels were hidden during the labelling process.
 
-The original digit was identifiable in 14 of the 24 images, corresponding to 0.583. In comparison, the SVM continued to identify the original digit in 19 of the 24 images, corresponding to 0.792.
+The original digit was identifiable in 14 of the 24 images, corresponding to 0.583. In comparison, the SVM continued to identify the original digit in 19 of the 24 images, corresponding to 0.792. Six of the 24 images were marked as unclear, and these count as not preserved.
 
 Although this is a relatively small sample, the result follows the same pattern observed in the main human study: the SVM tends to accept more images as preserving their original digit than a human observer would.
 
@@ -297,7 +297,7 @@ Clean accuracy is measured separately using unattacked images that the victim or
 | Guided purification (t = 30, w = 4) | 0.679 (0.700) | 0.748 (0.836) | 0.967 (0.985) |
 | Direct noisy classification | 0.733 (0.800) | No image generated | 0.983 (1.000) |
 
-When considering all 240 attacked holdout images, including failed attacks, the victim's accuracy increases from 0.196 without a defense to 0.542 with plain purification, 0.683 with guided purification and 0.725 with direct noisy classification.
+When considering all 240 attacked holdout images, including failed attacks, the victim's accuracy increases from 0.196 without a defense to 0.542 with plain purification and 0.683 with guided purification. Direct noisy classification, which uses the noisy classifier's prediction instead of the victim, reaches 0.725.
 
 #### What we found
 
@@ -335,7 +335,7 @@ The attacks were generated without considering the defense mechanisms. An attack
 
 We also do not report confidence intervals for these results. With only 131 joint successes in the holdout set, the relatively small difference between guided purification and direct noisy classification may simply be due to variation in the sample.
 
-Finally, recovery is evaluated using the victim classifier, while preservation of the original digit is evaluated using the SVM. As discussed in Section 3.5, the SVM may be overly generous when deciding whether an image still represents its original digit. This should be kept in mind when interpreting the recovery rates.
+Finally, recovery is evaluated using the victim classifier for plain and guided purification and using the noisy classifier's own prediction for direct noisy classification, while preservation of the original digit is evaluated using the SVM. As discussed in Section 3.5, the SVM may be overly generous when deciding whether an image still represents its original digit. This should be kept in mind when interpreting the recovery rates.
 
 ### 3.7 MNIST Experiments
 
@@ -345,11 +345,21 @@ The MNIST setup uses 5 newly trained CNN victim models operating on 28 × 28 ima
 
 However, the final test was not conducted because one of the required quality checks was not satisfied. Specifically, FGSM fooled victim 1 on 48.0% of development images, falling below the required 50% threshold. Therefore, the MNIST findings discussed here are based entirely on development results.
 
+Five predictions were fixed before any MNIST model was trained (`prereg_mnist.md`). A prediction holds if at least 4 of the 5 victims support it.
+
+| Prediction | Victims supporting it | Mean over 5 victims (range) |
+|---|---|---|
+| M1: FGSM switches more features at equal pixel change (overall RMSE within 2%) | **0 of 5** (contradicted for 4) | −1.03 (−1.51 to −0.41) |
+| M2: most of that is the size of the push | 0 of 5 (M1 fails, so there is no such effect to explain) | at equal hidden change −0.24 (−0.59 to +0.40) |
+| M3: top 2 features beat 2 random active ones | **5 of 5** | FGSM +0.38 (0.33 to 0.46), diffusion +0.55 (0.48 to 0.60) |
+| M4: the top 2 are no better or worse than equal progress straight back (within 0.10) | 1 of 5 | FGSM −0.09 (−0.12 to −0.06), diffusion −0.03 (−0.07 to 0.00) |
+| M5: the other attack's top 2 work better than those of another image with the same target | **5 of 5** | FGSM +0.41 (0.38 to 0.44), diffusion +0.33 (0.27 to 0.40) |
+
 #### What we found
 
 **The feature-switching behaviour observed earlier does not carry over directly to MNIST.**
 
-One of the original hypotheses was that attacks would switch more features in the network when exploiting superposition. However, the MNIST results show the opposite behaviour for FGSM attacks.
+One of the original hypotheses (H1) was that FGSM would switch more features than the diffusion attack at the same pixel change. However, the MNIST results show the opposite behaviour for FGSM attacks.
 
 FGSM switches approximately 1.03 fewer features, with a range of −1.51 to −0.41. This suggests that the relationship between feature switching and attack behaviour is not necessarily consistent across datasets.
 
@@ -373,7 +383,7 @@ Additionally, using the top 2 features from another attack produces better resul
 
 We also examined whether the difference in guidance strength could explain why the feature-switching behaviour changed between the original digit experiments and MNIST.
 
-At the guidance setting used for the original digit experiments (w = 8), the MNIST difference is −0.05, with a range of −0.58 to 0.41.
+At the guidance setting used for the original digit experiments (w = 8), the MNIST difference is −0.05, with a 95% confidence interval of −0.58 to 0.41.
 
 This suggests that guidance strength explains some of the observed change, but it does not fully account for the difference in behaviour.
 
