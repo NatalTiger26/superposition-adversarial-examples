@@ -1,7 +1,8 @@
 # Facts for the notebook's written answers
 
 > Compiled by Claude Code on 26 Dec 2026 (disclosed in `docs/AI_USE.md`). **These are facts and pointers, not
-> answers.** The written answers in the notebook are Ajay's and Sarthak's own (CLAUDE.md rule 1). The numbers
+> answers**, except that the notes for cell 23 also give short reasons for two of the questions. The ideas in the written answers are
+> Ajay's and Sarthak's own (CLAUDE.md rule 1); `docs/AI_USE.md` records how AI helped with their wording. The numbers
 > for cells 11 to 35 are from the 200-image dev batch, reproducible by running the notebook up to cell 37. The numbers
 > for cell 45 are from the holdout (added 28 Dec).
 

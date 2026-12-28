@@ -2,9 +2,13 @@
 
 The course allows AI tools for code if their use is disclosed. The authors remain responsible for the correctness of everything submitted and have read and understood all of it.
 
-## Written by the authors without AI
+## The notebook's written answers
 
-- All written answers in the notebook
+The ideas in these answers are the authors' own. AI did not write any of them.
+
+- **Cells 11, 18 and 35 (Sarthak):** Sarthak says that he wrote them himself and used AI only for sentence structure.
+- **Cells 23, 28 and 45 (Ajay):** not written yet on 28 Dec 2026. How they were written will be recorded here.
+- **Both authors** could use `docs/NOTEBOOK_ANSWER_NOTES.md`, a list of facts and numbers compiled by AI. For cell 23 it also gives short reasons for two of the questions.
 
 The notebook's three implementation exercises were first left for the authors. On 24 Dec 2026 Ajay decided that Claude Code should write them, because the course assesses the project as a whole, and the course outline allows AI-written code when it is disclosed. They are listed in the table below.
 
@@ -73,3 +77,4 @@ Each entry: file or function, date, what was AI-written, who reviewed it. "Copie
 | `docs/REVIEW_CHECKLIST.md`, `docs/PLAN.md` (re-baselined) | 2026-12-24 | AI-written | |
 | `status/build.py`, `status/status.yaml`, `status/index.html` (generated), `tests/test_status.py`, `.github/workflows/checks.yml`, `.githooks/pre-commit` | 2026-12-24 | AI-written status page and CI | |
 | `src/prereg.py`, `experiments/hypotheses.py`, `experiments/h4_robustness.py`, `experiments/human_study.py`, `experiments/measure_reliability.py`, `configs/measure_reliability.yaml`, holdout mode and per-image H3 in `experiments/attack_features.py`, their tests | 2026-12-24 | AI-written analysis scripts | |
+| Edits of 28 Dec: corrected facts in report sections 1, 2, 3.2 to 3.4, 4, 5 and the abstract; corrected slides 2, 5, 6, 9 and 10 and `docs/PRESENTATION.md`; this file, `CLAUDE.md` rule 1 and `docs/NOTEBOOK_ANSWER_NOTES.md` | 2026-12-28 | AI checked the text against the results files and corrected wrong or missing facts, at Ajay's request | |
