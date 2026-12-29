@@ -21,7 +21,7 @@ _Written by Claude Code. Local branch `feature/h1-reversal-2026-12-27`, not push
 
 ## MNIST study and H5 check: 27 Dec 2026, from 16:11
 
-_Written by Claude Code. Branch `feature/mnist-2026-12-27`, pushed once at `7acd729`. Later commits are local._
+_Written by Claude Code. Branch `feature/mnist-2026-12-27`, pushed once at `03ea62a`. Later commits are local._
 
 **Short version.** On MNIST, H3 and the shared features carry over to 5 new CNNs, but H1 does not. These are dev results. **The final MNIST test was not run**, because one quality
 gate failed. H5 also holds when both groups' SAEs pass the quality gates.
@@ -87,9 +87,9 @@ local branch `local/2026-12-27-holdout`, for Ajay to review._
 "contradicted" to "supported" because the primary measure changed, not because the images did: each measure gives the same sign on both.
 
 **Commits on the local branch**
-- `5a46e1d` holdout results, exactly as the scripts wrote them.
-- `9fe8e75` report, README, slide plan, rehearsal notes, checklist and status.
-- `6981f51` wording fixes after an independent review.
+- `97c0a52` holdout results, exactly as the scripts wrote them.
+- `ca116a1` report, README, slide plan, rehearsal notes, checklist and status.
+- `1d17896` wording fixes after an independent review.
 - The last commit: this report, the corrected label on the old H5 page, and the reproduction text.
 
 **Independent review.** A separate agent reran `cnn_generality.py` on dev for all 5 CNNs. All 180 values matched, and it found no bug that
@@ -100,7 +100,7 @@ changes a number. It checked about 200 numbers in the report. The tables were ri
 
 The defense numbers (70%, 41%, 80%) are recorded only in `docs/FROZEN_SETTINGS.md`, not in a results file. The agent did not check the cited papers.
 
-**Fresh clone.** `make reproduce-dev` took 19 min 42 s in a new clone of `5a46e1d`. Every number and figure matched, with 113 tests passed and 5 skipped.
+**Fresh clone.** `make reproduce-dev` took 19 min 42 s in a new clone of `97c0a52`. Every number and figure matched, with 113 tests passed and 5 skipped.
 One label differed: the old H5 page lost its "EXPLORATORY" note once the prereg was final. Those seeds were seen earlier, so the script now always
 prints the note. The command does not rerun the reliability studies, the toy measure check or the human-study analyses.
 
@@ -176,12 +176,12 @@ notebook cell 38 onwards was run. `prereg.md` was not changed or committed in th
 
 | Commit | What to look at |
 |---|---|
-| `31cc9fd` | H4 labelled exploratory in the scripts and status page |
-| `8b98cad` | `tests/test_sae.py`: allows float rounding (Sarthak's Windows failure) |
-| `6952d5a` | New analysis `experiments/human_vs_features.py` |
-| `a4f1571` | Wording in the report, slides plan and README; related work |
-| `411644a` | Missing docstrings only |
-| `30ea5a2` | Rehearsal guide, submission checklist, "20 DDIM steps" corrected to 15 |
+| `f394ee9` | H4 labelled exploratory in the scripts and status page |
+| `f5d20e0` | `tests/test_sae.py`: allows float rounding (Sarthak's Windows failure) |
+| `bbaf9f1` | New analysis `experiments/human_vs_features.py` |
+| `befc6f6` | Wording in the report, slides plan and README; related work |
+| `8343d37` | Missing docstrings only |
+| `7c0a423` | Rehearsal guide, submission checklist, "20 DDIM steps" corrected to 15 |
 | latest | Platform check, H2 wording, this report |
 
 ### Number check

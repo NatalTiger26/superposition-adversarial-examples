@@ -4,6 +4,8 @@ Testing whether adversarial examples exploit superposition, using sparse autoenc
 
 Course project for **AI5109 Hands-on Deep Learning: CNN and CV Applications** (Plaksha University, 2026–27). By Ajay Sharma and Sarthak Monga. Due Tue 29 Dec 2026.
 
+**Main submission:** [`notebook/project_notebook.ipynb`](notebook/project_notebook.ipynb)
+
 ## The question
 
 Neural networks often represent more features than they have neurons. This is called superposition. A recent interpretability hypothesis (Gorton and Lewis, 2025) proposes that superposition is a major cause of adversarial vulnerability.
@@ -115,7 +117,7 @@ the CSV files they send back in `study/labels/`, then `make study-analysis`. See
 
 ## Status
 
-Work in progress. **Live status:** open [`status/index.html`](status/index.html) in a browser (after cloning), or see the Summary tab of the latest [checks run](../../actions/workflows/checks.yml), which also attaches the page. It shows the timeline, who is waiting on whom, and what the repo itself confirms is done. To update it, edit [`status/status.yaml`](status/status.yaml) and run `make status`. Run `make hooks` once per clone to rebuild it automatically on every commit. The reasoning behind the schedule is in [`docs/PLAN.md`](docs/PLAN.md).
+The project is complete. **Status page:** open [`status/index.html`](status/index.html) in a browser (after cloning), or see the Summary tab of the latest [checks run](../../actions/workflows/checks.yml), which also attaches the page. It shows the timeline, who is waiting on whom, and what the repo itself confirms is done. To update it, edit [`status/status.yaml`](status/status.yaml) and run `make status`. Run `make hooks` once per clone to rebuild it automatically on every commit. The reasoning behind the schedule is in [`docs/PLAN.md`](docs/PLAN.md).
 
 ## AI assistance
 
